@@ -4,18 +4,36 @@ const cookieParser = require('cookie-parser');
 const env = require('./config/envValidation');
 const { globalRateLimiter } = require('./middlewares/rateLimit.middleware');
 const { globalErrorHandler } = require('./middlewares/error.middleware');
+const { pool } = require('./db');
+const { redisClient } = require('./infrastructure/cache/redisClient');
 
 const app = express();
 
-app.set('trust proxy', 1);
+// Only the proxies really in front of the API are trusted for X-Forwarded-For (TRUST_PROXY, default: none). Trusting
+// a hop that doesn't exist lets any caller spoof their IP and dodge the per-IP login / OTP rate limits.
+app.set('trust proxy', env.TRUST_PROXY);
+app.disable('x-powered-by');
+
+// Baseline security headers for a JSON API (no helmet dependency needed for these)
+app.use((req, res, next) => {
+    res.set({
+        'X-Content-Type-Options': 'nosniff',
+        'X-Frame-Options': 'DENY',
+        'Referrer-Policy': 'no-referrer',
+        'Cross-Origin-Resource-Policy': 'same-site',
+        'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'"
+    });
+    if (env.IS_PRODUCTION) res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    next();
+});
 
 const corsOptions = {
+    // Local Vite origins are only allowed outside production
     origin: [
         env.FRONTEND_URL,
         'https://carensafeclub.shop',
         'https://www.carensafeclub.shop',
-        'http://localhost:5173',
-        'http://localhost:5174'
+        ...(env.IS_PRODUCTION ? [] : ['http://localhost:5173', 'http://localhost:5174'])
     ],
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -28,12 +46,22 @@ app.use(cors(corsOptions));
 const razorpayWebhookRoutes = require('./routes/user/payment/razorpayWebhook.routes');
 app.use('/api/payments/razorpay/webhook', razorpayWebhookRoutes);
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '100kb' }));
+app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 app.use(cookieParser());
 
-// Apply global rate limiting to all /api routes
-// app.use('/api', globalRateLimiter);
+// Global rate limiting on every /api route (GLOBAL_RATE_LIMIT per IP per 15 minutes)
+app.use('/api', globalRateLimiter);
+
+// Liveness / readiness for Docker and load balancers (no rate limit, no auth, no details)
+app.get('/health', async (req, res) => {
+    try {
+        await Promise.all([pool.query('SELECT 1'), redisClient.ping()]);
+        res.status(200).json({ status: 'ok' });
+    } catch {
+        res.status(503).json({ status: 'unavailable' });
+    }
+});
 
 const authRoutes = require('./routes/user/auth/auth.routes');
 const productsRoutes = require('./routes/user/products/products.routes');
@@ -50,6 +78,9 @@ const adminUserRoutes = require('./routes/admin/admin.user.routes');
 const adminProductRoutes = require('./routes/admin/admin.product.routes');
 const adminOrderRoutes = require('./routes/admin/admin.order.routes');
 const adminReportRoutes = require('./routes/admin/admin.report.routes');
+const adminNetworkRoutes = require('./routes/admin/admin.network.routes');
+const networkRoutes = require('./routes/user/network/network.routes');
+const referralRoutes = require('./routes/user/referral/referral.routes');
 
 app.use('/api/user/auth', authRoutes);
 app.use('/api/user/products', productsRoutes);
@@ -66,6 +97,9 @@ app.use('/api/admin/users', adminUserRoutes);
 app.use('/api/admin/products', adminProductRoutes);
 app.use('/api/admin/orders', adminOrderRoutes);
 app.use('/api/admin/reports', adminReportRoutes);
+app.use('/api/admin/network', adminNetworkRoutes);
+app.use('/api/user/network', networkRoutes);
+app.use('/api/user/referrals', referralRoutes);
 
 app.use(globalErrorHandler);
 

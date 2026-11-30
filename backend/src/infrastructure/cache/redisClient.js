@@ -7,10 +7,12 @@ const options = {
   enableReadyCheck: true,
   retryStrategy(times) {
     return Math.min(times * 100, 1000);
-  }
+  },
+  // REDIS_PASSWORD wins over a password inside REDIS_URL (Docker passes it separately, no URL-encoding needed)
+  ...(env.REDIS_PASSWORD && { password: env.REDIS_PASSWORD })
 };
 
-// Prefer REDIS_URL (redis://username:password@host:port); fall back to host/port for local dev
+// REDIS_URL (redis://username:password@host:port), else REDIS_HOST / REDIS_PORT
 const redisClient = env.REDIS_URL
   ? new Redis(env.REDIS_URL, options)
   : new Redis({ host: env.REDIS_HOST, port: env.REDIS_PORT, ...options });

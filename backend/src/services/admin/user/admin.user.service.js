@@ -1,53 +1,32 @@
 const userRepository = require('../../../repositories/user/user.repository');
 
+const httpError = (message, statusCode) => {
+    const error = new Error(message);
+    error.statusCode = statusCode;
+    return error;
+};
+
+// Every response here uses the repository's safe-field allowlist (no password hash or session internals)
 class AdminUserService {
     async getAllUsers(page, limit, search) {
-        const filter = { isAdmin: { $ne: true } };
-        if (search) {
-            filter.$or = [
-                { firstName: { $regex: search, $options: 'i' } },
-                { lastName: { $regex: search, $options: 'i' } },
-                { email: { $regex: search, $options: 'i' } }
-            ];
-        }
-        return await userRepository.findAll(filter, page, limit);
+        return userRepository.findCustomers({ search: String(search || '') }, page, limit);
     }
 
     async blockUser(userId) {
-        const user = await userRepository.findById(userId);
-        if (!user) {
-            const err = new Error('User not found');
-            err.statusCode = 404;
-            throw err;
-        }
-        if (user.isAdmin) {
-            const err = new Error('Cannot block an admin user');
-            err.statusCode = 403;
-            throw err;
-        }
-        if (user.isBlocked) {
-            const err = new Error('User is already blocked');
-            err.statusCode = 400;
-            throw err;
-        }
+        const user = await userRepository.findStatusById(userId);
+        if (!user) throw httpError('User not found', 404);
+        if (user.isAdmin) throw httpError('Cannot block an admin user', 403);
+        if (user.isBlocked) throw httpError('User is already blocked', 400);
 
-        return await userRepository.updateBlockStatus(userId, true);
+        return userRepository.updateBlockStatus(userId, true);
     }
 
     async unblockUser(userId) {
-        const user = await userRepository.findById(userId);
-        if (!user) {
-            const err = new Error('User not found');
-            err.statusCode = 404;
-            throw err;
-        }
-        if (!user.isBlocked) {
-            const err = new Error('User is not blocked');
-            err.statusCode = 400;
-            throw err;
-        }
+        const user = await userRepository.findStatusById(userId);
+        if (!user) throw httpError('User not found', 404);
+        if (!user.isBlocked) throw httpError('User is not blocked', 400);
 
-        return await userRepository.updateBlockStatus(userId, false);
+        return userRepository.updateBlockStatus(userId, false);
     }
 }
 

@@ -4,6 +4,7 @@ const redisUtil = require('../../../utils/redis');
 const passwordUtil = require('../../../utils/password');
 const cloudinaryUtil = require('../../../utils/cloudinary');
 const emailService = require('../auth/email.service');
+const { isUniqueViolation } = require('../../../db');
 
 const EMAIL_CHANGE_TTL = 300; // seconds, same as the signup OTP
 const EMAIL_CHANGE_COOLDOWN = 30; // seconds between "send code" requests
@@ -31,6 +32,7 @@ const toProfile = (user) => ({
     authProvider: user.authProvider || 'local',
     canChangeEmail: Boolean(user.password),
     isAdmin: user.isAdmin,
+    accountType: user.accountType || 'customer',
     createdAt: user.createdAt
 });
 
@@ -109,10 +111,9 @@ class UserService {
         }
 
         const otp = otpUtil.generateOtp();
-        await redisUtil.setEx(emailChangeKey(userId), EMAIL_CHANGE_TTL, {
+        await redisUtil.setOtpRecord(emailChangeKey(userId), EMAIL_CHANGE_TTL, {
             newEmail: normalizedEmail,
             otp,
-            attempts: 0,
             expiresAt: Date.now() + EMAIL_CHANGE_TTL * 1000
         });
         await redisUtil.setEx(emailCooldownKey(userId), EMAIL_CHANGE_COOLDOWN, 1);
@@ -125,32 +126,28 @@ class UserService {
 
     // Wrong codes count against the same 5-minute window (the window is not extended)
     async verifyEmailChange(userId, otp) {
-        const key = emailChangeKey(userId);
-        const pending = await redisUtil.get(key);
-        if (!pending) {
-            throw httpError('The code has expired. Please request a new one.', 400);
-        }
-
-        if (pending.otp !== otp) {
-            const attempts = pending.attempts + 1;
-            const secondsLeft = Math.ceil((pending.expiresAt - Date.now()) / 1000);
-            if (attempts >= MAX_OTP_ATTEMPTS || secondsLeft <= 0) {
-                await redisUtil.delete(key);
-                throw httpError('Too many incorrect attempts. Please request a new code.', 400);
-            }
-            await redisUtil.setEx(key, secondsLeft, { ...pending, attempts });
-            const left = MAX_OTP_ATTEMPTS - attempts;
+        // Atomic check: a right code is consumed; wrong codes count against the same 5-minute window
+        const check = await redisUtil.checkOtp(emailChangeKey(userId), otp, MAX_OTP_ATTEMPTS);
+        if (check.status === 'missing') throw httpError('The code has expired. Please request a new one.', 400);
+        if (check.status === 'locked') throw httpError('Too many incorrect attempts. Please request a new code.', 400);
+        if (check.status === 'wrong') {
+            const left = check.attemptsLeft;
             throw httpError(`Invalid code. You have ${left} ${left === 1 ? 'attempt' : 'attempts'} left.`, 400);
         }
+        const pending = check.record;
 
         // Someone may have registered it since the code was sent
         if (await userRepository.existsByEmail(pending.newEmail)) {
-            await redisUtil.delete(key);
             throw httpError('An account with this email already exists.', 409);
         }
 
-        const user = await userRepository.updateById(userId, { email: pending.newEmail });
-        await redisUtil.delete(key);
+        let user;
+        try {
+            user = await userRepository.updateById(userId, { email: pending.newEmail });
+        } catch (error) {
+            if (isUniqueViolation(error, 'users_email_key')) throw httpError('An account with this email already exists.', 409);
+            throw error;
+        }
         await redisUtil.delete(emailCooldownKey(userId));
         return toProfile(user);
     }

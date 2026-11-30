@@ -1,5 +1,6 @@
 const walletService = require('../../../services/user/wallet/wallet.service');
 const paymentService = require('../../../services/user/payment/payment.service');
+const { publicMessage } = require('../../../utils/publicError');
 
 // Balance and history are read-only; money arrives only through refunds and verified Razorpay top-ups
 class WalletController {
@@ -15,7 +16,7 @@ class WalletController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }
@@ -33,7 +34,7 @@ class WalletController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }
@@ -60,7 +61,7 @@ class WalletController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }

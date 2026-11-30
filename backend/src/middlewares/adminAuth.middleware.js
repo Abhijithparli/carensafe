@@ -1,5 +1,6 @@
 const jwtUtil = require('../utils/jwt');
 const adminAuthService = require('../services/admin/auth/admin.auth.service');
+const { publicMessage } = require('../utils/publicError');
 
 // Admin API guard: `Authorization: Bearer <admin access token>`, then the account must still be an active admin
 // (read from the database on every request). Sets req.user = { userId }. 401 / 403 otherwise.
@@ -12,9 +13,10 @@ const adminAuthMiddleware = async (req, res, next) => {
         });
     }
 
+    const token = authHeader.split(' ')[1];
     let decoded;
     try {
-        decoded = jwtUtil.verifyAccessToken(authHeader.split(' ')[1]);
+        decoded = jwtUtil.verifyAccessToken(token);
     } catch (error) {
         return res.status(401).json({
             success: false,
@@ -23,12 +25,19 @@ const adminAuthMiddleware = async (req, res, next) => {
     }
 
     try {
-        await adminAuthService.verifyAdmin(decoded.userId);
+        // Logged out: this access token was revoked with its session
+        if (await adminAuthService.isAccessTokenRevoked(token)) {
+            return res.status(401).json({
+                success: false,
+                message: 'Your session has ended. Please log in again.'
+            });
+        }
+        await adminAuthService.verifyAdmin(decoded.userId, decoded.iat);
     } catch (error) {
         const statusCode = error.statusCode || 500;
         return res.status(statusCode).json({
             success: false,
-            message: error.message || 'Internal Server Error'
+            message: publicMessage(error)
         });
     }
 

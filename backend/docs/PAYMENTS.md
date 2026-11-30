@@ -8,8 +8,8 @@ Test mode now; going live needs **only env changes**.
 - Wallet, payment and refund code uses **integer paise**. Order `pricing.*` stays in rupees (as before); `order.payment`
   holds the paise split. Conversion happens at the edges only (`toPaise`).
 - Prices are always recomputed on the server from the cart and live product data. Client amounts are never trusted.
-- Every money change runs in **one MongoDB transaction** (`utils/transaction.js`, majority read/write, retried on
-  transient errors). Razorpay is **never** called inside a transaction.
+- Every money change runs in **one PostgreSQL transaction** (`utils/transaction.js` → `src/db`, REPEATABLE READ,
+  the whole callback retried on serialization failures / deadlocks). Razorpay is **never** called inside a transaction.
 - Every money operation is **idempotent**:
   - Checkout: client `idempotencyKey` (unique per user on the order).
   - Wallet: unique `idempotencyKey` per transaction, e.g. `order:<id>`, `refund:<orderId>:<itemId>:wallet`,

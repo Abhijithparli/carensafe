@@ -1,5 +1,6 @@
 const jwtUtil = require('../utils/jwt');
 const authService = require('../services/user/auth/auth.service');
+const { publicMessage } = require('../utils/publicError');
 
 const authMiddleware = async (req, res, next) => {
     const authHeader = req.headers.authorization;
@@ -21,6 +22,7 @@ const authMiddleware = async (req, res, next) => {
         });
     }
 
+    let status;
     try {
         // Logged out: this access token was revoked with its session
         if (await authService.isAccessTokenRevoked(token)) {
@@ -30,16 +32,17 @@ const authMiddleware = async (req, res, next) => {
             });
         }
         // The account must still exist, not be blocked, and this session must not have been ended (401 / 403)
-        await authService.verifyActiveUser(decoded.userId, decoded.iat);
+        status = await authService.verifyActiveUser(decoded.userId, decoded.iat);
     } catch (error) {
         const statusCode = error.statusCode || 500;
         return res.status(statusCode).json({
             success: false,
-            message: error.message || 'Internal Server Error'
+            message: publicMessage(error)
         });
     }
 
-    req.user = { userId: decoded.userId };
+    // accountType: 'customer' | 'network' (network accounts can't purchase, see purchasingAccount.middleware)
+    req.user = { userId: decoded.userId, accountType: status.accountType || 'customer' };
     next();
 };
 

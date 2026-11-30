@@ -1,0 +1,69 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+    changeMemberRole,
+    createNetworkMember,
+    createNetworkRole,
+    createNetworkTag,
+    deleteNetworkRole,
+    deleteNetworkTag,
+    getNetworkChildren,
+    getNetworkMember,
+    getNetworkOverview,
+    getNetworkRoles,
+    getNetworkTags,
+    moveMember,
+    removeMember,
+    searchNetworkMembers,
+    setMemberTags,
+    updateNetworkRole,
+    updateNetworkTag,
+} from "../../services/Admin/networkService";
+
+// Any network change can move members, counts and role / tag usage: everything under this prefix refetches
+const NETWORK_KEY = "admin_network";
+const useNetworkMutation = (mutationFn) => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn,
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: [NETWORK_KEY] }),
+    });
+};
+
+export const useGetNetworkOverview = () =>
+    useQuery({ queryKey: [NETWORK_KEY, "overview"], queryFn: getNetworkOverview, staleTime: 30 * 1000 });
+
+export const useGetNetworkRoles = () => useQuery({ queryKey: [NETWORK_KEY, "roles"], queryFn: getNetworkRoles });
+
+export const useGetNetworkTags = () => useQuery({ queryKey: [NETWORK_KEY, "tags"], queryFn: getNetworkTags });
+
+// Children of one node, fetched when the node is expanded (`enabled`)
+export const useGetNetworkChildren = (parentId, enabled = true) =>
+    useQuery({
+        queryKey: [NETWORK_KEY, "children", parentId || "root"],
+        queryFn: () => getNetworkChildren(parentId),
+        enabled,
+    });
+
+// filters: { page, limit, search, roleId, tagId }
+export const useSearchNetworkMembers = (filters, enabled = true) =>
+    useQuery({
+        queryKey: [NETWORK_KEY, "members", filters],
+        queryFn: () => searchNetworkMembers(filters),
+        placeholderData: keepPreviousData,
+        enabled,
+    });
+
+export const useGetNetworkMember = (userId) =>
+    useQuery({ queryKey: [NETWORK_KEY, "member", userId], queryFn: () => getNetworkMember(userId), enabled: Boolean(userId) });
+
+export const useCreateNetworkRole = () => useNetworkMutation(createNetworkRole);
+export const useUpdateNetworkRole = () => useNetworkMutation(updateNetworkRole);
+export const useDeleteNetworkRole = () => useNetworkMutation(deleteNetworkRole);
+export const useCreateNetworkTag = () => useNetworkMutation(createNetworkTag);
+export const useUpdateNetworkTag = () => useNetworkMutation(updateNetworkTag);
+export const useDeleteNetworkTag = () => useNetworkMutation(deleteNetworkTag);
+export const useCreateNetworkMember = () => useNetworkMutation(createNetworkMember);
+export const useChangeMemberRole = () => useNetworkMutation(changeMemberRole);
+export const useSetMemberTags = () => useNetworkMutation(setMemberTags);
+export const useMoveMember = () => useNetworkMutation(moveMember);
+export const useRemoveMember = () => useNetworkMutation(removeMember);

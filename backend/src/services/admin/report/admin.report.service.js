@@ -20,9 +20,9 @@ const LOW_STOCK_THRESHOLD = 10;
 // Rows in one PDF export
 const EXPORT_MAX_ROWS = 5000;
 
-const SALES_FILTER = { orderStatus: { $in: SALE_STATUSES } };
+const SALES_FILTER = { statuses: SALE_STATUSES };
 
-const placedFilter = ({ start, end }) => ({ orderStatus: { $nin: UNPLACED_STATUSES }, createdAt: { $gte: start, $lt: end } });
+const placedFilter = ({ start, end }) => ({ excludeStatuses: UNPLACED_STATUSES, start, end });
 
 // Totals of the sales in a window; net = what was kept after returns
 const toSummary = (totals) => {
@@ -87,7 +87,6 @@ class AdminReportService {
         const end = new Date(startOfIstDay(new Date()).getTime() + DAY_MS);
         const current = { start: new Date(end.getTime() - DASHBOARD_DAYS * DAY_MS), end };
         const previous = { start: new Date(current.start.getTime() - DASHBOARD_DAYS * DAY_MS), end: current.start };
-        const userFilter = ({ start, end: until }) => ({ isAdmin: { $ne: true }, createdAt: { $gte: start, $lt: until } });
 
         const [
             salesNow,
@@ -107,13 +106,13 @@ class AdminReportService {
             orderRepository.salesSummary(SALES_FILTER, previous),
             orderRepository.countByPaymentMethod(placedFilter(current)),
             orderRepository.countByPaymentMethod(placedFilter(previous)),
-            userRepository.count(userFilter(current)),
-            userRepository.count(userFilter(previous)),
+            userRepository.countCustomersCreatedBetween(current.start, current.end),
+            userRepository.countCustomersCreatedBetween(previous.start, previous.end),
             orderRepository.salesTimeline(SALES_FILTER, current, BUCKET_FORMATS.day, REPORT_TIMEZONE),
             orderRepository.placedTimeline(placedFilter(current), BUCKET_FORMATS.day, REPORT_TIMEZONE),
             orderRepository.countByStatus(),
             orderRepository.topProducts(SALES_FILTER, current, 5),
-            orderRepository.findRecent({ orderStatus: { $nin: UNPLACED_STATUSES } }, 6),
+            orderRepository.findRecent({ excludeStatuses: UNPLACED_STATUSES }, 6),
             productRepository.findLowStockVariants(LOW_STOCK_THRESHOLD, 6)
         ]);
 

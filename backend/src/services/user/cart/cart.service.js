@@ -5,11 +5,11 @@ const productsService = require('../products/products.service');
 const wishlistService = require('../wishlist/wishlist.service');
 const { MAX_ITEM_QUANTITY, MAX_CART_ITEMS } = require('../../../config/cart');
 const { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } = require('../../../config/shipping');
+const { isUniqueViolation } = require('../../../db');
 
 const RECOMMENDATION_LIMIT = 8;
 // Newest active products considered for "You may also like"
 const RECOMMENDATION_POOL = 50;
-const DUPLICATE_KEY_ERROR = 11000;
 
 const httpError = (message, statusCode) => {
     const error = new Error(message);
@@ -182,7 +182,7 @@ class CartService {
             return { item: toItemRef(item), count: countUnits(updated) };
         } catch (error) {
             // A concurrent request added the same variant between the read above and this write
-            if (error.code === DUPLICATE_KEY_ERROR) {
+            if (isUniqueViolation(error, 'cart_items_user_product_variant_key')) {
                 const current = await cartRepository.findByUser(userId);
                 const line = current?.items.find((item) => sameId(item.variant, variantId));
                 if (line) return this.increaseQuantity(userId, line, variant, quantity);
@@ -227,7 +227,7 @@ class CartService {
     // if saving fails the line goes back into the cart. Already in the wishlist counts as moved.
     async moveToWishlist(userId, itemId) {
         const line = findLine(await cartRepository.findByUser(userId), itemId);
-        const alreadySaved = await wishlistRepository.findOne({ user: userId, product: line.product, variant: line.variant });
+        const alreadySaved = await wishlistRepository.findOwnByVariant(userId, line.product, line.variant);
 
         await cartRepository.pullItem(userId, itemId);
         if (!alreadySaved) {

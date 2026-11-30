@@ -1,4 +1,3 @@
-const { Types } = require('mongoose');
 const productRepository = require('../../../repositories/user/product.repository');
 
 // TODO: replace name matching and the single category with real `category` / `isCombo` fields on the product model
@@ -7,15 +6,8 @@ const DEFAULT_CATEGORY = { value: 'sanitary_pads', label: 'Sanitary Pads' };
 const NEW_PRODUCT_MS = 30 * 24 * 60 * 60 * 1000;
 const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
 
-const SORT_OPTIONS = {
-    newest: { createdAt: -1, _id: 1 },
-    name_asc: { name: 1, _id: 1 },
-    name_desc: { name: -1, _id: 1 },
-    price_asc: { minPrice: 1, _id: 1 },
-    price_desc: { minPrice: -1, _id: 1 }
-};
-
-const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Storefront sort keys (ORDER BY lives in the product repository)
+const SORT_OPTIONS = ['newest', 'name_asc', 'name_desc', 'price_asc', 'price_desc'];
 
 const isComboName = (name) => COMBO_PATTERN.test(name);
 
@@ -40,21 +32,6 @@ const toCardItem = (item) => ({
     isNew: isNewProduct(item.createdAt)
 });
 
-// Variant-level conditions must all hold for the same variant (e.g. "XL under ₹200 and in stock")
-const buildVariantFilter = ({ sizes, minPrice, maxPrice, inStock }) => {
-    const conditions = [];
-    if (sizes.length > 0) {
-        const variantSizes = {
-            $map: { input: { $split: ['$$v.size', '/'] }, as: 's', in: { $toUpper: { $trim: { input: '$$s' } } } }
-        };
-        conditions.push({ $gt: [{ $size: { $setIntersection: [variantSizes, { $literal: sizes }] } }, 0] });
-    }
-    if (minPrice !== undefined) conditions.push({ $gte: ['$$v.price', minPrice] });
-    if (maxPrice !== undefined) conditions.push({ $lte: ['$$v.price', maxPrice] });
-    if (inStock) conditions.push({ $gt: ['$$v.stock', 0] });
-    return conditions.length > 0 ? { $and: conditions } : true;
-};
-
 const notFoundError = () => {
     const error = new Error('Product not found.');
     error.statusCode = 404;
@@ -68,27 +45,16 @@ class ProductsService {
             return { data: [], total: 0, page, limit, totalPages: 0 };
         }
 
-        const match = {};
-        if (combo === true) {
-            match.name = COMBO_PATTERN;
-        } else if (combo === false) {
-            match.name = { $not: COMBO_PATTERN };
-        }
-
-        if (search) {
-            const pattern = new RegExp(escapeRegex(search), 'i');
-            match.$or = [{ name: pattern }, { description: pattern }, { 'variants.name': pattern }];
-        }
-
         const result = await productRepository.findActiveProductsPaginated({
-            match,
-            variantFilter: buildVariantFilter({
+            filters: {
+                combo,
+                search: search || undefined,
                 sizes: sizes.map((size) => size.trim().toUpperCase()).filter(Boolean),
                 minPrice,
                 maxPrice,
                 inStock
-            }),
-            sort: SORT_OPTIONS[sort] || SORT_OPTIONS.newest,
+            },
+            sort: SORT_OPTIONS.includes(sort) ? sort : 'newest',
             page,
             limit
         });
@@ -162,14 +128,10 @@ class ProductsService {
             throw notFoundError();
         }
 
-        const excludeProduct = { _id: { $ne: new Types.ObjectId(productId) } };
         const isCombo = isComboName(product.name);
-        const sameKind = isCombo ? COMBO_PATTERN : { $not: COMBO_PATTERN };
-        const otherKind = isCombo ? { $not: COMBO_PATTERN } : COMBO_PATTERN;
-
         const similar = await productRepository.findActiveProductsPaginated({
-            match: { ...excludeProduct, name: sameKind },
-            sort: SORT_OPTIONS.newest,
+            filters: { excludeProductId: productId, combo: isCombo },
+            sort: 'newest',
             page: 1,
             limit
         });
@@ -177,8 +139,8 @@ class ProductsService {
 
         if (items.length < limit) {
             const others = await productRepository.findActiveProductsPaginated({
-                match: { ...excludeProduct, name: otherKind },
-                sort: SORT_OPTIONS.newest,
+                filters: { excludeProductId: productId, combo: !isCombo },
+                sort: 'newest',
                 page: 1,
                 limit: limit - items.length
             });

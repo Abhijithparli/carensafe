@@ -1,5 +1,6 @@
 import { AxiosInstance } from "../../api/axios";
 import { API_ROUTES } from "../../constants/apiRoutes";
+import { clearReferral, getReferral } from "../../utils/referral";
 
 export const registerUser = async (data) => {
     const response = await AxiosInstance.post(
@@ -33,11 +34,14 @@ export const loginUser = async (data) => {
     return response.data;
 };
 
+// A saved referral link goes along: it only counts if this Google sign-in creates a new account
 export const googleLogin = async (code) => {
+    const referralCode = getReferral()?.code;
     const response = await AxiosInstance.post(
         API_ROUTES.AUTH.GOOGLE,
-        { code }
+        { code, ...(referralCode && { referralCode }) }
     );
+    clearReferral();
     return response.data;
 };
 

@@ -29,9 +29,11 @@ const ProfileEditPage = lazy(() => import("../../pages/Profile/ProfileEditPage")
 const ProfileOrdersPage = lazy(() => import("../../pages/Profile/ProfileOrdersPage"));
 const ProfileAddressesPage = lazy(() => import("../../pages/Profile/ProfileAddressesPage"));
 const ProfileWalletPage = lazy(() => import("../../pages/Profile/ProfileWalletPage"));
+const ProfileNetworkPage = lazy(() => import("../../pages/Profile/ProfileNetworkPage"));
 const ComingSoonPage = lazy(() => import("../../pages/ComingSoon/ComingSoonPage"));
 const AboutPage = lazy(() => import("../../pages/About/AboutPage"));
 const ContactPage = lazy(() => import("../../pages/Contact/ContactPage"));
+const ReferralPage = lazy(() => import("../../pages/Referral/ReferralPage"));
 
 // Download the lazy pages' code while the browser is idle, so moving between pages never waits on it
 const usePreloadPages = () => {
@@ -67,6 +69,8 @@ const UserRoutes = () => {
                 <Route path={FRONTEND_ROUTES.PRODUCT_DETAIL} element={<ProductDetailPage />} />
                 <Route path={FRONTEND_ROUTES.ABOUT} element={<AboutPage />} />
                 <Route path={FRONTEND_ROUTES.CONTACT} element={<ContactPage />} />
+                {/* Affiliate links: remembers the code (logged-in visitors are told they already have an account) */}
+                <Route path={FRONTEND_ROUTES.REFERRAL} element={<ReferralPage />} />
 
                 {/* Member home; guests are sent to the landing page (same sections) quietly */}
                 <Route element={<ProtectedRoute guestRedirect={FRONTEND_ROUTES.LANDING} />}>
@@ -89,6 +93,7 @@ const UserRoutes = () => {
                         <Route path={FRONTEND_ROUTES.ORDERS} element={<ProfileOrdersPage />} />
                         <Route path={FRONTEND_ROUTES.PROFILE_ADDRESSES} element={<ProfileAddressesPage />} />
                         <Route path={FRONTEND_ROUTES.WALLET} element={<ProfileWalletPage />} />
+                        <Route path={FRONTEND_ROUTES.MY_NETWORK} element={<ProfileNetworkPage />} />
                     </Route>
                 </Route>
             </Routes>

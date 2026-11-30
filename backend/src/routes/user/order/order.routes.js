@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const orderController = require('../../../controllers/user/order/order.controller');
+const { purchasingAccountOnly } = require('../../../middlewares/purchasingAccount.middleware');
 const authMiddleware = require('../../../middlewares/auth.middleware');
 const { paymentRateLimiter } = require('../../../middlewares/rateLimit.middleware');
 const {
@@ -12,8 +13,8 @@ const {
 } = require('../../../middlewares/order.validation');
 
 // Every order endpoint belongs to the logged-in user (req.user.userId); another user's order is a 404
-router.post('/', authMiddleware, paymentRateLimiter, validatePlaceOrder, (req, res) => orderController.placeOrder(req, res));
-router.post('/:id/retry-payment', authMiddleware, paymentRateLimiter, validateOrderParams, (req, res) =>
+router.post('/', authMiddleware, purchasingAccountOnly, paymentRateLimiter, validatePlaceOrder, (req, res) => orderController.placeOrder(req, res));
+router.post('/:id/retry-payment', authMiddleware, purchasingAccountOnly, paymentRateLimiter, validateOrderParams, (req, res) =>
     orderController.retryPayment(req, res)
 );
 router.get('/', authMiddleware, validateMyOrdersQuery, (req, res) => orderController.getMyOrders(req, res));

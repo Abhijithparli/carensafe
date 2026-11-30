@@ -1,4 +1,5 @@
 const adminUserService = require('../../../services/admin/user/admin.user.service');
+const { publicMessage } = require('../../../utils/publicError');
 
 class AdminUserController {
     async getAllUsers(req, res) {
@@ -23,7 +24,7 @@ class AdminUserController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }
@@ -42,7 +43,7 @@ class AdminUserController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }
@@ -61,7 +62,7 @@ class AdminUserController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }

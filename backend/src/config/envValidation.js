@@ -30,9 +30,54 @@ function parseRedisUrl(rawUrl) {
   return trimmed;
 }
 
-const MONGO_URI = (process.env.MONGO_URI || '').trim();
-if (!MONGO_URI) {
-  throw new Error('Missing required environment variable: MONGO_URI');
+const NODE_ENV = (process.env.NODE_ENV || 'development').trim();
+const IS_PRODUCTION = NODE_ENV === 'production';
+
+// PostgreSQL: DATABASE_URL (postgres://user:password@host:5432/db), or the standard PGHOST / PGPORT / PGUSER /
+// PGPASSWORD / PGDATABASE variables read by the `pg` driver itself
+function parseDatabaseUrl(rawUrl) {
+  const trimmed = rawUrl ? rawUrl.trim() : '';
+  if (!trimmed) return '';
+  let parsed;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new Error('Invalid DATABASE_URL. Expected format: postgres://user:password@host:5432/database');
+  }
+  if (!['postgres:', 'postgresql:'].includes(parsed.protocol)) {
+    throw new Error(`Invalid DATABASE_URL protocol "${parsed.protocol}". Must be postgres:// or postgresql://`);
+  }
+  return trimmed;
+}
+
+const DATABASE_URL = parseDatabaseUrl(process.env.DATABASE_URL);
+if (!DATABASE_URL && !(process.env.PGHOST || '').trim()) {
+  throw new Error('Missing database configuration: set DATABASE_URL (or PGHOST, PGUSER, PGPASSWORD, PGDATABASE)');
+}
+
+function parseBoolean(name, rawValue, fallback) {
+  const raw = (rawValue || '').trim().toLowerCase();
+  if (!raw) return fallback;
+  if (['true', '1', 'yes'].includes(raw)) return true;
+  if (['false', '0', 'no'].includes(raw)) return false;
+  throw new Error(`Invalid ${name}: "${rawValue}". Must be true or false.`);
+}
+
+/**
+ * Express `trust proxy`. Only trust the proxies actually in front of the API, otherwise any caller can spoof
+ * X-Forwarded-For and dodge the per-IP rate limits. Default false (the API is reached directly).
+ *   false            → use the socket address
+ *   1, 2, ...        → number of proxy hops in front of the API
+ *   loopback, 10.0.0.0/8, 172.16.0.0/12, ... → only these proxy addresses (comma separated)
+ */
+function parseTrustProxy(rawValue) {
+  const raw = (rawValue || '').trim();
+  if (!raw || raw.toLowerCase() === 'false') return false;
+  if (raw.toLowerCase() === 'true') {
+    throw new Error('TRUST_PROXY=true trusts every client-supplied X-Forwarded-For header. Use a hop count or proxy addresses.');
+  }
+  if (/^\d+$/.test(raw)) return parseInt(raw, 10);
+  return raw.split(',').map((part) => part.trim()).filter(Boolean);
 }
 
 const JWT_ACCESS_SECRET = (process.env.JWT_ACCESS_SECRET || '').trim();
@@ -43,6 +88,21 @@ if (!JWT_ACCESS_SECRET) {
 const JWT_REFRESH_SECRET = (process.env.JWT_REFRESH_SECRET || '').trim();
 if (!JWT_REFRESH_SECRET) {
   throw new Error('Missing required environment variable: JWT_REFRESH_SECRET');
+}
+
+if (JWT_ACCESS_SECRET === JWT_REFRESH_SECRET) {
+  throw new Error('JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be different values.');
+}
+if (IS_PRODUCTION && (JWT_ACCESS_SECRET.length < 32 || JWT_REFRESH_SECRET.length < 32)) {
+  throw new Error('JWT secrets must be at least 32 characters in production.');
+}
+
+// Production never falls back to the development "print the OTP to the console" mode
+if (IS_PRODUCTION) {
+  const missingSmtp = ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS'].filter((name) => !(process.env[name] || '').trim());
+  if (missingSmtp.length > 0) {
+    throw new Error(`Missing SMTP configuration in production: ${missingSmtp.join(', ')}`);
+  }
 }
 
 // Razorpay: test keys (rzp_test_...) now, live keys (rzp_live_...) later. Going live needs only env changes.
@@ -74,11 +134,26 @@ if (WALLET_TOPUP_MIN >= WALLET_TOPUP_MAX) {
 }
 
 const env = {
-  NODE_ENV: (process.env.NODE_ENV || 'development').trim(),
+  NODE_ENV,
+  IS_PRODUCTION,
   PORT: parseInt((process.env.PORT || '3000').trim(), 10),
-  MONGO_URI,
+  TRUST_PROXY: parseTrustProxy(process.env.TRUST_PROXY),
+  // Requests per IP per 15 minutes across the whole API
+  GLOBAL_RATE_LIMIT: parsePositiveInt('GLOBAL_RATE_LIMIT', process.env.GLOBAL_RATE_LIMIT, 600),
+
+  // PostgreSQL
+  DATABASE_URL,
+  DB_POOL_MAX: parsePositiveInt('DB_POOL_MAX', process.env.DB_POOL_MAX, 10),
+  DB_SSL: parseBoolean('DB_SSL', process.env.DB_SSL, false),
+  DB_SSL_REJECT_UNAUTHORIZED: parseBoolean('DB_SSL_REJECT_UNAUTHORIZED', process.env.DB_SSL_REJECT_UNAUTHORIZED, true),
+  // Apply pending migrations/*.sql when the server starts
+  DB_MIGRATE_ON_START: parseBoolean('DB_MIGRATE_ON_START', process.env.DB_MIGRATE_ON_START, true),
+
   FRONTEND_URL: (process.env.FRONTEND_URL || 'http://localhost:5173').trim(),
   REDIS_URL: parseRedisUrl(process.env.REDIS_URL),
+  REDIS_HOST: parseRedisHost(process.env.REDIS_HOST),
+  REDIS_PORT: parseRedisPort(process.env.REDIS_PORT),
+  REDIS_PASSWORD: (process.env.REDIS_PASSWORD || '').trim(),
   JWT_ACCESS_SECRET,
   JWT_REFRESH_SECRET,
   JWT_ACCESS_EXPIRES_IN: (process.env.JWT_ACCESS_EXPIRES_IN || '15m').trim(),

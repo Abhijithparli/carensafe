@@ -3,17 +3,18 @@
 Full-stack e-commerce application for Care N Safe.
 
 - **Frontend:** React 19, Vite 8, Redux Toolkit, React Query, Tailwind CSS, PWA support
-- **Backend:** Node.js, Express 5, MongoDB/Mongoose
-- **Cache:** Redis
+- **Backend:** Node.js, Express 5, PostgreSQL 17 (`pg`, SQL migrations)
+- **Cache:** Redis 7 (OTPs, token blacklist, locks)
 - **Integrations:** Cloudinary, SMTP email, Google OAuth, Razorpay, Mapbox
 
 ## Repository layout
 
 ```text
-carensafe-push/
+carensafe/
 ├── backend/
 │   ├── src/
-│   ├── scripts/
+│   ├── migrations/      # PostgreSQL schema (applied on start)
+│   ├── scripts/         # db-migrate, create-admin, migrate-from-mongo
 │   ├── server.js
 │   ├── package.json
 │   ├── .env.example
@@ -24,43 +25,48 @@ carensafe-push/
 │   ├── package.json
 │   ├── vite.config.js
 │   └── .env.example
-└── docker-compose.yml
+├── .env.example         # Docker Compose: Postgres / Redis passwords
+└── docker-compose.yml   # API + PostgreSQL + Redis
 ```
 
 ## Prerequisites
 
-Choose one setup:
-
-- **Recommended for development:** Node.js 24, MongoDB, and Redis installed locally
-- **MongoDB or Redis hosted:** only Node.js and Docker (optional) are needed locally
-- **Docker Compose:** Docker Engine/Desktop and Docker Compose
-
-Check your tools:
+- **Docker Engine + Docker Compose** (runs PostgreSQL, Redis and, optionally, the API)
+- **Node.js 24** for running the backend / frontend outside Docker (Node 22+ is required by an auth dependency)
 
 ```bash
-node --version
-npm --version
-docker --version
-docker compose version
+docker --version && docker compose version && node --version
 ```
 
-Use Node.js 24 for this repository, especially for Docker. Node.js 22 or newer is required by one of the authentication dependencies.
+## Quick start (local)
+
+```bash
+# 1. Secrets for this machine (each password: openssl rand -hex 32; JWT secrets: openssl rand -hex 48)
+cp .env.example .env                  # POSTGRES_PASSWORD, REDIS_PASSWORD (NODE_ENV=development locally)
+cp backend/.env.example backend/.env  # same two passwords in DATABASE_URL / REDIS_PASSWORD, JWT secrets, Razorpay test keys
+
+# 2. API + PostgreSQL + Redis (schema migrations run automatically)
+docker compose up --build -d
+curl http://localhost:3000/health     # {"status":"ok"}
+
+# 3. An admin account (asks for the password; at least 12 characters)
+docker compose exec backend node scripts/create-admin.js --email you@example.com --first-name You
+
+# 4. Frontend
+cd frontend
+npm ci --legacy-peer-deps             # vite-plugin-pwa doesn't list Vite 8 as a peer yet
+cp .env.example .env                  # VITE_API_BASE_URL=http://localhost:3000/api
+npm run dev                           # http://localhost:5173
+```
+
+With `NODE_ENV=development` and no SMTP settings, verification codes are printed in `docker compose logs backend`.
+Production refuses to start without SMTP.
 
 ## Security warning
 
-Do **not** share real credentials from `.env` files. In particular, rotate or replace MongoDB passwords, JWT secrets, Razorpay keys, Cloudinary secrets, SMTP app passwords, Google OAuth secrets, Redis passwords, and Mapbox tokens before sharing a ZIP or publishing code.
-
-You can create a clean environment by copying the included `.env.example` files and removing any existing `.env` values that belong to another machine or account.
-
-```bash
-# Linux/macOS
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
-
-# Windows PowerShell
-Copy-Item backend/.env.example backend/.env
-Copy-Item frontend/.env.example frontend/.env
-```
+Do **not** share real credentials from `.env` files. Rotate or replace database passwords, JWT secrets, Razorpay keys,
+Cloudinary secrets, SMTP app passwords, Google OAuth secrets, Redis passwords, and Mapbox tokens before sharing a ZIP
+or publishing code. All `.env` files are git-ignored; only the `.env.example` files are committed.
 
 ## 1. Backend setup
 
@@ -84,7 +90,12 @@ Edit `backend/.env`:
 
 | Variable | Required | Description |
 |---|---:|---|
-| `MONGO_URI` | Yes | MongoDB connection string |
+| `DATABASE_URL` | Yes* | `postgres://user:password@host:5432/db` (*or `PGHOST`/`PGPORT`/`PGUSER`/`PGPASSWORD`/`PGDATABASE`) |
+| `DB_SSL` | No | `true` for managed databases that require TLS |
+| `DB_MIGRATE_ON_START` | No | Apply pending migrations on start; default `true` |
+| `TRUST_PROXY` | No | Proxies trusted for `X-Forwarded-For`: `false` (default), a hop count, or addresses. Never `true` |
+| `GLOBAL_RATE_LIMIT` | No | Requests per IP per 15 minutes; default `600` |
+| `REDIS_PASSWORD` | Yes with Compose | Redis password (overrides one inside `REDIS_URL`) |
 | `JWT_ACCESS_SECRET` | Yes | Long random secret for access tokens |
 | `JWT_REFRESH_SECRET` | Yes | Long random secret for refresh tokens |
 | `RAZORPAY_KEY_ID` | Yes | Razorpay test or live key ID |
@@ -99,7 +110,7 @@ Edit `backend/.env`:
 | `CLOUDINARY_CLOUD_NAME` | For uploads | Cloudinary cloud name |
 | `CLOUDINARY_API_KEY` | For uploads | Cloudinary API key |
 | `CLOUDINARY_API_SECRET` | For uploads | Cloudinary API secret |
-| `SMTP_HOST` | For email | SMTP host |
+| `SMTP_HOST` | Production | SMTP host (production refuses to start without SMTP) |
 | `SMTP_PORT` | For email | SMTP port; default `587` |
 | `SMTP_USER` | For email | SMTP username |
 | `SMTP_PASS` | For email | SMTP password or app password |
@@ -121,23 +132,18 @@ node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"
 
 Run this command twice and use separate values for `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET`.
 
-### Start local MongoDB and Redis
+### Run the backend on the host (optional)
 
-With Docker:
+Start only the databases with Compose, then run the API with nodemon:
 
 ```bash
-docker run --name carensafe-mongo -d -p 27017:27017 mongo:8
-docker run --name carensafe-redis -d -p 6379:6379 redis:alpine
+docker compose up -d postgres redis
+cd backend && npm run dev
 ```
 
-Then use:
-
-```dotenv
-MONGO_URI=mongodb://127.0.0.1:27017/carensafe
-REDIS_URL=redis://127.0.0.1:6379
-```
-
-MongoDB Atlas or another hosted MongoDB provider can be used instead.
+`backend/.env` then points at `127.0.0.1` (`DATABASE_URL=postgres://carensafe:<password>@127.0.0.1:5432/carensafe`,
+`REDIS_URL=redis://127.0.0.1:6379`, `REDIS_PASSWORD=<password>`). Use `npm run db:migrate` to apply migrations
+without starting the server.
 
 ### Start the backend
 
@@ -159,7 +165,7 @@ The API should be available at:
 http://localhost:3000
 ```
 
-The backend exits immediately if MongoDB, required environment variables, or Redis cannot be initialized.
+The backend exits immediately if PostgreSQL, required environment variables, or Redis cannot be initialized.
 
 ## 2. Frontend setup
 
@@ -212,90 +218,83 @@ npm run lint      # Run ESLint
 npm run dev       # Start with nodemon
 npm start         # Start with Node.js
 npm run build     # Copy runtime files into dist/
-npm test          # Currently no test suite is configured
+npm run check     # Syntax-check every backend file
+npm run db:migrate                      # Apply pending migrations/*.sql
+npm run create-admin -- --email x@y.z   # Create / promote an admin (password asked interactively)
+npm run db:import-mongo -- --dry-run    # Import data from the old MongoDB (see below)
 ```
 
 ## Docker setup
 
-The root `docker-compose.yml` runs the backend and Redis. It uses `backend/.env` and starts Redis on the container network.
-
-Start it from the project root:
-
-```bash
-docker compose up --build -d
-```
-
-View logs:
+The root `docker-compose.yml` runs three services: `backend`, `postgres` (PostgreSQL 17, data in the `postgres-data`
+volume) and `redis` (Redis 7 with a password, AOF persistence, admin commands disabled). Health checks gate start-up
+order, and the backend applies database migrations on start.
 
 ```bash
-docker compose logs -f backend
-docker compose logs -f redis
+docker compose up --build -d          # start
+docker compose ps                     # status (all should be "healthy")
+docker compose logs -f backend        # logs
+docker compose exec postgres psql -U carensafe carensafe   # SQL shell
+docker compose down                   # stop (data kept)
+docker compose down --volumes         # stop and DELETE all database / Redis data
 ```
 
-Check running containers:
+All ports are published on `127.0.0.1` only (API `3000`, PostgreSQL `5432`, Redis `6379`; change them with
+`BACKEND_HOST_PORT`, `POSTGRES_HOST_PORT`, `REDIS_HOST_PORT` in `.env`). Docker's published ports bypass host
+firewalls such as ufw, so don't bind them to `0.0.0.0`. Inside Compose the backend receives the database and Redis
+settings from the stack, overriding the values in `backend/.env`.
 
-```bash
-docker compose ps
-```
+The Compose file does not build or serve the React frontend. Run Vite separately, or deploy `frontend/dist/` to static
+hosting.
 
-Stop:
+## MLM network
 
-```bash
-docker compose down
-```
+Admins manage a member network from **Admin › Network** and **Admin › Roles & Tags**:
 
-Stop and remove containers, network, and Redis data:
+- **Roles** are ranked (1 = top). A member can only be placed under someone whose role ranks higher.
+- **Tags** are free labels (region, team, …), several per member.
+- **Members** are created by the admin with a login (email + temporary password), a role, a sponsor and tags. They can
+  be moved (with their whole downline), re-ranked, re-tagged or removed (their direct members move up to their sponsor).
+- Members log in on the storefront and see **Profile › My Network** (their sponsor, team size and downline tree).
+  Network accounts can't purchase yet: cart, checkout and wallet top-ups answer 403.
 
-```bash
-docker compose down --volumes
-```
+**Referrals (affiliate links).** Mark one role as the referral role in **Roles & Tags** (gift icon), e.g. a
+"Customer" role with the lowest rank. Members ranked above it get a personal link (`/r/<code>`) and code under
+**Profile › My Network**. Customers who sign up through the link (email or Google) or enter the code are placed under
+that member with the referral role, and stay normal customers who can shop. The link is remembered on the visitor's
+device for 30 days.
 
-The Docker setup exposes the backend at `http://localhost:3000` and Redis at `localhost:6380`. The backend connects to Redis internally at `redis://redis:6379`.
+The tree is stored as a nested set in PostgreSQL (`backend/migrations/002_network.sql`), so whole-downline and upline
+queries are single range scans; tree edits are serialized with a database lock.
 
-Set `FRONTEND_URL` in `backend/.env` to the address that serves the frontend. Local Docker plus local Vite normally uses:
+## Migrating data from MongoDB
 
-```dotenv
-FRONTEND_URL=http://localhost:5173
-```
-
-The root Compose file does not build or serve the React frontend. Run Vite separately, or add/deploy a frontend container or static hosting configuration.
-
-## Database maintenance scripts
-
-Wishlist migration:
-
-```bash
-cd backend
-
-# Preview changes without modifying the database
-node scripts/migrate-wishlist-variants.js --dry-run
-
-# Apply the migration
-node scripts/migrate-wishlist-variants.js
-```
-
-Remove deprecated user role fields:
+Existing MongoDB data can be copied into PostgreSQL with the original ids (so URLs, sessions and Razorpay refund notes
+keep working). Back up both databases first.
 
 ```bash
 cd backend
-node scripts/removeUserRole.js
+npm install --no-save mongodb@6
+MONGO_URI="mongodb+srv://..." npm run db:import-mongo -- --dry-run   # counts only
+MONGO_URI="mongodb+srv://..." npm run db:import-mongo                # import (one transaction)
 ```
 
-Always back up the database before running an applied migration.
+It refuses to import into a database that already has users or orders (`--force` overrides). Rows that violate a
+constraint (e.g. an invalid legacy phone number) are skipped and listed.
 
 ## Production notes
 
 Before production:
 
-1. Replace all test credentials and use production databases and Redis instances.
+1. Replace all test credentials and use production PostgreSQL and Redis instances (managed PostgreSQL: `DB_SSL=true`).
 2. Set secure, unique JWT secrets.
 3. Replace Razorpay test keys with live keys.
 4. Configure `RAZORPAY_WEBHOOK_SECRET` and register the backend webhook URL.
 5. Set `FRONTEND_URL` to the exact production frontend origin.
 6. Set `VITE_API_BASE_URL` to the production API URL, including `/api`.
-7. Configure HTTPS and correct cookie, CORS, and proxy settings.
+7. Configure HTTPS and correct cookie, CORS, and proxy settings (`TRUST_PROXY` = your reverse proxy).
 8. Use a production process manager or container platform.
-9. Restrict MongoDB, Redis, and provider credentials to the smallest required access.
+9. Restrict PostgreSQL, Redis, and provider credentials to the smallest required access; never expose ports 5432 / 6379 publicly.
 
 Example Razorpay webhook route:
 
@@ -325,7 +324,7 @@ docker compose build backend
 
 Confirm `backend/.env` exists and contains:
 
-- `MONGO_URI`
+- `DATABASE_URL` (or the `PG*` variables)
 - `JWT_ACCESS_SECRET`
 - `JWT_REFRESH_SECRET`
 - `RAZORPAY_KEY_ID`
@@ -333,18 +332,19 @@ Confirm `backend/.env` exists and contains:
 
 Restart the backend after changing environment variables.
 
-### MongoDB connection fails
+### PostgreSQL connection fails
 
-- Check whether the MongoDB service/container is running.
-- Verify the username, password, database name, replica set, and `authSource`.
-- If the backend runs in Docker and MongoDB runs on your host, use the appropriate host name rather than `127.0.0.1`.
-- For Atlas, allow the machine or server IP in Network Access.
+- `docker compose ps`: is `postgres` healthy?
+- Backend on the host: `DATABASE_URL` must use `127.0.0.1` and the password from the root `.env`.
+- Backend in Docker: the stack sets `PGHOST=postgres` itself; don't point it at `localhost`.
+- Password changed after the first start? The volume keeps the old one: `docker compose down --volumes` (deletes data)
+  or `ALTER USER carensafe PASSWORD '...'` in `psql`.
 
 ### Redis connection fails
 
-- Local: `redis://127.0.0.1:6379`
-- Docker Compose: `redis://redis:6379`
-- Redis with authentication: `redis://username:password@host:port`
+- Local: `REDIS_URL=redis://127.0.0.1:6379` plus `REDIS_PASSWORD` (from the root `.env`)
+- Docker Compose: set automatically (`REDIS_HOST=redis`)
+- `NOAUTH` / `WRONGPASS` errors: the password doesn't match the root `.env`
 
 ### CORS error in the browser
 

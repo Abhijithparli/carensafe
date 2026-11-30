@@ -5,9 +5,9 @@ with variants). Two independent apps:
 
 ```
 carensafe/
-├── backend/             Express 5 API, CommonJS, MongoDB (Mongoose) + Redis (ioredis); Dockerfile
+├── backend/             Express 5 API, CommonJS, PostgreSQL (pg, raw SQL) + Redis (ioredis); Dockerfile
 ├── frontend/            React 19 + Vite SPA, ES modules, Tailwind v4, PWA (vite-plugin-pwa)
-└── docker-compose.yml   backend + Redis containers (MongoDB stays on Atlas)
+└── docker-compose.yml   backend + PostgreSQL + Redis containers (all ports bound to 127.0.0.1)
 ```
 
 ## Commands
@@ -18,16 +18,19 @@ carensafe/
 | Prod | `npm start` | `npm run build` → `dist/`, `npm run preview` |
 | Lint | none | `npm run lint` (ESLint flat config) |
 | Tests | none (`npm test` just fails) | none |
-| Smoke check | `node -e "require('./src/app')"` (loads all modules, no DB needed) | `npm run build` |
+| Smoke check | `npm run check` (syntax-checks every file) | `npm run build` |
+| DB | `npm run db:migrate` · `npm run create-admin -- --email you@example.com` · `npm run db:import-mongo` | |
 | Docker | `docker compose up -d --build` from the repo root (see **Docker** below) | not containerised |
 
-- Backend startup needs MongoDB **and** Redis reachable; `server.js` exits on either failure.
-- Backend env is validated in `src/config/envValidation.js` (required: `MONGO_URI`, `JWT_ACCESS_SECRET`,
+- Backend startup needs PostgreSQL **and** Redis reachable; `server.js` exits on either failure, and applies pending
+  `backend/migrations/*.sql` on start (`DB_MIGRATE_ON_START`, default true).
+- Backend env is validated in `src/config/envValidation.js` (required: `DATABASE_URL` or `PGHOST`/`PGUSER`/`PGPASSWORD`/`PGDATABASE`, `JWT_ACCESS_SECRET`,
   `JWT_REFRESH_SECRET`; optional: `PORT`, `NODE_ENV`, `FRONTEND_URL`, `REDIS_URL`, `JWT_*_EXPIRES_IN`,
-  `REFRESH_TOKEN_MAX_AGE`, `CLOUDINARY_*`). Razorpay: `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET` (required),
+  `REFRESH_TOKEN_MAX_AGE`, `CLOUDINARY_*`, `REDIS_PASSWORD`, `TRUST_PROXY`, `GLOBAL_RATE_LIMIT`, `DB_*`).
+  Production refuses to start without SMTP, or with JWT secrets that are equal or shorter than 32 characters. Razorpay: `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET` (required),
   `RAZORPAY_WEBHOOK_SECRET`, `PAYMENT_EXPIRY_MINUTES`, `REFUND_DESTINATION`, `WALLET_TOPUP_MIN/MAX` (see `backend/docs/PAYMENTS.md`).
   Optional `CONTACT_EMAIL_TO`: inbox for Contact page messages (defaults to `SMTP_USER`). `utils/email.js` reads `SMTP_*`/`EMAIL_FROM` directly; without
-  `SMTP_USER` the OTP is only logged to the console (`[Mock Email]`).
+  `SMTP_USER` the OTP is only logged to the console (`[Mock Email]`), in development only.
 - Frontend needs `VITE_API_BASE_URL` pointing at the API **including `/api`** (API_ROUTES start at `/user/...`).
   Optional: `VITE_GOOGLE_CLIENT_ID` (Google button), `VITE_MAPBOX_ACCESS_TOKEN` (public `pk.` token, address map).
 - Always import env via `require('../config/envValidation')`, not `process.env`.
@@ -39,8 +42,8 @@ carensafe/
 ### Request flow
 
 ```
-app.js mount → routes → middlewares → controller → service → repository → model
-                (validation/upload/auth)   (req/res)   (logic)    (Mongoose)
+app.js mount → routes → middlewares → controller → service → repository → PostgreSQL
+                (validation/upload/auth)   (req/res)   (logic)    (parameterized SQL via src/db)
 ```
 
 Mounted in `src/app.js`: `/api/user/auth`, `/api/user/products`, `/api/user/wishlist`, `/api/user/cart`,
@@ -54,8 +57,8 @@ Mounted in `src/app.js`: `/api/user/auth`, `/api/user/products`, `/api/user/wish
 > The `user/user` feature files (`user.routes.js`, `user.controller.js`, `user.service.js`) are the profile API
 > (mounted at `/api/user/profile`). The reference flow is **user auth**: `routes/user/auth/auth.routes.js` →
 > `controllers/user/auth/auth.controller.js` → `services/user/auth/auth.service.js` →
-> `repositories/user/user.repository.js` → `models/user.model.js`. For admin CRUD with pagination copy
-> `admin.user.*`.
+> `repositories/user/user.repository.js` → the `users` table (`backend/migrations/`). For admin CRUD with
+> pagination copy `admin.user.*`.
 
 ### Layer rules
 
@@ -76,15 +79,27 @@ No logic, no DB, no response building.
 **Services**: `class XService`, singleton export. All business rules live here.
 - MAY: call repositories and `utils/*` (password, jwt, otp, redis, email), throw HTTP errors, normalize input
   (e.g. `email.trim().toLowerCase()`), strip sensitive fields (`delete userResponse.password`).
-- MAY NOT: touch `req`/`res`, import Mongoose models directly.
+- MAY NOT: touch `req`/`res`, write SQL or import `src/db` directly (transactions go through `utils/transaction.js`).
 
-**Repositories**: `class XRepository`, singleton export, one per entity. Thin Mongoose wrappers only.
-- Return the query directly (no `await`) for single ops: `findById(id) { return User.findById(id); }`
-- Updates use `{ returnDocument: 'after', runValidators: true }`.
-- Paginated list returns `{ data, total, page, limit, totalPages }` (see `findAll` in `user.repository.js`).
-- MAY NOT: throw HTTP errors, contain business rules, build filters from request input (services build `filter`).
+**Repositories**: `class XRepository`, singleton export, one per aggregate. The only place SQL lives.
+- `const { query, withTransaction } = require('../../db')`; every method that may run inside a transaction takes a
+  trailing `session` (the transaction's client) and passes it to `query(sql, params, session)`.
+- **Parameters only** (`$1, $2`): never interpolate request values into SQL. Dynamic column lists come from a fixed
+  `{ field: column }` map (`buildSet` in `db/helpers.js`); search text goes through `containsPattern` (literal ILIKE).
+- Map rows to the API's camelCase shape with `_id` (`toUser`, `toOrder`, ...); ids are 24-hex strings
+  (`gen_object_id()`, ObjectId format, so the Joi `hex().length(24)` validation and old data still fit).
+- Paginated lists return `{ data, total, page, limit, totalPages }` (`paginated()` in `db/helpers.js`).
+- Duplicate keys: services check `isUniqueViolation(error, '<constraint or index name>')` from `src/db`.
+- Optimistic concurrency: orders are saved with `orderRepository.updateIfUnchanged(id, updatedAt, changes)`;
+  `updated_at` is ms-precision and strictly increasing (trigger), so a stale read returns `null` (→ 409).
+- MAY NOT: throw HTTP errors (except invariants), contain business rules, read `req`.
 
-**Models**: `models/<entity>.model.js`, singular, `timestamps: true`, `module.exports = mongoose.model('X', schema)`.
+**Schema**: `backend/migrations/NNN_name.sql`, applied in order and recorded in `schema_migrations`. Never edit an
+applied migration; add a new file. Tables are snake_case plural with `created_at` / `updated_at` (+ `set_updated_at`
+trigger); money is `numeric(12,2)` rupees for prices, `bigint` paise for wallet / payments.
+
+**Transactions**: `withTransaction(async (session) => ...)` runs REPEATABLE READ and retries the whole callback on
+serialization failures / deadlocks, so the callback must be re-runnable and must never call Razorpay.
 
 ### File naming and folders
 
@@ -183,7 +198,7 @@ jpg/jpeg/png/webp, 5 MB). `upload.single('avatar')` → `req.file.path` is the U
 
 ### Checklist: adding a backend feature (e.g. cart)
 
-1. Model: `src/models/cart.model.js` (singular, `timestamps: true`). Check existing models first.
+1. Schema: a new `backend/migrations/NNN_<feature>.sql` (tables, constraints, indexes). Check existing tables first.
 2. Repository: `src/repositories/user/cart.repository.js`, thin queries, singleton export.
 3. Service: `src/services/user/cart/cart.service.js`, business rules, throws `Error` with `statusCode`.
 4. Validation: `src/middlewares/cart.validation.js`, Joi schema + `validateX` middleware (400 shape above).
@@ -192,31 +207,28 @@ jpg/jpeg/png/webp, 5 MB). `upload.single('avatar')` → `req.file.path` is the U
 7. Mount in `src/app.js`: `app.use('/api/user/cart', cartRoutes)` next to the other `require`s.
 8. Admin counterpart? Use `admin.cart.*` names in `routes/admin/`, `controllers/admin/cart/`, `services/admin/cart/`,
    reuse the same repository, mount at `/api/admin/cart`.
-9. Run `node -e "require('./src/app')"`, then hit the endpoint with the dev server running.
+9. Run `npm run check`, then hit the endpoint with the dev server running.
 
 ---
 
-## Docker (backend only)
+## Docker
 
-- `backend/Dockerfile`: `node:24-alpine` (`google-auth-library` needs Node >= 22; no build step, plain JS), builder
-  stage `npm ci --omit=dev` + source, final stage copies `/app`, `NODE_ENV=production`, runs as the `node` user,
-  port 3000, `CMD ["node", "server.js"]`. No healthchecks. No Doppler: secrets come from `backend/.env` at run time.
-- `backend/.dockerignore`: `node_modules`, every `.env*`, `docs`, `*.md`, `test_real.png`, Docker files, so secrets are
-  never baked into the image.
-- `docker-compose.yml` (repo root, same layout as the projexa one): `backend` (`image: haranck/carensafe-backend:latest`
-  + `build: ./backend` — comment the build out once the image is on Docker Hub; `env_file: ./backend/.env`;
-  `NODE_ENV=production`, `PORT=3000`, `REDIS_URL=redis://redis:6379`; port `3000:3000`; `init: true` because
-  `server.js` has no SIGTERM handler) + `redis` (`redis:alpine`, published on host port **6380**, no volume: OTPs /
-  token blacklist / locks are short-lived), both on the `app-network` bridge network.
-- Redis must be `REDIS_URL`: the app ignores `REDIS_HOST` / `REDIS_PORT` (Known issues), and "localhost" inside the
-  container is the container itself. MongoDB stays on Atlas via `MONGO_URI` (a `mongodb://localhost…` URI can't work).
+- `docker-compose.yml` (repo root): `backend` (built from `./backend`), `postgres` (`postgres:17-alpine`, volume
+  `postgres-data`, scram-sha-256) and `redis` (`redis:7.4-alpine`, password from `REDIS_PASSWORD`, AOF on, admin
+  commands such as FLUSHALL / CONFIG disabled). All three have health checks; the backend waits for the other two.
+- Every port is published on **127.0.0.1 only** (Docker's published ports bypass ufw). Never change them to 0.0.0.0.
+- Secrets: root `.env` (from `.env.example`: `POSTGRES_PASSWORD`, `REDIS_PASSWORD`, host ports, `NODE_ENV`) feeds
+  Compose; `backend/.env` holds app secrets. Inside Compose the backend gets `PG*` / `REDIS_*` from the stack,
+  overriding `backend/.env`.
+- Backend container: read-only filesystem, all capabilities dropped, `no-new-privileges`, `/health` checks Postgres and
+  Redis. `server.js` handles SIGTERM (closes the HTTP server, pool and Redis).
 - Commands (repo root): `docker compose up -d --build` · `docker compose logs -f backend` · `docker compose ps` ·
-  `docker compose down` · `docker compose exec backend sh` · push: `docker compose build && docker compose push backend`.
-- Port 3000 clashes with a local `npm start`; change the host side of `ports` (`"3001:3000"`) to run both.
-- Production: secure cookies need HTTPS (put the container behind an HTTPS reverse proxy), exact `FRONTEND_URL`
-  (CORS), public HTTPS URL for the Razorpay webhook (`https://<api-host>/api/payments/razorpay/webhook`), the site
-  origin in Google OAuth, and `trust proxy` (see Known issues). Several backend containers can share one database and
-  Redis: the payment jobs take a Redis lock, so only one runs them each minute.
+  `docker compose exec backend node scripts/create-admin.js --email ...` · `docker compose down` (add `-v` to wipe data).
+- Running the API on the host instead: `docker compose up -d postgres redis`, then `cd backend && npm run dev`
+  (`backend/.env` points at 127.0.0.1).
+- Production: HTTPS reverse proxy in front, `TRUST_PROXY` set to that proxy (hop count or addresses, never `true`),
+  exact `FRONTEND_URL`, public HTTPS URL for the Razorpay webhook. Several backend containers can share the database and
+  Redis (payment jobs take a Redis lock); rate-limit counters are per process.
 
 ---
 
@@ -230,7 +242,8 @@ routes/ (UserRoutes | AdminRoutes) → pages/<Feature>/XPage.jsx → components/
   → api/axios.js (AxiosInstance) → backend
 ```
 
-- `main.jsx`: Redux `Provider` → `PersistGate` → `QueryClientProvider` → `BrowserRouter` → `App`.
+- `main.jsx`: Redux `Provider` → `PersistGate` → `SessionRestore` → `QueryClientProvider` → `BrowserRouter` → `App`.
+  `routes/SessionRestore.jsx` restores remembered sessions from the HttpOnly refresh cookies before any route renders.
 - `App.jsx`: global `<Toaster>` (react-hot-toast, already styled) + `/*` → `routes/user/UserRoutes.jsx`,
   `/admin/*` → `routes/admin/AdminRoutes.jsx` (relative child paths inside `AdminDashboardLayout`).
 - `routes/PublicRoute.jsx` / `ProtectedRoute.jsx`: wrap groups of user routes; both only check `state.token.accessToken`.
@@ -265,8 +278,10 @@ key prefix. For paginated lists use `placeholderData: keepPreviousData` (v5). Th
 
 - **TanStack Query**: all server data and every API call (lists, details, mutations). Components never call
   services directly or store fetched data in `useState`.
-- **Redux** (persisted to localStorage, key `root`): only `auth` (`setAuthUser`, `clearAuth`) and `token`
-  (`setAccessToken`, `clearAccessToken`). After login:
+- **Redux** (key `root`): `auth` (`setAuthUser`, `clearAuth`), `token` (`setAccessToken`, `clearAccessToken`) and
+  `adminSession`. **Access tokens are memory-only**: only `auth` and `adminSession.user` are persisted to localStorage
+  (`store.js` strips tokens). Never persist a token. Refreshes that complete after a logout / account switch are
+  discarded (`api/axios.js`). After login:
   `dispatch(setAccessToken(res.data.accessToken)); dispatch(setAuthUser(res.data.user));`
   Don't add slices for server data.
 - Local UI state (modal open, tab, search input) → `useState`. Debounce search 400ms and reset page to 1
@@ -364,24 +379,20 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
 
 ---
 
-## Known issues (as of 2026-10-05)
+## Known issues (as of 2026-11-30)
 
-**Security**
-- `app.js` doesn't set `trust proxy`: behind any reverse proxy / Docker host every visitor has the proxy's IP, so one
-  person's failed logins rate-limit everyone. Add `if (env.NODE_ENV === 'production') app.set('trust proxy', 1);` before
-  deploying (2 behind Cloudflare + a host proxy).
-- CORS also allows `http://localhost:5173/5174` in production, and 500 responses send the raw internal error message
-  (e.g. Mongo errors) to the client. No security headers (`X-Powered-By` is on).
-- Global rate limiter is commented out in `app.js` (auth, contact, order/payment endpoints have their own limiters).
-- Customer access tokens are persisted in localStorage (redux-persist `token`), readable by any XSS.
+**Security** (open)
 - `npm audit`: `cloudinary` <2.7.0 (high, argument injection via `&` in parameters). Not reachable here (upload params
   are fixed server-side, deleted ids come from the DB); the fix is a breaking v2 upgrade that conflicts with
   `multer-storage-cloudinary`.
+- Rate-limit counters are in memory (per process); move them to Redis before running several API instances.
 - Product images upload to `carensafe/products` (avatars use their own `avatarUpload` → `carensafe/avatars`).
+- Fixed in the PostgreSQL migration: proxy trust (`TRUST_PROXY`), production CORS, 500 messages (`utils/publicError.js`),
+  security headers, global rate limit, OTP atomicity, per-recipient / service-wide OTP limits, admin access-token
+  revocation, password hashes in admin responses, mock OTPs in production, localStorage tokens, stale refreshes,
+  Redis auth / exposure.
 
 **Bugs**
-- `infrastructure/cache/redisClient.js` falls back to `env.REDIS_HOST/REDIS_PORT`, which `envValidation.js` never
-  exports (`parseRedisHost/parseRedisPort` are unused). It only works because ioredis defaults to localhost:6379.
 - Signup zod schema is weaker than Joi (no lowercase/special-char rule), so the server rejects passwords the form accepts.
 - `ProductModal.jsx` calls hooks after an early `return null` (rules-of-hooks) and imports via `'../../../src/hooks/...'`.
 - `AdminProductsPage` calls `toast.error` during render. `keepPreviousData: true` in `AdminHooks.js` is ignored (v5).
@@ -398,6 +409,25 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
   clear; cancel / return per item) and `services/admin/order/admin.order.service.js`. Customer responses carry
   `canCancel` / `canReturn` flags so the UI never re-implements the rules. COD refunds are manual (`pricing.refundableAmount`);
   online payments are live (Razorpay, wallet, wallet + online; see `backend/docs/PAYMENTS.md`).
+- **MLM network** (`migrations/002_network.sql`, `repositories/network/network.repository.js`,
+  `services/network/network.service.js`, `/api/admin/network/*`, `/api/user/network`): admin-defined **ranked roles**
+  (rank 1 = top; a sponsor must rank strictly above its members), free-form **tags** (fixed colour palette), and
+  members in a tree stored as a **nested set** (`lft` / `rgt` / `depth` + `parent_user_id`). Downline =
+  `lft BETWEEN me.lft AND me.rgt`, upline = `lft < me.lft AND rgt > me.rgt`. Every `lft`/`rgt` change goes through the
+  repository inside `inTreeTransaction` (READ COMMITTED + `pg_advisory_xact_lock`), and lft/rgt always shift in the
+  same statement (`openGap` / `closeGap`) because of the `lft < rgt` check. `checkIntegrity()` lists broken invariants.
+  Removing a member moves its direct members up to its sponsor; the login stays. Members are `users.account_type =
+  'network'`: they log in and see `/profile/network`, but `purchasingAccountOnly` (403) blocks cart writes, checkout,
+  payment retries and wallet top-ups. Admin UI: `pages/Admin/Network/` (lazy tree + detail panel, roles & tags at
+  `/admin/roles-tags`); no commissions yet.
+- **Referrals** (`migrations/003_referrals.sql`, `services/network/referral.service.js`, `GET /api/user/referrals/:code`
+  public + rate-limited): network members whose role ranks above the **referral role** (`network_roles.is_referral_role`,
+  one at a time, toggled in Roles & Tags) get an 8-character `users.referral_code` (created on first use) and the link
+  `/r/<code>`. The frontend remembers the code for 30 days (`utils/referral.js`, localStorage) and sends it with email
+  signup (checked before the OTP is sent, kept in the Redis signup record) or Google sign-up (new accounts only). After
+  the account is created, `applyReferral` sets `users.referred_by` and places the customer under the referrer with the
+  referral role, in the same tree lock as every other tree edit; it never fails the signup. Referred customers stay
+  `account_type 'customer'` (they can shop). Customers can't refer (nothing may rank below the referral role).
 - Wallet (`services/user/wallet/wallet.service.js`): money in integer **paise** (orders stay in rupees; convert with
   `toPaise`). Read-only API (`GET /api/user/wallet`, `/transactions`); only server code credits it. `credit`/`debit` are
   idempotent via a unique `idempotencyKey` (`refund:<orderId>:<itemId>`) and join the caller's transaction. Online-paid
@@ -406,20 +436,19 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
   Razorpay (`POST /api/user/wallet/topup`, credited only after verification).
 - Some products share variant `_id`s (duplicated product documents). Orders, stock and the wishlist use product + variant
   together; the cart's one-line-per-variant check does not.
-- The wishlist is per VARIANT (unique `{ user, product, variant }`; `scripts/migrate-wishlist-variants.js [--dry-run]`
-  dropped the old `{ user, product }` index). `/ids` returns `[{ itemId, productId, variantId }]`; remove / move-to-cart use
+- The wishlist is per VARIANT (unique `(user_id, product_id, variant_id)`). `/ids` returns `[{ itemId, productId, variantId }]`; remove / move-to-cart use
   the item id (`/items/:itemId`). Frontend `useWishlistIds` is a Map keyed `wishlistKeyOf(productId, variantId)`.
-- Addresses can carry an optional map pin: `location` GeoJSON Point **[lng, lat]** (2dsphere index, Joi rejects points
-  outside India) + `formattedAddress`. The address form's map (`components/Address/LocationPicker.jsx`, lazy `mapbox-gl`)
+- Addresses can carry an optional map pin: `location` GeoJSON Point **[lng, lat]** in the API (stored as
+  `longitude` / `latitude` columns; Joi rejects points outside India) + `formattedAddress`. One default address per user
+  is enforced by a partial unique index. The address form's map (`components/Address/LocationPicker.jsx`, lazy `mapbox-gl`)
   and reverse geocoding need `VITE_MAPBOX_ACCESS_TOKEN`; without it the location section is hidden. Pincodes are checked
   against India Post (`constants/externalApis.js`), failing open when it's down.
-- `repositories/admin/` is empty; admin services use `repositories/user/*`. `repositories/user/auth/auth.repository.js`
-  duplicates `user.repository.js` and is no longer used anywhere. `AuthService.adminLogin` is dead code
+- `repositories/admin/` is empty; admin services use `repositories/user/*`. `AuthService.adminLogin` is dead code
   duplicating `AdminAuthService.adminLogin`.
 - Some admin endpoints still validate ad hoc (some in controllers).
-- `utils/email.js` reads `process.env` directly. There's no `.env.example` in either app.
-- Backend has both `redis` and `ioredis` installed (only `ioredis` is used), plus `typescript`/`@types/node`
-  devDeps with no TS in the project. There's no backend lint or tests anywhere.
+- `utils/email.js` reads `process.env` directly. There's no backend lint or tests anywhere.
+- Frontend `npm ci` fails on a peer conflict (`vite-plugin-pwa@1.1.0` doesn't list Vite 8); use
+  `npm ci --legacy-peer-deps` until the plugin is upgraded.
 - `backend/test_real.png` (1×1 test image) is committed in the backend root.
 - Frontend: flat `services/AdminService.js` + single `hooks/Admin/AdminHooks.js` instead of per-feature folders.
 - Service and hook file casing is mixed (`Auth/authService.js`, `AdminService.js`, `AuthHooks.js`).

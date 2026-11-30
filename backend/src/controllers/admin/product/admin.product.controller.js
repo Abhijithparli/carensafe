@@ -1,4 +1,5 @@
 const adminProductService = require('../../../services/admin/product/admin.product.service');
+const { publicMessage } = require('../../../utils/publicError');
 
 class AdminProductController {
     async createProduct(req, res) {
@@ -8,6 +9,7 @@ class AdminProductController {
 
             try {
                 variants = JSON.parse(req.body.variants);
+                if (!Array.isArray(variants)) throw new Error('not an array');
             } catch (e) {
                 console.log("Validation Failed: Invalid variants format", req.body.variants);
                 return res.status(400).json({ success: false, message: 'Invalid variants format' });
@@ -53,7 +55,7 @@ class AdminProductController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }
@@ -81,7 +83,7 @@ class AdminProductController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }
@@ -102,7 +104,7 @@ class AdminProductController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }
@@ -113,6 +115,18 @@ class AdminProductController {
             const { name, price, stock, size, isActive, existingImages } = req.body;
             
             const variantImages = req.files ? req.files.filter(f => f.fieldname === 'images') : [];
+
+            let parsedExistingImages;
+            if (existingImages !== undefined) {
+                try {
+                    parsedExistingImages = JSON.parse(existingImages);
+                } catch {
+                    return res.status(400).json({ success: false, message: 'Invalid existingImages format' });
+                }
+                if (!Array.isArray(parsedExistingImages)) {
+                    return res.status(400).json({ success: false, message: 'Invalid existingImages format' });
+                }
+            }
             
             const variantData = {
                 ...(name && { name }),
@@ -120,7 +134,7 @@ class AdminProductController {
                 ...(stock !== undefined && { stock: Number(stock) }),
                 ...(size && { size }),
                 ...(isActive !== undefined && { isActive: isActive === 'true' || isActive === true }),
-                ...(existingImages !== undefined && { existingImages: JSON.parse(existingImages) })
+                ...(parsedExistingImages !== undefined && { existingImages: parsedExistingImages })
             };
             
             const updatedProduct = await adminProductService.updateVariant(id, variantId, variantData, variantImages);
@@ -134,7 +148,7 @@ class AdminProductController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }

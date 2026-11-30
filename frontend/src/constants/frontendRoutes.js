@@ -25,6 +25,8 @@ export const FRONTEND_ROUTES = {
   ORDERS: "/profile/orders",
   PROFILE_ADDRESSES: "/profile/addresses",
   WALLET: "/profile/wallet",
+  MY_NETWORK: "/profile/network", // network (MLM) accounts only
+  REFERRAL: "/r/:code", // affiliate links: remembers the code, then signup
 
   // Admin Routes
   ADMIN_LOGIN: "/admin/login",
@@ -36,6 +38,8 @@ export const FRONTEND_ROUTES = {
   ADMIN_ORDER_DETAIL: "/admin/orders/:id", // build links with adminOrderDetailPath()
   ADMIN_RETURNS: "/admin/returns",
   ADMIN_SALES_REPORTS: "/admin/sales-reports",
+  ADMIN_NETWORK: "/admin/network",
+  ADMIN_NETWORK_SETTINGS: "/admin/roles-tags",
 };
 
 // "/shop" or "/shop?combo=true" etc. (the shop keeps its filters in the URL)

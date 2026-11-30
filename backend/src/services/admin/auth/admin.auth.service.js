@@ -20,7 +20,11 @@ const toAdminUser = (user) => ({
     isAdmin: user.isAdmin
 });
 
-// Puts a refresh token on the Redis blacklist until it would have expired anyway
+// A token issued before the account's tokensValidAfter (password reset, stolen token detected) is no longer accepted
+const issuedBeforeRevocation = (user, issuedAt) =>
+    Boolean(user.tokensValidAfter && issuedAt * 1000 < new Date(user.tokensValidAfter).getTime());
+
+// Puts a token on the Redis blacklist until it would have expired anyway
 const revoke = async (decoded, token) => {
     const expiresInSeconds = decoded.exp - Math.floor(Date.now() / 1000);
     if (expiresInSeconds > 0) {
@@ -72,6 +76,7 @@ class AdminAuthService {
         if (!user) throw httpError('User no longer exists.', 401);
         if (user.isBlocked) throw httpError('Your account is blocked.', 403);
         if (!user.isAdmin) throw httpError('Admin access required.', 403);
+        if (issuedBeforeRevocation(user, decoded.iat)) throw httpError('Your session has ended. Please log in again.', 401);
 
         await revoke(decoded, refreshToken);
         return {
@@ -81,20 +86,39 @@ class AdminAuthService {
         };
     }
 
-    async logout(refreshToken) {
-        try {
-            await revoke(jwtUtil.verifyRefreshToken(refreshToken), refreshToken);
-        } catch {
-            // Already invalid or expired: nothing to revoke
+    // Ends the whole admin session: the refresh token and the access token (so a copied access token stops working
+    // now, not when it expires). Either may be missing, expired or invalid (nothing to revoke then).
+    async logout(refreshToken, accessToken) {
+        if (refreshToken) {
+            try {
+                await revoke(jwtUtil.verifyRefreshToken(refreshToken), refreshToken);
+            } catch {
+                // Already invalid or expired
+            }
+        }
+        if (accessToken) {
+            try {
+                await revoke(jwtUtil.verifyAccessToken(accessToken), accessToken);
+            } catch {
+                // Already invalid or expired
+            }
         }
     }
 
-    // Every admin API request: the account must exist (401), not be blocked (403) and be an admin (403)
-    async verifyAdmin(userId) {
+    async isAccessTokenRevoked(accessToken) {
+        return Boolean(await redisUtil.get(`blacklist:${accessToken}`));
+    }
+
+    // Every admin API request: the account must exist (401), not be blocked (403), be an admin (403), and this session
+    // must not have been ended by a password reset (401). issuedAt: the access token's iat.
+    async verifyAdmin(userId, issuedAt) {
         const user = await userRepository.findStatusById(userId);
         if (!user) throw httpError('User no longer exists.', 401);
         if (user.isBlocked) throw httpError('Your account is blocked.', 403);
         if (!user.isAdmin) throw httpError('Admin access required.', 403);
+        if (issuedAt !== undefined && issuedBeforeRevocation(user, issuedAt)) {
+            throw httpError('Your session has ended. Please log in again.', 401);
+        }
     }
 }
 

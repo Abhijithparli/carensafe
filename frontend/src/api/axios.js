@@ -2,6 +2,7 @@ import axios from "axios";
 import { store } from "../store/store";
 import { setAccessToken, clearAccessToken } from "../store/slices/tokenSlice";
 import { setAdminSession, clearAdminSession } from "../store/slices/adminSessionSlice";
+import { clearAuth } from "../store/slices/authSlice";
 import { ADMIN_ERRORS, USER_ERRORS } from "../constants/errorMessages";
 import { API_ROUTES } from "../constants/apiRoutes";
 import { FRONTEND_ROUTES } from "../constants/frontendRoutes";
@@ -37,9 +38,22 @@ const refreshOnce = (kind, run) => {
 
 const apiBase = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
 
+// Who a session belongs to right now. A refresh only applies its result if this is unchanged when it completes: a
+// refresh that finishes after a logout (or after another account logged in) must not bring the old session back.
+const userIdentity = () => store.getState().auth?.user?.id || null;
+const adminIdentity = () => store.getState().adminSession?.user?.id || null;
+
+const sessionChanged = () => {
+  const error = new Error("The session changed while it was being refreshed.");
+  error.sessionChanged = true;
+  return error;
+};
+
 const refreshUser = () =>
   refreshOnce("user", async () => {
+    const startedFor = userIdentity();
     const response = await axios.post(`${apiBase}${API_ROUTES.AUTH.REFRESH}`, {}, { withCredentials: true });
+    if (!startedFor || userIdentity() !== startedFor) throw sessionChanged();
     const accessToken = response.data?.data?.accessToken || response.data?.accessToken;
     store.dispatch(setAccessToken(accessToken));
     return accessToken;
@@ -47,10 +61,39 @@ const refreshUser = () =>
 
 const refreshAdmin = () =>
   refreshOnce("admin", async () => {
+    const startedFor = adminIdentity();
     const response = await axios.post(`${apiBase}${API_ROUTES.ADMIN_AUTH.REFRESH}`, {}, { withCredentials: true });
+    if (!startedFor || adminIdentity() !== startedFor) throw sessionChanged();
     store.dispatch(setAdminSession(response.data.data));
     return response.data.data.accessToken;
   });
+
+/**
+ * Page load: access tokens aren't persisted, so a remembered customer / admin gets a fresh access token from the
+ * HttpOnly refresh cookie. A refresh that fails means the session is over: that user is forgotten here too.
+ */
+export const restoreSessions = async () => {
+  const state = store.getState();
+  const tasks = [];
+  if (state.auth?.user && !state.token?.accessToken) {
+    tasks.push(
+      refreshUser().catch((error) => {
+        if (!error.sessionChanged) {
+          store.dispatch(clearAccessToken());
+          store.dispatch(clearAuth());
+        }
+      })
+    );
+  }
+  if (state.adminSession?.user && !state.adminSession?.accessToken) {
+    tasks.push(
+      refreshAdmin().catch((error) => {
+        if (!error.sessionChanged) store.dispatch(clearAdminSession());
+      })
+    );
+  }
+  await Promise.all(tasks);
+};
 
 const endAdminSession = () => {
   store.dispatch(clearAdminSession());
@@ -95,7 +138,8 @@ AxiosInstance.interceptors.response.use(
           originalRequest.headers.Authorization = `Bearer ${accessToken}`;
           return AxiosInstance(originalRequest);
         } catch (refreshError) {
-          endAdminSession();
+          // A refresh outdated by a logout / account switch changes nothing
+          if (!refreshError.sessionChanged) endAdminSession();
           return Promise.reject(refreshError);
         }
       }
@@ -116,7 +160,7 @@ AxiosInstance.interceptors.response.use(
         originalRequest.headers.Authorization = `Bearer ${accessToken}`;
         return AxiosInstance(originalRequest);
       } catch (refreshError) {
-        store.dispatch(clearAccessToken());
+        if (!refreshError.sessionChanged) store.dispatch(clearAccessToken());
         return Promise.reject(refreshError);
       }
     }

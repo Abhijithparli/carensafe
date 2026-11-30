@@ -1,4 +1,5 @@
 const productsService = require('../../../services/user/products/products.service');
+const { publicMessage } = require('../../../utils/publicError');
 
 const DEFAULT_LIMIT = 12;
 const MAX_LIMIT = 48;
@@ -44,7 +45,7 @@ class ProductsController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }
@@ -61,7 +62,7 @@ class ProductsController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }
@@ -78,7 +79,7 @@ class ProductsController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }
@@ -96,7 +97,7 @@ class ProductsController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }

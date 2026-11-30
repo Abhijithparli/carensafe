@@ -1,5 +1,6 @@
 const wishlistService = require('../../../services/user/wishlist/wishlist.service');
 const cartService = require('../../../services/user/cart/cart.service');
+const { publicMessage } = require('../../../utils/publicError');
 
 const DEFAULT_LIMIT = 12;
 
@@ -25,7 +26,7 @@ class WishlistController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }
@@ -42,7 +43,7 @@ class WishlistController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }
@@ -60,7 +61,7 @@ class WishlistController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }
@@ -77,7 +78,7 @@ class WishlistController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }
@@ -95,7 +96,7 @@ class WishlistController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }

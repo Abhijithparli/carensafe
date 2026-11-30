@@ -66,6 +66,12 @@ export const API_ROUTES = {
     CONTACT: {
         SEND: "/user/contact",
     },
+    NETWORK: {
+        MINE: "/user/network",
+    },
+    REFERRALS: {
+        LOOKUP: (code) => `/user/referrals/${encodeURIComponent(code)}`,
+    },
     PAYMENTS: {
         VERIFY: "/user/payments/verify",
         FAILED: "/user/payments/failed",
@@ -95,6 +101,19 @@ export const API_ROUTES = {
         CANCEL: (id) => `/admin/orders/${id}/cancel`,
         DECIDE_RETURN: (id, itemId) => `/admin/orders/${id}/items/${itemId}/return`,
         RETURN_RECEIVED: (id, itemId) => `/admin/orders/${id}/items/${itemId}/return/received`,
+    },
+    ADMIN_NETWORK: {
+        OVERVIEW: "/admin/network/overview",
+        ROLES: "/admin/network/roles",
+        ROLE: (id) => `/admin/network/roles/${id}`,
+        TAGS: "/admin/network/tags",
+        TAG: (id) => `/admin/network/tags/${id}`,
+        TREE: "/admin/network/tree",
+        MEMBERS: "/admin/network/members",
+        MEMBER: (userId) => `/admin/network/members/${userId}`,
+        MEMBER_ROLE: (userId) => `/admin/network/members/${userId}/role`,
+        MEMBER_TAGS: (userId) => `/admin/network/members/${userId}/tags`,
+        MEMBER_PARENT: (userId) => `/admin/network/members/${userId}/parent`,
     },
     ADMIN_REPORTS: {
         DASHBOARD: "/admin/reports/dashboard",

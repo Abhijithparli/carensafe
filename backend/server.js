@@ -1,5 +1,6 @@
 const env = require('./src/config/envValidation');
-const mongoose = require('mongoose');
+const db = require('./src/db');
+const { runMigrations } = require('./src/db/migrate');
 const app = require('./src/app');
 const { redisClient } = require('./src/infrastructure/cache/redisClient');
 const { startPaymentJobs } = require('./src/jobs/payment.jobs');
@@ -10,12 +11,11 @@ let server;
 
 async function startServer() {
     try {
-        console.log('Connecting to MongoDB...');
-        await mongoose.connect(env.MONGO_URI);
-        console.log('MongoDB connected successfully');
+        console.log('Connecting to PostgreSQL...');
+        await db.query('SELECT 1');
+        console.log('PostgreSQL connected successfully');
 
-        // Collections and indexes exist before any request, so none is created inside a transaction
-        await Promise.all(mongoose.modelNames().map((name) => mongoose.model(name).init()));
+        if (env.DB_MIGRATE_ON_START) await runMigrations();
         console.log(`Razorpay mode: ${env.RAZORPAY_MODE} · refunds to: ${env.REFUND_DESTINATION} · webhook: ${env.RAZORPAY_WEBHOOK_SECRET ? 'on' : 'off'}`);
 
         console.log('Connecting to Redis...');
@@ -37,5 +37,24 @@ async function startServer() {
         process.exit(1);
     }
 }
+
+// docker stop / Ctrl+C: stop taking requests, let running ones finish, then close the database and Redis
+let shuttingDown = false;
+async function shutdown(signal) {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    console.log(`${signal} received, shutting down...`);
+    const forceExit = setTimeout(() => process.exit(1), 10 * 1000);
+    forceExit.unref();
+    try {
+        if (server) await new Promise((resolve) => server.close(resolve));
+        await Promise.allSettled([db.close(), redisClient.quit()]);
+    } finally {
+        process.exit(0);
+    }
+}
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
 
 startServer();

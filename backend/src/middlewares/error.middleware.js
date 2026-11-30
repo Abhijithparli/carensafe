@@ -1,8 +1,8 @@
 const multer = require('multer');
+const { publicMessage } = require('../utils/publicError');
 
+// Unexpected errors are logged by publicMessage and answered generically (no internals leak to the client)
 const globalErrorHandler = (err, req, res, next) => {
-    console.error("GLOBAL ERROR CAUGHT:", err);
-
     if (err instanceof multer.MulterError) {
         return res.status(400).json({
             success: false,
@@ -11,7 +11,7 @@ const globalErrorHandler = (err, req, res, next) => {
     } else if (err) {
         return res.status(err.statusCode || 500).json({
             success: false,
-            message: err.message || 'Internal Server Error',
+            message: publicMessage(err),
         });
     }
     next();

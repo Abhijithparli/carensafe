@@ -10,8 +10,10 @@ const redisUtil = require('../../../utils/redis');
 const { withTransaction } = require('../../../utils/transaction');
 const env = require('../../../config/envValidation');
 const { PENDING_PAYMENT_STATUS, UNPAID_CLOSED_STATUSES } = require('../../../config/orders');
+const { isUniqueViolation } = require('../../../db');
 
-const DUPLICATE_KEY_ERROR = 11000;
+// A webhook event id that was already recorded (processed once already)
+const isDuplicateEvent = (error) => isUniqueViolation(error, 'processed_webhook_events_pkey');
 const RECONCILE_EVERY_MS = 20 * 1000;
 const REFUND_MAX_TRIES = 5;
 const PENDING_REFUND_CHECK_MS = 60 * 1000;
@@ -145,7 +147,7 @@ class PaymentService {
                 const saved = await orderRepository.updateIfUnchanged(
                     current._id,
                     current.updatedAt,
-                    { $set: { 'razorpay.orderId': razorpayOrder.id, paymentRef: payment._id } },
+                    { razorpay: { orderId: razorpayOrder.id }, paymentRef: payment._id },
                     session
                 );
                 if (!saved) throw httpError('This order was just updated. Please try again.', 409);
@@ -166,9 +168,10 @@ class PaymentService {
                 if (!order || order.orderStatus !== PENDING_PAYMENT_STATUS) return order;
                 const saved = await orderService.releaseUnpaidOrder(order, { status, reason, note, by }, session);
                 if (order.paymentRef) {
-                    await paymentRepository.updateWhere(
-                        { _id: order.paymentRef, status: { $in: ['created', 'attempted'] } },
-                        { $set: { status: status === 'payment_expired' ? 'expired' : 'failed' } },
+                    await paymentRepository.setStatusIfIn(
+                        order.paymentRef,
+                        ['created', 'attempted'],
+                        status === 'payment_expired' ? 'expired' : 'failed',
                         session
                     );
                 }
@@ -266,8 +269,8 @@ class PaymentService {
     }
 
     async recordAttempt(paymentId, attempt, session) {
-        await paymentRepository.updateById(paymentId, { $push: { attempts: { ...attempt, at: new Date() } } }, session);
-        await paymentRepository.updateWhere({ _id: paymentId, status: 'created' }, { $set: { status: 'attempted' } }, session);
+        await paymentRepository.addAttempt(paymentId, { ...attempt, at: new Date() }, session);
+        await paymentRepository.setStatusIfIn(paymentId, ['created'], 'attempted', session);
     }
 
     /**
@@ -337,12 +340,10 @@ class PaymentService {
                     return { type: 'duplicate', payment };
                 }
 
-                const captured = await paymentRepository.updateWhere(
-                    { _id: payment._id, razorpayPaymentId: { $exists: false } },
-                    {
-                        $set: { razorpayPaymentId: razorpayPayment.id, status: 'captured', method: razorpayPayment.method, capturedAt: new Date() },
-                        $push: { attempts: attempt }
-                    },
+                const captured = await paymentRepository.markCaptured(
+                    payment._id,
+                    { razorpayPaymentId: razorpayPayment.id, method: razorpayPayment.method, capturedAt: new Date() },
+                    attempt,
                     session
                 );
                 if (!captured) throw httpError('This payment was just updated. Please check again.', 409);
@@ -358,7 +359,7 @@ class PaymentService {
                         },
                         session
                     );
-                    await paymentRepository.updateById(payment._id, { $set: { walletTransaction: transaction._id } }, session);
+                    await paymentRepository.setWalletTransaction(payment._id, transaction._id, session);
                     return { type: 'topup', payment: captured, balance: transaction.balanceAfter };
                 }
 
@@ -377,7 +378,7 @@ class PaymentService {
                 return { type: 'duplicate', payment: captured, order };
             });
         } catch (error) {
-            if (error.code === DUPLICATE_KEY_ERROR && error.keyPattern?.eventId) return { type: 'already', payment: paymentDoc };
+            if (isDuplicateEvent(error)) return { type: 'already', payment: paymentDoc };
             throw error;
         }
         this.kickRefunds();
@@ -402,9 +403,9 @@ class PaymentService {
                 session
             );
         }
-        await paymentRepository.updateById(
+        await paymentRepository.addAttempt(
             payment._id,
-            { $push: { attempts: { paymentId: razorpayPayment.id, status: 'refunded_in_full', method: razorpayPayment.method, errorDescription: reason, at: new Date() } } },
+            { paymentId: razorpayPayment.id, status: 'refunded_in_full', method: razorpayPayment.method, errorDescription: reason, at: new Date() },
             session
         );
         await orderService.recordPaymentRefund(
@@ -433,25 +434,23 @@ class PaymentService {
             order._id,
             order.updatedAt,
             {
-                $set: {
-                    orderStatus: 'cancelled',
-                    paymentStatus: 'refunded',
-                    'razorpay.paymentId': razorpayPayment.id,
-                    'payment.refundedOnlinePaise': payment.amount,
-                    'pricing.refundedAmount': (order.pricing.refundedAmount || 0) + payment.amount / 100,
-                    items: order.items.map((item) => ({
-                        ...item,
-                        cancellation: { ...(item.cancellation || {}), reason: 'out_of_stock_after_payment', cancelledBy: 'system', at: item.cancellation?.at || now }
-                    }))
-                },
-                $push: {
-                    statusHistory: {
+                orderStatus: 'cancelled',
+                paymentStatus: 'refunded',
+                razorpay: { paymentId: razorpayPayment.id },
+                payment: { refundedOnlinePaise: payment.amount },
+                pricing: { ...order.pricing, refundedAmount: (order.pricing.refundedAmount || 0) + payment.amount / 100 },
+                items: order.items.map((item) => ({
+                    ...item,
+                    cancellation: { ...(item.cancellation || {}), reason: 'out_of_stock_after_payment', cancelledBy: 'system', at: item.cancellation?.at || now }
+                })),
+                history: [
+                    {
                         status: 'refunded',
                         note: `Payment received after the order closed and the items are no longer available. ${rupees(payment.amount)} refunded ${where}.`,
                         by: 'system',
                         at: now
                     }
-                }
+                ]
             },
             session
         );
@@ -546,7 +545,7 @@ class PaymentService {
     async expireStaleTopup(payment) {
         const paid = paidAttempt(await razorpayUtil.fetchOrderPayments(payment.razorpayOrderId), payment);
         if (paid) return this.settle(payment, paid);
-        return paymentRepository.updateWhere({ _id: payment._id, status: { $in: ['created', 'attempted'] } }, { $set: { status: 'expired' } });
+        return paymentRepository.setStatusIfIn(payment._id, ['created', 'attempted'], 'expired');
     }
 
     // ── Refunds to the original method ──────────────────────────────────────────────────────────────────
@@ -581,10 +580,7 @@ class PaymentService {
     }
 
     async sendRefund(payment, refund) {
-        const claimed = await paymentRepository.updateWhere(
-            { _id: payment._id, refunds: { $elemMatch: { key: refund.key, status: 'queued' } } },
-            { $set: { 'refunds.$.status': 'processing' }, $inc: { 'refunds.$.tries': 1 } }
-        );
+        const claimed = await paymentRepository.claimQueuedRefund(payment._id, refund.key);
         if (!claimed) return;
         try {
             const existing = (await razorpayUtil.fetchRefunds(refund.razorpayPaymentId)).find((r) => r.notes?.refundKey === refund.key);
@@ -598,10 +594,10 @@ class PaymentService {
             await this.applyRefundState(payment, refund.key, razorpayRefund);
         } catch (error) {
             const tries = (refund.tries || 0) + 1;
-            await paymentRepository.updateWhere(
-                { _id: payment._id, 'refunds.key': refund.key },
-                { $set: { 'refunds.$.status': tries >= REFUND_MAX_TRIES ? 'failed' : 'queued', 'refunds.$.lastError': error.message } }
-            );
+            await paymentRepository.releaseRefund(payment._id, refund.key, {
+                status: tries >= REFUND_MAX_TRIES ? 'failed' : 'queued',
+                lastError: error.message
+            });
             throw error;
         }
     }
@@ -609,15 +605,10 @@ class PaymentService {
     // Razorpay refund (created / processed / failed) → our Payment refund entry and the order line it belongs to
     async applyRefundState(payment, key, razorpayRefund, session) {
         const status = { processed: 'processed', failed: 'failed' }[razorpayRefund.status] || 'pending';
-        await paymentRepository.updateWhere(
-            { _id: payment._id, 'refunds.key': key },
-            {
-                $set: {
-                    'refunds.$.refundId': razorpayRefund.id,
-                    'refunds.$.status': status,
-                    ...(status !== 'pending' && { 'refunds.$.processedAt': new Date() })
-                }
-            },
+        await paymentRepository.updateRefundState(
+            payment._id,
+            key,
+            { refundId: razorpayRefund.id, status, ...(status !== 'pending' && { processedAt: new Date() }) },
             session
         );
         const match = ITEM_REFUND_KEY.exec(key);
@@ -638,7 +629,7 @@ class PaymentService {
         try {
             await webhookEventRepository.create(eventId, event, session);
         } catch (error) {
-            if (error.code !== DUPLICATE_KEY_ERROR) throw error;
+            if (!isDuplicateEvent(error)) throw error;
         }
     }
 
@@ -710,7 +701,7 @@ class PaymentService {
                     );
                 }
             }).catch((error) => {
-                if (error.code !== DUPLICATE_KEY_ERROR) throw error;
+                if (!isDuplicateEvent(error)) throw error;
             });
             return { processed: true };
         }
@@ -722,7 +713,7 @@ class PaymentService {
                 await webhookEventRepository.create(eventId, event, session);
                 if (entry) await this.applyRefundState(payment, entry.key, refundEntity, session);
             }).catch((error) => {
-                if (error.code !== DUPLICATE_KEY_ERROR) throw error;
+                if (!isDuplicateEvent(error)) throw error;
             });
             return { processed: true };
         }
@@ -750,6 +741,8 @@ class PaymentService {
             }
         }
         await this.processQueuedRefunds();
+        // Webhook event ids are kept 30 days
+        await webhookEventRepository.deleteExpired();
     }
 }
 

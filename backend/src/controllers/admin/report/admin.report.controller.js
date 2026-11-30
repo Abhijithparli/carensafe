@@ -1,10 +1,11 @@
 const adminReportService = require('../../../services/admin/report/admin.report.service');
+const { publicMessage } = require('../../../utils/publicError');
 
 const fail = (res, error) => {
     const statusCode = error.statusCode || 500;
     return res.status(statusCode).json({
         success: false,
-        message: error.message || 'Internal Server Error'
+        message: publicMessage(error)
     });
 };
 

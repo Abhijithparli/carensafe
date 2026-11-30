@@ -1,5 +1,25 @@
 const productRepository = require('../../../repositories/user/product.repository');
 
+const httpError = (message, statusCode) => {
+    const error = new Error(message);
+    error.statusCode = statusCode;
+    return error;
+};
+
+// Prices in rupees (≥ 0, at most 2 decimals), stock a whole number ≥ 0
+const toPrice = (value) => {
+    const price = Number(value);
+    if (!Number.isFinite(price) || price < 0 || Math.round(price * 100) !== price * 100) {
+        throw httpError('Price must be a positive amount in rupees.', 400);
+    }
+    return price;
+};
+const toStock = (value) => {
+    const stock = Number(value);
+    if (!Number.isInteger(stock) || stock < 0) throw httpError('Stock must be a whole number of 0 or more.', 400);
+    return stock;
+};
+
 class AdminProductService {
     async createProduct(productData, files, variants) {
         const { name, description } = productData;
@@ -16,8 +36,8 @@ class AdminProductService {
             return {
                 name: fullVariantName,
                 size: v.size,
-                price: Number(v.price),
-                stock: Number(v.stock) || 0,
+                price: toPrice(v.price),
+                stock: v.stock === undefined || v.stock === '' ? 0 : toStock(v.stock),
                 images: variantImages
             };
         });
@@ -32,14 +52,8 @@ class AdminProductService {
     }
 
     async getAllProducts(page, limit, search) {
-        const filter = {};
-        if (search) {
-            filter.$or = [
-                { name: { $regex: search, $options: 'i' } },
-                { 'variants.name': { $regex: search, $options: 'i' } }
-            ];
-        }
-        return await productRepository.findAll(filter, page, limit);
+        // Matched literally (ILIKE), never as a pattern
+        return productRepository.findAll({ search: String(search || '') }, page, limit);
     }
     async updateProductStatus(productId, isActive) {
         const product = await productRepository.updateStatus(productId, isActive);
@@ -59,7 +73,7 @@ class AdminProductService {
             throw error;
         }
         
-        const variant = product.variants.find(v => v._id.toString() === variantId);
+        const variant = product.variants.find(v => String(v._id) === String(variantId));
         if (!variant) {
             const error = new Error('Variant not found');
             error.statusCode = 404;
@@ -87,6 +101,8 @@ class AdminProductService {
             variantData.images = finalImages;
         }
         delete variantData.existingImages;
+        if (variantData.price !== undefined) variantData.price = toPrice(variantData.price);
+        if (variantData.stock !== undefined) variantData.stock = toStock(variantData.stock);
 
         const updatedProduct = await productRepository.updateVariant(productId, variantId, variantData);
         return updatedProduct;

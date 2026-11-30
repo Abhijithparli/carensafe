@@ -1,191 +1,269 @@
-const Product = require('../../models/product.model');
+const { query, withTransaction } = require('../../db');
+const { containsPattern, paginated, offsetOf, newObjectId } = require('../../db/helpers');
+
+// Storefront sort keys → ORDER BY (case-insensitive names; ties broken by product id, then variant id)
+const SORTS = {
+    newest: 'p.created_at DESC, p.id ASC',
+    name_asc: 'lower(p.name) ASC, p.id ASC',
+    name_desc: 'lower(p.name) DESC, p.id ASC',
+    price_asc: 'v.price ASC, p.id ASC',
+    price_desc: 'v.price DESC, p.id ASC'
+};
+
+const toImage = (image) => ({ _id: image._id || newObjectId(), url: image.url, publicId: image.publicId });
+
+const toVariant = (row) => ({
+    _id: row.id,
+    name: row.name,
+    size: row.size,
+    price: row.price,
+    stock: row.stock,
+    images: row.images || [],
+    isActive: row.is_active
+});
+
+const toProduct = (row, variants = []) => ({
+    _id: row.id,
+    name: row.name,
+    description: row.description,
+    isActive: row.is_active,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    variants
+});
+
+// Products with their variants (in their saved order), keeping the order of `productRows`
+const withVariants = async (productRows, session) => {
+    if (productRows.length === 0) return [];
+    const { rows } = await query(
+        'SELECT * FROM product_variants WHERE product_id = ANY($1::text[]) ORDER BY product_id, position',
+        [productRows.map((row) => row.id)],
+        session
+    );
+    const byProduct = new Map();
+    rows.forEach((row) => {
+        if (!byProduct.has(row.product_id)) byProduct.set(row.product_id, []);
+        byProduct.get(row.product_id).push(toVariant(row));
+    });
+    return productRows.map((row) => toProduct(row, byProduct.get(row.id) || []));
+};
 
 class ProductRepository {
-    create(productData) {
-        return Product.create(productData);
-    }
-
-    findById(productId) {
-        return Product.findById(productId);
-    }
-
-    async findAll(filter = {}, page = 1, limit = 10) {
-        const skip = (page - 1) * limit;
-        const [data, total] = await Promise.all([
-            Product.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
-            Product.countDocuments(filter)
-        ]);
-        return { data, total, page, limit, totalPages: Math.ceil(total / limit) };
-    }
-
-    findActiveProducts() {
-        // Find products where the product is active
-        return Product.find({ isActive: true }).sort({ createdAt: -1 });
-    }
-
-    // One card per active variant that passes `variantFilter` (an expression on `$$v`), so every size/pack is
-    // listed on its own with its own price, stock and images
-    async findActiveProductsPaginated({ match = {}, variantFilter = true, sort = { createdAt: -1, _id: 1 }, page = 1, limit = 12 }) {
-        const skip = (page - 1) * limit;
-        const [result] = await Product.aggregate([
-            { $match: { isActive: true, ...match } },
-            { $unwind: '$variants' },
-            { $match: { 'variants.isActive': true } },
-            { $match: { $expr: { $let: { vars: { v: '$variants' }, in: variantFilter } } } },
-            {
-                $project: {
-                    name: 1,
-                    createdAt: 1,
-                    minPrice: '$variants.price',
-                    maxPrice: '$variants.price',
-                    sizes: ['$variants.size'],
-                    inStock: { $gt: ['$variants.stock', 0] },
-                    defaultVariant: {
-                        _id: '$variants._id',
-                        name: '$variants.name',
-                        size: '$variants.size',
-                        price: '$variants.price',
-                        stock: '$variants.stock',
-                        images: { $slice: ['$variants.images.url', 2] }
-                    }
-                }
-            },
-            // Variants of one product share its _id: keep their order stable across pages
-            { $sort: { ...sort, 'defaultVariant._id': 1 } },
-            {
-                $facet: {
-                    data: [{ $skip: skip }, { $limit: limit }],
-                    total: [{ $count: 'count' }]
-                }
+    // { name, description, variants: [{ name, size, price, stock, images: [{ url, publicId }] }] }
+    create({ name, description, variants = [] }) {
+        return withTransaction(async (session) => {
+            const { rows } = await query(
+                'INSERT INTO products (name, description) VALUES ($1, $2) RETURNING *',
+                [name.trim(), description.trim()],
+                session
+            );
+            const product = rows[0];
+            for (const [position, variant] of variants.entries()) {
+                await query(
+                    `INSERT INTO product_variants (product_id, position, name, size, price, stock, images, is_active)
+                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+                    [
+                        product.id,
+                        position,
+                        variant.name.trim(),
+                        variant.size.trim(),
+                        variant.price,
+                        variant.stock || 0,
+                        JSON.stringify((variant.images || []).map(toImage)),
+                        variant.isActive !== false
+                    ],
+                    session
+                );
             }
-        ]).collation({ locale: 'en', strength: 2 });
-        const total = result.total[0]?.count || 0;
-        return { data: result.data, total, page, limit, totalPages: Math.ceil(total / limit) };
+            const [created] = await withVariants([product], session);
+            return created;
+        });
     }
 
-    // Only what the shop filter options need
-    findActiveForFilters() {
-        return Product.find({ isActive: true })
-            .select('name variants.size variants.price variants.isActive')
-            .lean();
+    async findById(productId, session) {
+        const { rows } = await query('SELECT * FROM products WHERE id = $1', [String(productId)], session);
+        const [product] = await withVariants(rows, session);
+        return product || null;
+    }
+
+    // Admin list, newest first; search: product name or any variant name (literal text)
+    async findAll({ search = '' } = {}, page = 1, limit = 10) {
+        const params = [];
+        let where = 'TRUE';
+        const text = String(search).trim();
+        if (text) {
+            params.push(containsPattern(text));
+            where = `(p.name ILIKE $1 OR EXISTS (SELECT 1 FROM product_variants sv WHERE sv.product_id = p.id AND sv.name ILIKE $1))`;
+        }
+        const [list, count] = await Promise.all([
+            query(
+                `SELECT p.* FROM products p WHERE ${where} ORDER BY p.created_at DESC, p.id DESC
+                 LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+                [...params, limit, offsetOf(page, limit)]
+            ),
+            query(`SELECT count(*) AS total FROM products p WHERE ${where}`, params)
+        ]);
+        return paginated(await withVariants(list.rows), count.rows[0].total, page, limit);
+    }
+
+    /**
+     * One card per active variant of an active product, so every size / pack is listed on its own with its own price,
+     * stock and images. Variant-level filters (sizes, price, stock) must all hold for the same variant.
+     * filters: { combo: true | false | undefined, search, sizes: ['XL'], minPrice, maxPrice, inStock, excludeProductId }
+     * sort: a key of SORTS
+     */
+    async findActiveProductsPaginated({ filters = {}, sort = 'newest', page = 1, limit = 12 } = {}) {
+        const params = [];
+        const add = (value) => {
+            params.push(value);
+            return `$${params.length}`;
+        };
+        const where = ['p.is_active', 'v.is_active'];
+
+        if (filters.combo === true) where.push(`p.name ILIKE '%combo%'`);
+        if (filters.combo === false) where.push(`p.name NOT ILIKE '%combo%'`);
+        if (filters.excludeProductId) where.push(`p.id <> ${add(String(filters.excludeProductId))}`);
+        if (filters.search) {
+            const pattern = add(containsPattern(filters.search));
+            where.push(`(p.name ILIKE ${pattern} OR p.description ILIKE ${pattern}
+                OR EXISTS (SELECT 1 FROM product_variants sv WHERE sv.product_id = p.id AND sv.name ILIKE ${pattern}))`);
+        }
+        // Combo sizes look like "XL/XXL": each part counts as a size
+        if (filters.sizes?.length > 0) {
+            where.push(`EXISTS (SELECT 1 FROM unnest(string_to_array(v.size, '/')) AS part
+                WHERE upper(btrim(part)) = ANY(${add(filters.sizes)}::text[]))`);
+        }
+        if (filters.minPrice !== undefined) where.push(`v.price >= ${add(filters.minPrice)}`);
+        if (filters.maxPrice !== undefined) where.push(`v.price <= ${add(filters.maxPrice)}`);
+        if (filters.inStock) where.push('v.stock > 0');
+
+        const from = `FROM products p JOIN product_variants v ON v.product_id = p.id WHERE ${where.join(' AND ')}`;
+        const orderBy = `${SORTS[sort] || SORTS.newest}, v.id ASC`;
+        const [list, count] = await Promise.all([
+            query(
+                `SELECT p.id, p.name, p.created_at, v.id AS variant_id, v.name AS variant_name, v.size, v.price, v.stock, v.images
+                 ${from} ORDER BY ${orderBy} LIMIT ${add(limit)} OFFSET ${add(offsetOf(page, limit))}`,
+                params
+            ),
+            query(`SELECT count(*) AS total ${from}`, params.slice(0, params.length - 2))
+        ]);
+
+        const data = list.rows.map((row) => ({
+            _id: row.id,
+            name: row.name,
+            createdAt: row.created_at,
+            minPrice: row.price,
+            maxPrice: row.price,
+            sizes: [row.size],
+            inStock: row.stock > 0,
+            defaultVariant: {
+                _id: row.variant_id,
+                name: row.variant_name,
+                size: row.size,
+                price: row.price,
+                stock: row.stock,
+                images: (row.images || []).slice(0, 2).map((image) => image.url)
+            }
+        }));
+        return paginated(data, count.rows[0].total, page, limit);
+    }
+
+    // Active products with their variants (shop filter options)
+    async findActiveForFilters() {
+        const { rows } = await query('SELECT * FROM products WHERE is_active ORDER BY created_at DESC, id ASC');
+        return withVariants(rows);
     }
 
     // Newest active products with their variants (cart recommendations)
-    findActiveNewest(limit) {
-        return Product.find({ isActive: true })
-            .sort({ createdAt: -1, _id: 1 })
-            .limit(limit)
-            .select('name isActive createdAt variants')
-            .lean();
+    async findActiveNewest(limit) {
+        const { rows } = await query('SELECT * FROM products WHERE is_active ORDER BY created_at DESC, id ASC LIMIT $1', [limit]);
+        return withVariants(rows);
     }
 
-    findActiveById(productId) {
-        return Product.findOne({ _id: productId, isActive: true }).lean();
+    async findActiveById(productId) {
+        const { rows } = await query('SELECT * FROM products WHERE id = $1 AND is_active', [String(productId)]);
+        const [product] = await withVariants(rows);
+        return product || null;
     }
 
-    updateById(productId, updateData) {
-        return Product.findByIdAndUpdate(
-            productId, 
-            updateData, 
-            { returnDocument: 'after', runValidators: true }
-        );
+    async updateStatus(productId, isActive) {
+        const { rows } = await query('UPDATE products SET is_active = $2 WHERE id = $1 RETURNING *', [String(productId), Boolean(isActive)]);
+        const [product] = await withVariants(rows);
+        return product || null;
     }
 
-    updateStatus(productId, isActive) {
-        return Product.findByIdAndUpdate(
-            productId, 
-            { isActive }, 
-            { returnDocument: 'after', runValidators: true }
-        );
-    }
-
-    addVariant(productId, variantData) {
-        return Product.findByIdAndUpdate(
-            productId,
-            { $push: { variants: variantData } },
-            { returnDocument: 'after', runValidators: true }
-        );
-    }
-
-    updateVariant(productId, variantId, variantData) {
-        // Construct the update object dynamically for the specific variant
-        const updateObj = {};
-        for (const [key, value] of Object.entries(variantData)) {
-            updateObj[`variants.$.${key}`] = value;
+    // variantData: any of { name, size, price, stock, isActive, images }. Returns the product, or null if not found.
+    async updateVariant(productId, variantId, variantData) {
+        const columns = { name: 'name', size: 'size', price: 'price', stock: 'stock', isActive: 'is_active', images: 'images' };
+        const params = [String(productId), String(variantId)];
+        const assignments = [];
+        for (const [field, column] of Object.entries(columns)) {
+            if (variantData[field] === undefined) continue;
+            const value = field === 'images' ? JSON.stringify(variantData.images.map(toImage)) : variantData[field];
+            params.push(value);
+            assignments.push(`${column} = $${params.length}`);
         }
-        
-        return Product.findOneAndUpdate(
-            { _id: productId, 'variants._id': variantId },
-            { $set: updateObj },
-            { returnDocument: 'after', runValidators: true }
-        );
-    }
-
-    updateVariantStatus(productId, variantId, isActive) {
-        return Product.findOneAndUpdate(
-            { _id: productId, 'variants._id': variantId },
-            { $set: { 'variants.$.isActive': isActive } },
-            { returnDocument: 'after', runValidators: true }
-        );
-    }
-
-    deleteVariant(productId, variantId) {
-        return Product.findByIdAndUpdate(
-            productId,
-            { $pull: { variants: { _id: variantId } } },
-            { returnDocument: 'after' }
-        );
-    }
-
-    deleteById(productId) {
-        return Product.findByIdAndDelete(productId);
+        if (assignments.length > 0) {
+            const { rowCount } = await query(
+                `UPDATE product_variants SET ${assignments.join(', ')} WHERE product_id = $1 AND id = $2`,
+                params
+            );
+            if (rowCount === 0) return null;
+            // The product's updated_at reflects variant changes too
+            await query('UPDATE products SET updated_at = now() WHERE id = $1', [String(productId)]);
+        }
+        return this.findById(productId);
     }
 
     // Current stock of one variant (null if the product / variant is gone), inside a transaction when given
     async findVariantStock(productId, variantId, session) {
-        const product = await Product.findOne({ _id: productId, 'variants._id': variantId }, { 'variants.$': 1 })
-            .session(session || null)
-            .lean();
-        return product ? product.variants[0].stock : null;
+        const { rows } = await query(
+            'SELECT stock FROM product_variants WHERE product_id = $1 AND id = $2',
+            [String(productId), String(variantId)],
+            session
+        );
+        return rows[0] ? rows[0].stock : null;
     }
 
     // Takes `quantity` from a variant only while it has at least that much (modifiedCount 0 = not enough stock)
-    decrementVariantStock(productId, variantId, quantity, session) {
-        return Product.updateOne(
-            { _id: productId, variants: { $elemMatch: { _id: variantId, stock: { $gte: quantity } } } },
-            { $inc: { 'variants.$.stock': -quantity } },
-            { session }
+    async decrementVariantStock(productId, variantId, quantity, session) {
+        const { rowCount } = await query(
+            'UPDATE product_variants SET stock = stock - $3 WHERE product_id = $1 AND id = $2 AND stock >= $3',
+            [String(productId), String(variantId), quantity],
+            session
         );
+        return { modifiedCount: rowCount };
     }
 
     // Puts stock back (cancellations, returns); a deleted product / variant matches nothing
-    incrementVariantStock(productId, variantId, quantity, session) {
-        return Product.updateOne(
-            { _id: productId, 'variants._id': variantId },
-            { $inc: { 'variants.$.stock': quantity } },
-            { session }
+    async incrementVariantStock(productId, variantId, quantity, session) {
+        const { rowCount } = await query(
+            'UPDATE product_variants SET stock = stock + $3 WHERE product_id = $1 AND id = $2',
+            [String(productId), String(variantId), quantity],
+            session
         );
+        return { modifiedCount: rowCount };
     }
 
     // Active variants of active products at or below `threshold` units, lowest stock first (admin dashboard)
-    findLowStockVariants(threshold, limit = 6) {
-        return Product.aggregate([
-            { $match: { isActive: true } },
-            { $unwind: '$variants' },
-            { $match: { 'variants.isActive': true, 'variants.stock': { $lte: threshold } } },
-            { $sort: { 'variants.stock': 1, name: 1 } },
-            { $limit: limit },
-            {
-                $project: {
-                    name: 1,
-                    variantId: '$variants._id',
-                    variantName: '$variants.name',
-                    size: '$variants.size',
-                    stock: '$variants.stock',
-                    image: { $first: '$variants.images.url' }
-                }
-            }
-        ]);
+    async findLowStockVariants(threshold, limit = 6) {
+        const { rows } = await query(
+            `SELECT p.id, p.name, v.id AS variant_id, v.name AS variant_name, v.size, v.stock, v.images -> 0 ->> 'url' AS image
+             FROM products p JOIN product_variants v ON v.product_id = p.id
+             WHERE p.is_active AND v.is_active AND v.stock <= $1
+             ORDER BY v.stock ASC, lower(p.name) ASC, v.id ASC
+             LIMIT $2`,
+            [threshold, limit]
+        );
+        return rows.map((row) => ({
+            _id: row.id,
+            name: row.name,
+            variantId: row.variant_id,
+            variantName: row.variant_name,
+            size: row.size,
+            stock: row.stock,
+            image: row.image
+        }));
     }
 }
 
