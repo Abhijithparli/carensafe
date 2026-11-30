@@ -1,5 +1,5 @@
 // Shared badges / avatar of the admin network screens
-import { TAG_STYLES } from "./networkStyles";
+import { TAG_STYLES, roleStyle } from "./networkStyles";
 
 export const TagBadge = ({ tag }) => (
   <span
@@ -12,8 +12,8 @@ export const TagBadge = ({ tag }) => (
 // "R1 · Area Manager": rank first, so the hierarchy reads at a glance
 export const RoleBadge = ({ role }) =>
   role ? (
-    <span className="inline-flex items-center gap-1 rounded-full bg-indigo-600/10 px-2 py-0.5 text-[11px] font-bold text-indigo-700">
-      <span className="text-indigo-400">R{role.rank}</span>
+    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold ${roleStyle(role).chip}`}>
+      <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${roleStyle(role).dot}`} />
       {role.name}
     </span>
   ) : null;

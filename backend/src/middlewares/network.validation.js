@@ -29,7 +29,8 @@ const roleSchema = Joi.object({
         'number.max': 'Rank must be a whole number from 1 (top) to 100.',
         'any.required': 'A rank is required.'
     }),
-    description: Joi.string().trim().max(300).allow('')
+    description: Joi.string().trim().max(300).allow(''),
+    color: Joi.string().valid(...TAG_COLORS).messages({ 'any.only': 'Unknown role colour.' })
 });
 
 // isReferralRole: the role referred customers get (only on update; one role at a time)

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { FOCUS_RING } from "../../constants/customerTheme";
+import { roleStyle } from "../Admin/Network/networkStyles";
 
 const name = (member) => [member.firstName, member.lastName].filter(Boolean).join(" ") || "Member";
 
@@ -45,7 +46,10 @@ const Node = ({ member, level }) => {
         <div className="min-w-0 flex-1">
           <p className="truncate text-[14px] font-bold text-[#1e1a3a]">{name(member)}</p>
           <p className="flex flex-wrap items-center gap-x-2 text-[12px] text-slate-500">
-            <span className="font-semibold text-[#7c3aed]">{member.role?.name}</span>
+            <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+              <span aria-hidden="true" className={`h-2 w-2 rounded-full ${roleStyle(member.role).dot}`} />
+              {member.role?.name}
+            </span>
             {member.downlineCount > 0 && <span>· team of {member.downlineCount}</span>}
             {member.tags?.map((tag) => (
               <span key={tag._id} className="rounded-full bg-slate-100 px-2 py-0.5 text-[10.5px] font-bold text-slate-600">

@@ -18,7 +18,7 @@ const TREE_LOCK_ID = 727_150_002;
 const MEMBER_SELECT = `
     SELECT m.user_id, m.role_id, m.parent_user_id, m.lft, m.rgt, m.depth, m.joined_at, m.updated_at,
            u.first_name, u.last_name, u.email, u.phone, u.avatar_url, u.is_blocked, u.account_type,
-           r.name AS role_name, r.rank AS role_rank,
+           r.name AS role_name, r.rank AS role_rank, r.color AS role_color,
            COALESCE((
                SELECT jsonb_agg(jsonb_build_object('_id', t.id, 'name', t.name, 'color', t.color) ORDER BY lower(t.name))
                FROM network_member_tags mt JOIN network_tags t ON t.id = mt.tag_id
@@ -41,7 +41,7 @@ const toMember = (row) =>
             avatarUrl: row.avatar_url,
             isBlocked: row.is_blocked,
             accountType: row.account_type,
-            role: { _id: row.role_id, name: row.role_name, rank: row.role_rank },
+            role: { _id: row.role_id, name: row.role_name, rank: row.role_rank, color: row.role_color },
             tags: row.tags || [],
             parentId: row.parent_user_id,
             depth: row.depth,
@@ -64,6 +64,7 @@ const toRole = (row) =>
         _id: row.id,
         name: row.name,
         rank: row.rank,
+        color: row.color,
         description: row.description,
         isReferralRole: row.is_referral_role,
         memberCount: row.member_count,
@@ -137,22 +138,23 @@ class NetworkRepository {
     }
 
     // Fails with a unique violation on network_roles_name_key for a duplicate name (case-insensitive)
-    async createRole({ name, rank, description }) {
+    async createRole({ name, rank, description, color }) {
         const { rows } = await query(
-            'INSERT INTO network_roles (name, rank, description) VALUES ($1, $2, $3) RETURNING *',
-            [name, rank, description || null]
+            'INSERT INTO network_roles (name, rank, description, color) VALUES ($1, $2, $3, $4) RETURNING *',
+            [name, rank, description || null, color]
         );
         return toRole(rows[0]);
     }
 
-    async updateRole(roleId, { name, rank, description }, session) {
+    async updateRole(roleId, { name, rank, description, color }, session) {
         const { rows } = await query(
             `UPDATE network_roles SET
                 name = COALESCE($2, name),
                 rank = COALESCE($3, rank),
-                description = CASE WHEN $4::boolean THEN $5 ELSE description END
+                description = CASE WHEN $4::boolean THEN $5 ELSE description END,
+                color = COALESCE($6, color)
              WHERE id = $1 RETURNING *`,
-            [String(roleId), name ?? null, rank ?? null, description !== undefined, description || null],
+            [String(roleId), name ?? null, rank ?? null, description !== undefined, description || null, color ?? null],
             session
         );
         return rows[0] ? toRole(rows[0]) : null;
@@ -298,10 +300,10 @@ class NetworkRepository {
             ),
             query(
                 `WITH me AS (SELECT lft, rgt FROM network_members WHERE user_id = $1)
-                 SELECT r.id, r.name, r.rank, count(*) AS count
+                 SELECT r.id, r.name, r.rank, r.color, count(*) AS count
                  FROM network_members m JOIN network_roles r ON r.id = m.role_id, me
                  WHERE m.lft > me.lft AND m.lft < me.rgt
-                 GROUP BY r.id, r.name, r.rank ORDER BY r.rank`,
+                 GROUP BY r.id, r.name, r.rank, r.color ORDER BY r.rank`,
                 params
             )
         ]);
@@ -311,7 +313,7 @@ class NetworkRepository {
             direct: byLevel.find((row) => row.level === 1)?.count || 0,
             levels: byLevel.length,
             byLevel,
-            byRole: roles.rows.map((row) => ({ roleId: row.id, name: row.name, rank: row.rank, count: row.count }))
+            byRole: roles.rows.map((row) => ({ roleId: row.id, name: row.name, rank: row.rank, color: row.color, count: row.count }))
         };
     }
 
@@ -355,9 +357,9 @@ class NetworkRepository {
                  FROM network_members`
             ),
             query(
-                `SELECT r.id, r.name, r.rank, count(m.user_id) AS count
+                `SELECT r.id, r.name, r.rank, r.color, count(m.user_id) AS count
                  FROM network_roles r LEFT JOIN network_members m ON m.role_id = r.id
-                 GROUP BY r.id, r.name, r.rank ORDER BY r.rank, lower(r.name)`
+                 GROUP BY r.id, r.name, r.rank, r.color ORDER BY r.rank, lower(r.name)`
             )
         ]);
         const row = totals.rows[0];
@@ -365,7 +367,7 @@ class NetworkRepository {
             members: row.members,
             topLevel: row.top_level,
             maxDepth: row.max_depth,
-            byRole: roles.rows.map((r) => ({ roleId: r.id, name: r.name, rank: r.rank, count: r.count }))
+            byRole: roles.rows.map((r) => ({ roleId: r.id, name: r.name, rank: r.rank, color: r.color, count: r.count }))
         };
     }
 

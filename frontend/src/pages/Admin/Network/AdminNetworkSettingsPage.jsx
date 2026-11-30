@@ -17,7 +17,7 @@ import { usePageTitle } from "../../../hooks/common/usePageTitle";
 import { getErrorMessage } from "../../../utils/errorMessage";
 import { FRONTEND_ROUTES } from "../../../constants/frontendRoutes";
 import { TagBadge } from "../../../components/Admin/Network/networkUi";
-import { TAG_COLORS, TAG_SWATCHES } from "../../../components/Admin/Network/networkStyles";
+import { TAG_COLORS, TAG_SWATCHES, roleStyle } from "../../../components/Admin/Network/networkStyles";
 import {
   ADMIN_CARD,
   ADMIN_INPUT,
@@ -34,6 +34,7 @@ const onError = (fallback) => (error) => toast.error(getErrorMessage(error, fall
 // ── Roles ────────────────────────────────────────────────────────────────────────────────────────────────
 
 const RoleForm = ({ initial, isPending, onSubmit, onCancel }) => {
+  const [color, setColor] = useState(initial?.color || "");
   const [name, setName] = useState(initial?.name || "");
   const [rank, setRank] = useState(initial?.rank ?? "");
   const [description, setDescription] = useState(initial?.description || "");
@@ -44,7 +45,8 @@ const RoleForm = ({ initial, isPending, onSubmit, onCancel }) => {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (valid) onSubmit({ name: name.trim(), rank: rankNumber, description: description.trim() });
+        // No colour chosen for a new role: the server picks one from the rank
+        if (valid) onSubmit({ name: name.trim(), rank: rankNumber, description: description.trim(), ...(color && { color }) });
       }}
       className="grid grid-cols-1 gap-3 rounded-xl bg-slate-50 p-3 sm:grid-cols-[1fr_110px_1.4fr_auto] sm:items-end"
     >
@@ -60,7 +62,7 @@ const RoleForm = ({ initial, isPending, onSubmit, onCancel }) => {
         <span className={ADMIN_LABEL}>Description</span>
         <input value={description} onChange={(e) => setDescription(e.target.value)} maxLength={300} placeholder="Optional" className={ADMIN_INPUT} />
       </label>
-      <div className="flex gap-2">
+      <div className="flex gap-2 sm:row-start-1 sm:col-start-4">
         <button type="submit" disabled={!valid || isPending} className={ADMIN_PRIMARY_BUTTON}>
           {isPending ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}
           {initial ? "Save" : "Add"}
@@ -70,6 +72,11 @@ const RoleForm = ({ initial, isPending, onSubmit, onCancel }) => {
             <X size={16} aria-hidden="true" />
           </button>
         )}
+      </div>
+      <div className="flex flex-wrap items-center gap-3 sm:col-span-4">
+        <span className={ADMIN_LABEL}>Colour</span>
+        <ColorPicker value={color} onChange={setColor} />
+        {!color && <span className="text-[12px] text-slate-400">Picked from the rank if you don't choose</span>}
       </div>
     </form>
   );
@@ -149,6 +156,7 @@ const RolesCard = () => {
                   <td className="px-4 py-3 font-extrabold text-indigo-600">R{role.rank}</td>
                   <td className="px-4 py-3">
                     <p className="flex flex-wrap items-center gap-2 font-bold text-slate-800">
+                      <span aria-hidden="true" className={`h-3 w-3 rounded-full ${roleStyle(role).dot}`} />
                       {role.name}
                       {role.isReferralRole && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-pink-50 px-2 py-0.5 text-[11px] font-bold text-pink-700">

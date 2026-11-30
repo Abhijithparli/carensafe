@@ -15,6 +15,10 @@ const httpError = (message, statusCode) => {
     return error;
 };
 
+// Default role colour by rank (same order as migrations/004_role_colors.sql)
+const RANK_COLORS = ['indigo', 'violet', 'sky', 'emerald', 'amber', 'rose', 'pink', 'slate'];
+const colorForRank = (rank) => RANK_COLORS[Math.min(Math.max(Number(rank) || 1, 1), RANK_COLORS.length) - 1];
+
 const fullName = (person) => [person.firstName, person.lastName].filter(Boolean).join(' ') || 'This member';
 
 // Tree edits: READ COMMITTED + the tree lock, so every edit sees the numbering the previous one committed
@@ -58,9 +62,10 @@ class NetworkService {
         return networkRepository.listRoles();
     }
 
-    async createRole({ name, rank, description }) {
+    // color: one of the palette; without one, a colour is picked from the rank
+    async createRole({ name, rank, description, color }) {
         try {
-            return await networkRepository.createRole({ name: name.trim(), rank, description: description?.trim() });
+            return await networkRepository.createRole({ name: name.trim(), rank, description: description?.trim(), color: color || colorForRank(rank) });
         } catch (error) {
             if (isUniqueViolation(error, 'network_roles_name_key')) throw httpError('A role with this name already exists.', 409);
             throw error;
@@ -69,7 +74,7 @@ class NetworkService {
 
     // A new rank must keep every existing placement valid (sponsors above, direct downline below).
     // isReferralRole true makes this the role referred customers get (only one role can be).
-    updateRole(roleId, { name, rank, description, isReferralRole }) {
+    updateRole(roleId, { name, rank, description, color, isReferralRole }) {
         return inTreeTransaction(async (session) => {
             const role = await assertRole(roleId, session);
             if (rank !== undefined && rank !== role.rank) {
@@ -85,7 +90,7 @@ class NetworkService {
                 if (isReferralRole !== undefined) await networkRepository.setReferralRole(roleId, isReferralRole, session);
                 return await networkRepository.updateRole(
                     roleId,
-                    { name: name?.trim(), rank, description: description === undefined ? undefined : description.trim() },
+                    { name: name?.trim(), rank, color, description: description === undefined ? undefined : description.trim() },
                     session
                 );
             } catch (error) {
