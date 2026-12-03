@@ -9,7 +9,7 @@ import { memberName } from "./networkStyles";
  * Pick a network member (e.g. a sponsor) by searching name / email / phone. `value` is the chosen member object or
  * null ("Top level"). `excludeId` hides one member from the results (the API still enforces every rule).
  */
-const MemberPicker = ({ value, onChange, excludeId, placeholder = "Search members by name, email or phone", allowTopLevel = true }) => {
+const MemberPicker = ({ value, onChange, excludeId, placeholder = "Search members by name, email or phone", allowTopLevel = true, clearLabel = "Clear sponsor" }) => {
   const listId = useId();
   const [term, setTerm] = useState("");
   const [search, setSearch] = useState("");
@@ -33,7 +33,7 @@ const MemberPicker = ({ value, onChange, excludeId, placeholder = "Search member
         <button
           type="button"
           onClick={() => onChange(null)}
-          aria-label="Clear sponsor"
+          aria-label={clearLabel}
           className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-white hover:text-rose-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
         >
           <X size={16} aria-hidden="true" />

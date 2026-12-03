@@ -28,6 +28,9 @@ export const getNetworkChildren = async (parentId) =>
 // filters: { page, limit, search, roleId, tagId }
 export const searchNetworkMembers = async (filters) => (await AxiosInstance.get(ROUTES.MEMBERS, { params: filters })).data;
 
+// Every member matching the list filters (no paging): { members, total, truncated, limit }
+export const exportNetworkMembers = async (filters) => (await AxiosInstance.get(ROUTES.MEMBERS_EXPORT, { params: filters })).data;
+
 export const getNetworkMember = async (userId) => (await AxiosInstance.get(ROUTES.MEMBER(userId))).data;
 
 // { firstName, lastName, email, phone, password, roleId, parentId, tagIds }

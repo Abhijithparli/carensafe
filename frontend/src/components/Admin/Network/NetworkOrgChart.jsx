@@ -336,100 +336,100 @@ const NetworkOrgChart = ({ selectedId, onSelect }) => {
   }
 
   return (
-    <div className="relative h-[72vh] min-h-[480px] overflow-hidden rounded-2xl border border-slate-200 bg-[#f4f5f7]">
-      <div
-        ref={scrollRef}
-        onWheel={stopAutoView}
-        onPointerDown={stopAutoView}
-        onKeyDown={stopAutoView}
-        className="absolute inset-0 overflow-auto"
-      >
-        {body}
-      </div>
+    <div className="flex h-[72vh] min-h-[480px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-[#f4f5f7]">
+      {/* Role colour legend: its own strip above the canvas (wraps), so it never covers a card however many roles exist */}
+      {hasTree && roles.length > 0 && (
+        <ul aria-label="Role colours" className="flex flex-shrink-0 flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-slate-200 bg-white px-4 py-2.5">
+          {roles.map((role) => (
+            <li key={role._id} className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-600">
+              <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${roleStyle(role).dot}`} />
+              {role.name}
+            </li>
+          ))}
+        </ul>
+      )}
 
-      {hasTree && (
-        <>
-          {/* Top-left: role colour legend */}
-          {roles.length > 0 && (
-            <ul
-              aria-label="Role colours"
-              className="absolute left-4 top-4 flex max-w-[calc(100%-2rem)] flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-slate-200 bg-white/95 px-3 py-2 shadow-sm"
-            >
-              {roles.map((role) => (
-                <li key={role._id} className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-600">
-                  <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${roleStyle(role).dot}`} />
-                  {role.name}
-                </li>
-              ))}
-            </ul>
-          )}
+      {/* Canvas: the tree scrolls here; the toolbar and slider float over its bottom edge */}
+      <div className="relative min-h-0 flex-1">
+        <div
+          ref={scrollRef}
+          onWheel={stopAutoView}
+          onPointerDown={stopAutoView}
+          onKeyDown={stopAutoView}
+          className="absolute inset-0 overflow-auto"
+        >
+          {body}
+        </div>
 
-          {/* Bottom toolbar: collapse all, reset, zoom dropdown */}
-          <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-[0_4px_16px_-6px_rgba(15,23,42,0.2)]">
-            <ToolButton label="Collapse all" onClick={() => remount(0)}>
-              <ChevronsDownUp size={16} aria-hidden="true" />
-            </ToolButton>
-            <ToolButton
-              label="Reset view (3 levels, fit to screen)"
-              onClick={() => {
-                // Back to the opening view: default levels, fitted and centred (auto view turns on with the remount)
-                setZoom(DEFAULT_ZOOM);
-                remount(DEFAULT_OPEN_DEPTH);
-              }}
-            >
-              <Maximize size={15} aria-hidden="true" />
-            </ToolButton>
-            <label className="relative">
-              <span className="sr-only">Zoom</span>
-              <select
+        {hasTree && (
+          <>
+            {/* Bottom toolbar: collapse all, reset, zoom dropdown */}
+            <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-[0_4px_16px_-6px_rgba(15,23,42,0.2)]">
+              <ToolButton label="Collapse all" onClick={() => remount(0)}>
+                <ChevronsDownUp size={16} aria-hidden="true" />
+              </ToolButton>
+              <ToolButton
+                label="Reset view (3 levels, fit to screen)"
+                onClick={() => {
+                  // Back to the opening view: default levels, fitted and centred (auto view turns on with the remount)
+                  setZoom(DEFAULT_ZOOM);
+                  remount(DEFAULT_OPEN_DEPTH);
+                }}
+              >
+                <Maximize size={15} aria-hidden="true" />
+              </ToolButton>
+              <label className="relative">
+                <span className="sr-only">Zoom</span>
+                <select
+                  value={zoom}
+                  onChange={(e) => zoomTo(Number(e.target.value))}
+                  className="h-8 cursor-pointer appearance-none rounded-lg border border-slate-200 bg-white pl-3 pr-7 text-[12.5px] font-semibold text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                >
+                  {ZOOMS.map((step, index) => (
+                    <option key={step.value} value={index}>
+                      {step.value}%
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={13} aria-hidden="true" className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-500" />
+              </label>
+            </div>
+
+            {/* Right: vertical zoom slider (from sm; phones use the dropdown) */}
+            <div className="absolute bottom-4 right-4 hidden sm:flex flex-col items-center gap-2 rounded-full border border-slate-200 bg-white px-1.5 py-2 shadow-[0_4px_16px_-6px_rgba(15,23,42,0.2)]">
+              <button
+                type="button"
+                onClick={() => zoomTo(Math.min(ZOOMS.length - 1, zoom + 1))}
+                disabled={zoom === ZOOMS.length - 1}
+                aria-label="Zoom in"
+                className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-500 text-white hover:bg-slate-700 disabled:opacity-40"
+              >
+                <Plus size={13} strokeWidth={3} aria-hidden="true" />
+              </button>
+              <input
+                type="range"
+                min={0}
+                max={ZOOMS.length - 1}
+                step={1}
                 value={zoom}
                 onChange={(e) => zoomTo(Number(e.target.value))}
-                className="h-8 cursor-pointer appearance-none rounded-lg border border-slate-200 bg-white pl-3 pr-7 text-[12.5px] font-semibold text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                aria-label="Zoom level"
+                aria-valuetext={`${ZOOMS[zoom].value}%`}
+                className="h-28 w-4 cursor-pointer accent-slate-900 [direction:rtl] [writing-mode:vertical-lr]"
+              />
+              <button
+                type="button"
+                onClick={() => zoomTo(Math.max(0, zoom - 1))}
+                disabled={zoom === 0}
+                aria-label="Zoom out"
+                className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-500 text-white hover:bg-slate-700 disabled:opacity-40"
               >
-                {ZOOMS.map((step, index) => (
-                  <option key={step.value} value={index}>
-                    {step.value}%
-                  </option>
-                ))}
-              </select>
-              <ChevronDown size={13} aria-hidden="true" className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-500" />
-            </label>
-          </div>
-
-          {/* Right: vertical zoom slider (from sm; phones use the dropdown) */}
-          <div className="absolute bottom-4 right-4 hidden sm:flex flex-col items-center gap-2 rounded-full border border-slate-200 bg-white px-1.5 py-2 shadow-[0_4px_16px_-6px_rgba(15,23,42,0.2)]">
-            <button
-              type="button"
-              onClick={() => zoomTo(Math.min(ZOOMS.length - 1, zoom + 1))}
-              disabled={zoom === ZOOMS.length - 1}
-              aria-label="Zoom in"
-              className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-500 text-white hover:bg-slate-700 disabled:opacity-40"
-            >
-              <Plus size={13} strokeWidth={3} aria-hidden="true" />
-            </button>
-            <input
-              type="range"
-              min={0}
-              max={ZOOMS.length - 1}
-              step={1}
-              value={zoom}
-              onChange={(e) => zoomTo(Number(e.target.value))}
-              aria-label="Zoom level"
-              aria-valuetext={`${ZOOMS[zoom].value}%`}
-              className="h-28 w-4 cursor-pointer accent-slate-900 [direction:rtl] [writing-mode:vertical-lr]"
-            />
-            <button
-              type="button"
-              onClick={() => zoomTo(Math.max(0, zoom - 1))}
-              disabled={zoom === 0}
-              aria-label="Zoom out"
-              className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-500 text-white hover:bg-slate-700 disabled:opacity-40"
-            >
-              <Minus size={13} strokeWidth={3} aria-hidden="true" />
-            </button>
-          </div>
-        </>
-      )}
+                <Minus size={13} strokeWidth={3} aria-hidden="true" />
+              </button>
+            </div>
+          </>
+        )}
+      </div>
     </div>
   );
 };

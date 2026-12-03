@@ -419,7 +419,10 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
   Removing a member moves its direct members up to its sponsor; the login stays. Members are `users.account_type =
   'network'`: they log in and see `/profile/network`, but `purchasingAccountOnly` (403) blocks cart writes, checkout,
   payment retries and wallet top-ups. Admin UI: `pages/Admin/Network/` (lazy tree + detail panel, roles & tags at
-  `/admin/roles-tags`); no commissions yet.
+  `/admin/roles-tags`). List view (`components/Admin/Network/MembersList.jsx`): `GET /admin/network/members` filters
+  `search`, `roleId`, `tagId`, `status`, `accountType`, `joinedFrom`/`joinedTo` (IST days), `downlineOf` + `levels` (1 = direct only,
+  empty = whole downline), `sort` (whitelisted `MEMBER_SORTS`); `GET /admin/network/members/export` takes the same filters and
+  returns up to 5,000 rows for the CSV / PDF builders in `memberExport.js` (CSV cells starting with `= + - @` are prefixed with `'`).
 - **Referrals** (`migrations/003_referrals.sql`, `services/network/referral.service.js`, `GET /api/user/referrals/:code`
   public + rate-limited): network members whose role ranks above the **referral role** (`network_roles.is_referral_role`,
   one at a time, toggled in Roles & Tags) get an 8-character `users.referral_code` (created on first use) and the link

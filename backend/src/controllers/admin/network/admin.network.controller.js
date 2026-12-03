@@ -13,6 +13,18 @@ const handle = (message, work, status = 200) => async (req, res) => {
     }
 };
 
+// Member list / export filters from the (already validated) query; empty strings mean "not set"
+const MEMBER_FILTER_KEYS = ['search', 'roleId', 'tagId', 'status', 'accountType', 'joinedFrom', 'joinedTo', 'downlineOf', 'levels', 'sort'];
+const memberFilters = (q) => {
+    const filters = {};
+    for (const key of MEMBER_FILTER_KEYS) {
+        const value = typeof q[key] === 'string' ? q[key].trim() : q[key];
+        if (value !== undefined && value !== '') filters[key] = value;
+    }
+    if (filters.levels) filters.levels = parseInt(filters.levels, 10);
+    return filters;
+};
+
 class AdminNetworkController {
     overview = handle('Network overview retrieved', () => networkService.overview());
 
@@ -37,8 +49,7 @@ class AdminNetworkController {
         try {
             const page = parseInt(req.query.page) || 1;
             const limit = Math.min(parseInt(req.query.limit) || 20, 100);
-            const { search = '', roleId, tagId } = req.query;
-            const result = await networkService.searchMembers({ search, roleId: roleId || undefined, tagId: tagId || undefined }, page, limit);
+            const result = await networkService.searchMembers(memberFilters(req.query), page, limit);
             return res.status(200).json({
                 success: true,
                 message: 'Members retrieved',
@@ -49,6 +60,8 @@ class AdminNetworkController {
             return fail(res, error);
         }
     }
+
+    exportMembers = handle('Members exported', (req) => networkService.exportMembers(memberFilters(req.query)));
 
     getChildren = handle('Members retrieved', (req) => networkService.getChildren(req.query.parentId || null));
     getMember = handle('Member retrieved', (req) => networkService.getMember(req.params.userId));

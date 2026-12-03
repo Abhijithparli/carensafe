@@ -63,13 +63,37 @@ const changeRoleSchema = Joi.object({ roleId: objectId('role').required() });
 const setTagsSchema = Joi.object({ tagIds: tagIdsRule.required() });
 const moveSchema = Joi.object({ parentId: objectId('sponsor').allow(null, '').required() });
 
-const membersQuerySchema = Joi.object({
-    page: Joi.number().integer().min(1).max(10000),
-    limit: Joi.number().integer().min(1).max(100),
+const MEMBER_SORT_KEYS = ['name', 'joined_desc', 'joined_asc', 'team_desc', 'tree'];
+const isoDay = (label) => Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/).allow('')
+    .messages({ 'string.pattern.base': `${label} must be a date (YYYY-MM-DD).` });
+
+// Member list / export filters (export takes the same ones, minus paging)
+const memberFilterFields = {
     search: Joi.string().trim().max(100).allow(''),
     roleId: objectId('role').allow(''),
-    tagId: objectId('tag').allow('')
+    tagId: objectId('tag').allow(''),
+    status: Joi.string().valid('active', 'blocked').allow(''),
+    accountType: Joi.string().valid('network', 'customer').allow(''),
+    joinedFrom: isoDay('Joined from'),
+    joinedTo: isoDay('Joined to'),
+    downlineOf: objectId('member').allow(''),
+    levels: Joi.number().integer().min(1).max(20).allow(''),
+    sort: Joi.string().valid(...MEMBER_SORT_KEYS).allow('')
+};
+const withDateOrder = (schema) => schema.custom((value, helpers) => {
+    if (value.joinedFrom && value.joinedTo && value.joinedFrom > value.joinedTo) {
+        return helpers.message('"Joined from" must be on or before "Joined to".');
+    }
+    if (value.levels && !value.downlineOf) return helpers.message('Pick a member to filter their downline by levels.');
+    return value;
 });
+
+const membersQuerySchema = withDateOrder(Joi.object({
+    page: Joi.number().integer().min(1).max(10000),
+    limit: Joi.number().integer().min(1).max(100),
+    ...memberFilterFields
+}));
+const membersExportQuerySchema = withDateOrder(Joi.object(memberFilterFields));
 
 const treeQuerySchema = Joi.object({ parentId: objectId('member').allow('') });
 
@@ -99,5 +123,6 @@ module.exports = {
     validateSetTags: validate(setTagsSchema, 'body'),
     validateMove: validate(moveSchema, 'body'),
     validateMembersQuery: validate(membersQuerySchema, 'query'),
+    validateMembersExportQuery: validate(membersExportQuerySchema, 'query'),
     validateTreeQuery: validate(treeQuerySchema, 'query')
 };

@@ -15,8 +15,8 @@ const { compact, containsPattern, paginated, offsetOf } = require('../../db/help
 // Any constant: the transaction-scoped advisory lock of the network tree
 const TREE_LOCK_ID = 727_150_002;
 
-const MEMBER_SELECT = `
-    SELECT m.user_id, m.role_id, m.parent_user_id, m.lft, m.rgt, m.depth, m.joined_at, m.updated_at,
+const MEMBER_COLUMNS = `
+           m.user_id, m.role_id, m.parent_user_id, m.lft, m.rgt, m.depth, m.joined_at, m.updated_at,
            u.first_name, u.last_name, u.email, u.phone, u.avatar_url, u.is_blocked, u.account_type,
            r.name AS role_name, r.rank AS role_rank, r.color AS role_color,
            COALESCE((
@@ -24,10 +24,77 @@ const MEMBER_SELECT = `
                FROM network_member_tags mt JOIN network_tags t ON t.id = mt.tag_id
                WHERE mt.user_id = m.user_id
            ), '[]'::jsonb) AS tags,
-           (SELECT count(*) FROM network_members c WHERE c.parent_user_id = m.user_id) AS direct_count
+           (SELECT count(*) FROM network_members c WHERE c.parent_user_id = m.user_id) AS direct_count`;
+const MEMBER_FROM = `
     FROM network_members m
     JOIN users u ON u.id = m.user_id
     JOIN network_roles r ON r.id = m.role_id`;
+const MEMBER_SELECT = `SELECT ${MEMBER_COLUMNS} ${MEMBER_FROM}`;
+
+// Member list / export ordering (whitelisted keys only)
+const MEMBER_SORTS = {
+    name: "lower(u.first_name), lower(COALESCE(u.last_name, '')), m.user_id",
+    joined_desc: 'm.joined_at DESC, m.user_id',
+    joined_asc: 'm.joined_at ASC, m.user_id',
+    team_desc: "(m.rgt - m.lft) DESC, lower(u.first_name), m.user_id",
+    // Pre-order: each member followed by their downline (reads like the tree)
+    tree: 'm.lft ASC'
+};
+
+/**
+ * WHERE / JOIN for the member list and export. filters:
+ *   search (name / email / phone, literal), roleId, tagId, status ('active' | 'blocked'), accountType ('network' |
+ *   'customer'), joinedFrom / joinedTo ('YYYY-MM-DD', India days, inclusive), downlineOf (userId) with levels
+ *   (1 = direct members only; empty = the whole downline)
+ * Downline via the nested set: lft strictly inside the anchor's (lft, rgt), depth within anchor.depth + levels.
+ */
+const buildMemberFilters = (filters, params) => {
+    const add = (value) => {
+        params.push(value);
+        return `$${params.length}`;
+    };
+    const where = ['TRUE'];
+    let anchorJoin = '';
+    const text = String(filters.search || '').trim();
+    if (text) {
+        const pattern = add(containsPattern(text));
+        where.push(`(u.first_name ILIKE ${pattern} OR u.last_name ILIKE ${pattern} OR u.email ILIKE ${pattern}
+            OR u.phone ILIKE ${pattern} OR (u.first_name || ' ' || COALESCE(u.last_name, '')) ILIKE ${pattern})`);
+    }
+    if (filters.roleId) where.push(`m.role_id = ${add(String(filters.roleId))}`);
+    if (filters.tagId) where.push(`EXISTS (SELECT 1 FROM network_member_tags ft WHERE ft.user_id = m.user_id AND ft.tag_id = ${add(String(filters.tagId))})`);
+    if (filters.status === 'active') where.push('NOT u.is_blocked');
+    if (filters.status === 'blocked') where.push('u.is_blocked');
+    if (filters.accountType) where.push(`u.account_type = ${add(filters.accountType)}`);
+    if (filters.joinedFrom) where.push(`m.joined_at >= (${add(filters.joinedFrom)}::date)::timestamp AT TIME ZONE 'Asia/Kolkata'`);
+    if (filters.joinedTo) where.push(`m.joined_at < (${add(filters.joinedTo)}::date + 1)::timestamp AT TIME ZONE 'Asia/Kolkata'`);
+    if (filters.downlineOf) {
+        anchorJoin = `CROSS JOIN (SELECT lft, rgt, depth FROM network_members WHERE user_id = ${add(String(filters.downlineOf))}) anchor`;
+        where.push('m.lft > anchor.lft AND m.lft < anchor.rgt');
+        if (filters.levels) where.push(`m.depth <= anchor.depth + ${add(Number(filters.levels))}`);
+    }
+    return { anchorJoin, where: where.join(' AND '), hasAnchor: Boolean(filters.downlineOf) };
+};
+
+// List / export columns on top of MEMBER_COLUMNS: sponsor, who referred them, level below the downline anchor
+const listColumns = (hasAnchor) => `${MEMBER_COLUMNS},
+           su.first_name AS sponsor_first_name, su.last_name AS sponsor_last_name,
+           rb.first_name AS referred_by_first_name, rb.last_name AS referred_by_last_name,
+           ${hasAnchor ? 'm.depth - anchor.depth' : 'NULL::int'} AS relative_level`;
+const LIST_JOINS = `
+    LEFT JOIN users su ON su.id = m.parent_user_id
+    LEFT JOIN users rb ON rb.id = u.referred_by`;
+
+// toMember is defined below; this only runs at query time
+const withListExtras = (row) => {
+    const member = toMember(row);
+    return compact({
+        ...member,
+        sponsor: row.parent_user_id ? compact({ userId: row.parent_user_id, firstName: row.sponsor_first_name, lastName: row.sponsor_last_name }) : null,
+        referredBy: row.referred_by_first_name ? compact({ firstName: row.referred_by_first_name, lastName: row.referred_by_last_name }) : null,
+        relativeLevel: row.relative_level
+    });
+};
 
 // Admin view of a member (contact details included)
 const toMember = (row) =>
@@ -317,35 +384,40 @@ class NetworkRepository {
         };
     }
 
-    // Flat member list for the admin (search: name / email / phone, literal). filters: { search, roleId, tagId }
-    async searchMembers({ search = '', roleId, tagId } = {}, page = 1, limit = 20) {
+    // Flat member list for the admin, filtered (see buildMemberFilters) and sorted (MEMBER_SORTS key)
+    async searchMembers(filters = {}, page = 1, limit = 20) {
         const params = [];
-        const add = (value) => {
-            params.push(value);
-            return `$${params.length}`;
-        };
-        const where = ['TRUE'];
-        const text = String(search).trim();
-        if (text) {
-            const pattern = add(containsPattern(text));
-            where.push(`(u.first_name ILIKE ${pattern} OR u.last_name ILIKE ${pattern} OR u.email ILIKE ${pattern}
-                OR u.phone ILIKE ${pattern} OR (u.first_name || ' ' || COALESCE(u.last_name, '')) ILIKE ${pattern})`);
-        }
-        if (roleId) where.push(`m.role_id = ${add(String(roleId))}`);
-        if (tagId) where.push(`EXISTS (SELECT 1 FROM network_member_tags ft WHERE ft.user_id = m.user_id AND ft.tag_id = ${add(String(tagId))})`);
-        const whereSql = where.join(' AND ');
+        const { anchorJoin, where, hasAnchor } = buildMemberFilters(filters, params);
+        const orderBy = MEMBER_SORTS[filters.sort] || MEMBER_SORTS.name;
+        const countParams = [...params];
+        params.push(limit, offsetOf(page, limit));
         const [list, count] = await Promise.all([
             query(
-                `${MEMBER_SELECT} WHERE ${whereSql} ORDER BY lower(u.first_name), lower(COALESCE(u.last_name, '')), m.user_id
-                 LIMIT ${add(limit)} OFFSET ${add(offsetOf(page, limit))}`,
+                `SELECT ${listColumns(hasAnchor)} ${MEMBER_FROM} ${LIST_JOINS} ${anchorJoin}
+                 WHERE ${where} ORDER BY ${orderBy} LIMIT $${params.length - 1} OFFSET $${params.length}`,
                 params
             ),
-            query(
-                `SELECT count(*) AS total FROM network_members m JOIN users u ON u.id = m.user_id WHERE ${whereSql}`,
-                params.slice(0, params.length - 2)
-            )
+            query(`SELECT count(*) AS total ${MEMBER_FROM} ${anchorJoin} WHERE ${where}`, countParams)
         ]);
-        return paginated(list.rows.map(toMember), count.rows[0].total, page, limit);
+        return paginated(list.rows.map(withListExtras), count.rows[0].total, page, limit);
+    }
+
+    // Every member matching the filters (at most `limit`), for CSV / PDF export: { rows, total }
+    async exportMembers(filters = {}, limit = 5000) {
+        const params = [];
+        const { anchorJoin, where, hasAnchor } = buildMemberFilters(filters, params);
+        const orderBy = MEMBER_SORTS[filters.sort] || MEMBER_SORTS.name;
+        const countParams = [...params];
+        params.push(limit);
+        const [list, count] = await Promise.all([
+            query(
+                `SELECT ${listColumns(hasAnchor)} ${MEMBER_FROM} ${LIST_JOINS} ${anchorJoin}
+                 WHERE ${where} ORDER BY ${orderBy} LIMIT $${params.length}`,
+                params
+            ),
+            query(`SELECT count(*) AS total ${MEMBER_FROM} ${anchorJoin} WHERE ${where}`, countParams)
+        ]);
+        return { rows: list.rows.map(withListExtras), total: count.rows[0].total };
     }
 
     // { members, topLevel, maxDepth, byRole: [{ roleId, name, rank, count }] }

@@ -111,6 +111,7 @@ export const API_ROUTES = {
         TAG: (id) => `/admin/network/tags/${id}`,
         TREE: "/admin/network/tree",
         MEMBERS: "/admin/network/members",
+        MEMBERS_EXPORT: "/admin/network/members/export",
         MEMBER: (userId) => `/admin/network/members/${userId}`,
         MEMBER_ROLE: (userId) => `/admin/network/members/${userId}/role`,
         MEMBER_TAGS: (userId) => `/admin/network/members/${userId}/tags`,

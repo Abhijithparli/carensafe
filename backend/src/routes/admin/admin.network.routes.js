@@ -13,6 +13,7 @@ const {
     validateSetTags,
     validateMove,
     validateMembersQuery,
+    validateMembersExportQuery,
     validateTreeQuery
 } = require('../../middlewares/network.validation');
 
@@ -35,6 +36,8 @@ router.delete('/tags/:id', validateIdParams, (req, res) => adminNetworkControlle
 router.get('/tree', validateTreeQuery, (req, res) => adminNetworkController.getChildren(req, res));
 
 router.get('/members', validateMembersQuery, (req, res) => adminNetworkController.searchMembers(req, res));
+// Every member matching the list filters (CSV / PDF export); before /members/:userId
+router.get('/members/export', validateMembersExportQuery, (req, res) => adminNetworkController.exportMembers(req, res));
 router.post('/members', validateCreateMember, (req, res) => adminNetworkController.createMember(req, res));
 router.get('/members/:userId', validateIdParams, (req, res) => adminNetworkController.getMember(req, res));
 router.patch('/members/:userId/role', validateIdParams, validateChangeRole, (req, res) => adminNetworkController.changeRole(req, res));

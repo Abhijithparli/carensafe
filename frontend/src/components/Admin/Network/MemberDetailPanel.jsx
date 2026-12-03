@@ -1,6 +1,6 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
-import { Check, ChevronRight, Copy, Gift, Link2, Loader2, Mail, MoveRight, Phone, Trash2, UserPlus, UserX } from "lucide-react";
+import { Check, ChevronRight, Copy, Gift, Link2, List, Loader2, Mail, MoveRight, Phone, Trash2, UserPlus, UserX } from "lucide-react";
 import ConfirmDialog from "../../common/ConfirmDialog";
 import {
   useChangeMemberRole,
@@ -197,7 +197,7 @@ const OverviewTab = ({ member, onSelect }) => {
 
 // ── Team ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-const TeamTab = ({ member, onSelect, onAddUnder }) => {
+const TeamTab = ({ member, onSelect, onAddUnder, onShowDownline }) => {
   const { data, isLoading, isError } = useGetNetworkChildren(member.userId, member.stats.direct > 0);
   const children = data?.data || [];
 
@@ -214,6 +214,19 @@ const TeamTab = ({ member, onSelect, onAddUnder }) => {
           </button>
         )}
       </div>
+
+      {onShowDownline && member.stats.direct > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-[12.5px] text-slate-600">
+          <List size={15} aria-hidden="true" className="text-slate-500" />
+          <span className="mr-auto">Open in the list view to filter, sort and export</span>
+          <button type="button" onClick={() => onShowDownline(member, "1")} className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-800 hover:bg-slate-100">
+            Direct members
+          </button>
+          <button type="button" onClick={() => onShowDownline(member, "")} className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-800 hover:bg-slate-100">
+            Whole downline ({member.stats.total})
+          </button>
+        </div>
+      )}
 
       {member.stats.direct === 0 ? (
         <p className="mt-6 rounded-xl border border-dashed border-slate-200 py-10 text-center text-[13px] text-slate-500">No one is under {member.firstName} yet.</p>
@@ -425,7 +438,7 @@ const ManageTab = ({ member, onRemoved }) => {
 
 // ── Panel ────────────────────────────────────────────────────────────────────────────────────────────────
 
-const MemberDetails = ({ member, onSelect, onRemoved, onAddUnder }) => {
+const MemberDetails = ({ member, onSelect, onRemoved, onAddUnder, onShowDownline }) => {
   const [tab, setTab] = useState("overview");
   const [linkCopied, copyLink] = useCopyReferralLink(member);
   return (
@@ -505,7 +518,7 @@ const MemberDetails = ({ member, onSelect, onRemoved, onAddUnder }) => {
 
       <div role="tabpanel">
         {tab === "overview" && <OverviewTab member={member} onSelect={onSelect} />}
-        {tab === "team" && <TeamTab member={member} onSelect={onSelect} onAddUnder={onAddUnder} />}
+        {tab === "team" && <TeamTab member={member} onSelect={onSelect} onAddUnder={onAddUnder} onShowDownline={onShowDownline} />}
         {tab === "manage" && <ManageTab key={`${member.role._id}:${member.tags.map((t) => t._id).join()}`} member={member} onRemoved={onRemoved} />}
       </div>
     </div>
@@ -513,7 +526,7 @@ const MemberDetails = ({ member, onSelect, onRemoved, onAddUnder }) => {
 };
 
 // Details and actions of one member (shown in the network page's drawer when a tree node is clicked)
-const MemberDetailPanel = ({ userId, onSelect, onRemoved, onAddUnder }) => {
+const MemberDetailPanel = ({ userId, onSelect, onRemoved, onAddUnder, onShowDownline }) => {
   const { data, isLoading, isError, refetch } = useGetNetworkMember(userId);
 
   if (isLoading) {
@@ -534,7 +547,7 @@ const MemberDetailPanel = ({ userId, onSelect, onRemoved, onAddUnder }) => {
     );
   }
   // Keyed by member: switching members resets the tab and the edit state
-  return <MemberDetails key={data.data.userId} member={data.data} onSelect={onSelect} onRemoved={onRemoved} onAddUnder={onAddUnder} />;
+  return <MemberDetails key={data.data.userId} member={data.data} onSelect={onSelect} onRemoved={onRemoved} onAddUnder={onAddUnder} onShowDownline={onShowDownline} />;
 };
 
 export default MemberDetailPanel;

@@ -9,6 +9,8 @@ const bonusRepository = require('../../repositories/network/bonus.repository');
 // How much of a downline the tree endpoints return at once
 const MY_NETWORK_MAX_DEPTH = 10;
 const MY_NETWORK_MAX_MEMBERS = 2000;
+// Most members one CSV / PDF export returns
+const EXPORT_LIMIT = 5000;
 
 const httpError = (message, statusCode) => {
     const error = new Error(message);
@@ -143,8 +145,23 @@ class NetworkService {
         return networkRepository.overview();
     }
 
-    searchMembers(filters, page, limit) {
+    // Filtered member list (see networkRepository.searchMembers); downlineOf must be a member
+    async searchMembers(filters, page, limit) {
+        await this.#assertDownlineAnchor(filters);
         return networkRepository.searchMembers(filters, page, limit);
+    }
+
+    // Every member matching the filters, for CSV / PDF export (capped; `truncated` says the cap was hit)
+    async exportMembers(filters) {
+        await this.#assertDownlineAnchor(filters);
+        const { rows, total } = await networkRepository.exportMembers(filters, EXPORT_LIMIT);
+        return { members: rows, total, truncated: total > rows.length, limit: EXPORT_LIMIT };
+    }
+
+    async #assertDownlineAnchor(filters) {
+        if (filters.downlineOf && !(await networkRepository.findPosition(filters.downlineOf))) {
+            throw httpError('That member is not in the network.', 404);
+        }
     }
 
     // Direct children of a member, or the top-level members (lazy tree in the admin panel)

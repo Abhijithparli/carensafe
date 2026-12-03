@@ -7,7 +7,7 @@ import MemberDetailPanel from "./MemberDetailPanel";
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-const DrawerPanel = ({ userId, onClose, onSelect, onRemoved, onAddUnder }) => {
+const DrawerPanel = ({ userId, onClose, onSelect, onRemoved, onAddUnder, onShowDownline }) => {
   const panelRef = useRef(null);
 
   // Focus the close button, give focus back to the clicked node on close
@@ -74,7 +74,7 @@ const DrawerPanel = ({ userId, onClose, onSelect, onRemoved, onAddUnder }) => {
           </button>
         </div>
         <div className="flex-1 overflow-y-auto px-6 py-6">
-          <MemberDetailPanel userId={userId} onSelect={onSelect} onRemoved={onRemoved} onAddUnder={onAddUnder} />
+          <MemberDetailPanel userId={userId} onSelect={onSelect} onRemoved={onRemoved} onAddUnder={onAddUnder} onShowDownline={onShowDownline} />
         </div>
       </m.aside>
     </div>
@@ -85,12 +85,12 @@ const DrawerPanel = ({ userId, onClose, onSelect, onRemoved, onAddUnder }) => {
  * Slide-over with one member's details and actions, opened by clicking a tree node. Controlled: open while
  * `userId` is set; Esc, the backdrop and X call onClose.
  */
-const MemberDrawer = ({ userId, onClose, onSelect, onRemoved, onAddUnder }) =>
+const MemberDrawer = ({ userId, onClose, onSelect, onRemoved, onAddUnder, onShowDownline }) =>
   createPortal(
     <LazyMotion features={domAnimation} strict>
       <AnimatePresence>
         {userId && (
-          <DrawerPanel key="member-drawer" userId={userId} onClose={onClose} onSelect={onSelect} onRemoved={onRemoved} onAddUnder={onAddUnder} />
+          <DrawerPanel key="member-drawer" userId={userId} onClose={onClose} onSelect={onSelect} onRemoved={onRemoved} onAddUnder={onAddUnder} onShowDownline={onShowDownline} />
         )}
       </AnimatePresence>
     </LazyMotion>,

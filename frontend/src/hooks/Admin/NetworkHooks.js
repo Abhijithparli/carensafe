@@ -6,6 +6,7 @@ import {
     createNetworkTag,
     deleteNetworkRole,
     deleteNetworkTag,
+    exportNetworkMembers,
     getNetworkChildren,
     getNetworkMember,
     getNetworkOverview,
@@ -52,6 +53,9 @@ export const useSearchNetworkMembers = (filters, enabled = true) =>
         placeholderData: keepPreviousData,
         enabled,
     });
+
+// CSV / PDF export of the filtered member list (a mutation: it runs on click, never cached)
+export const useExportNetworkMembers = () => useMutation({ mutationFn: exportNetworkMembers });
 
 export const useGetNetworkMember = (userId) =>
     useQuery({ queryKey: [NETWORK_KEY, "member", userId], queryFn: () => getNetworkMember(userId), enabled: Boolean(userId) });
