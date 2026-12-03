@@ -9,7 +9,8 @@ const httpError = (message, statusCode) => {
 // Prices in rupees (≥ 0, at most 2 decimals), stock a whole number ≥ 0
 const toPrice = (value) => {
     const price = Number(value);
-    if (!Number.isFinite(price) || price < 0 || Math.round(price * 100) !== price * 100) {
+    // At most 2 decimals, with a float tolerance (19.99 * 100 is 1998.9999…, which an exact comparison would reject)
+    if (!Number.isFinite(price) || price < 0 || Math.abs(price * 100 - Math.round(price * 100)) > 1e-6) {
         throw httpError('Price must be a positive amount in rupees.', 400);
     }
     return price;

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronsDownUp, ChevronUp, Loader2, Maximize, Minus, Network, Plus } from "lucide-react";
 import { useGetNetworkChildren, useGetNetworkRoles } from "../../../hooks/Admin/NetworkHooks";
 import { TAG_STYLES, initials, memberName, roleCode, roleStyle } from "./networkStyles";
@@ -13,6 +13,8 @@ const ZOOMS = [
   { value: 120, className: "[zoom:1.2]" },
 ];
 const DEFAULT_ZOOM = 3; // 90%
+// Levels shown when the tree opens: top-level members and their direct members start expanded (levels 1–3 visible)
+const DEFAULT_OPEN_DEPTH = 2;
 
 const LINE = "border-slate-300";
 
@@ -40,11 +42,11 @@ const ChildSlot = ({ isFirst, isLast, children }) => {
   );
 };
 
-const ChildRow = ({ members, selectedId, onSelect }) => (
+const ChildRow = ({ members, selectedId, onSelect, openDepth }) => (
   <ul role="group" className="flex items-start justify-center">
     {members.map((member, index) => (
       <ChildSlot key={member.userId} isFirst={index === 0} isLast={index === members.length - 1}>
-        <OrgNode member={member} selectedId={selectedId} onSelect={onSelect} />
+        <OrgNode member={member} selectedId={selectedId} onSelect={onSelect} openDepth={openDepth} />
       </ChildSlot>
     ))}
   </ul>
@@ -145,8 +147,9 @@ const MemberCard = ({ member, isSelected, onSelect }) => {
 // ── Node ─────────────────────────────────────────────────────────────────────────────────────────────────
 
 // A card with its ⊕ / ⊖ toggle; direct members load the first time the branch opens
-const OrgNode = ({ member, selectedId, onSelect }) => {
-  const [open, setOpen] = useState(false);
+// openDepth: members above this depth start expanded (0 = everything collapsed)
+const OrgNode = ({ member, selectedId, onSelect, openDepth }) => {
+  const [open, setOpen] = useState(member.depth < openDepth);
   const hasChildren = member.directCount > 0;
   const { data, isLoading, isError } = useGetNetworkChildren(member.userId, open && hasChildren);
   const children = data?.data || [];
@@ -177,7 +180,7 @@ const OrgNode = ({ member, selectedId, onSelect }) => {
           ) : isError ? (
             <p className="text-[11px] font-semibold text-rose-500">Couldn't load this level.</p>
           ) : (
-            <ChildRow members={children} selectedId={selectedId} onSelect={onSelect} />
+            <ChildRow members={children} selectedId={selectedId} onSelect={onSelect} openDepth={openDepth} />
           )}
         </>
       )}
@@ -210,17 +213,85 @@ const NetworkOrgChart = ({ selectedId, onSelect }) => {
   const { data: rolesData } = useGetNetworkRoles();
   const roles = rolesData?.data || [];
   const [zoom, setZoom] = useState(DEFAULT_ZOOM);
-  // Changing it remounts the tree, closing every branch
+  // Changing it remounts the tree, so every branch starts again from openDepth
   const [resetKey, setResetKey] = useState(0);
+  // How many levels open when the tree (re)mounts: the default view, or 0 after "Collapse all"
+  const [openDepth, setOpenDepth] = useState(DEFAULT_OPEN_DEPTH);
+  const remount = (depth) => {
+    setOpenDepth(depth);
+    setResetKey((key) => key + 1);
+  };
   const scrollRef = useRef(null);
+  const treeRef = useRef(null);
+  // The current zoom for the resize observer (kept in sync after every render, not during it)
+  const zoomRef = useRef(zoom);
+  useLayoutEffect(() => {
+    zoomRef.current = zoom;
+  }, [zoom]);
+  // "Auto view": true when the tree (re)opens, until the admin scrolls, drags or zooms. While it's on, the view
+  // keeps fitting the tree to the canvas width (largest zoom step that fits, never above the default) and centred,
+  // as the default levels load in and widen the tree.
+  const autoViewRef = useRef(true);
   const roots = data?.data || [];
   const hasTree = !isLoading && !isError && roots.length > 0;
 
-  // A wide tree opens centred on the root (and again after "collapse all" / "reset")
-  useLayoutEffect(() => {
+  const center = () => {
     const el = scrollRef.current;
-    if (hasTree && el) el.scrollLeft = Math.max(0, (el.scrollWidth - el.clientWidth) / 2);
+    if (el) el.scrollLeft = Math.max(0, (el.scrollWidth - el.clientWidth) / 2);
+  };
+
+  // Largest zoom step (up to the default) at which the whole tree fits the canvas width; the smallest otherwise
+  const fitZoom = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const naturalWidth = el.scrollWidth / (ZOOMS[zoomRef.current].value / 100);
+    let best = 0;
+    for (let index = DEFAULT_ZOOM; index >= 0; index--) {
+      if ((naturalWidth * ZOOMS[index].value) / 100 <= el.clientWidth) {
+        best = index;
+        break;
+      }
+    }
+    if (best !== zoomRef.current) setZoom(best);
+  };
+
+  const autoView = () => {
+    if (!autoViewRef.current) return;
+    fitZoom();
+    center();
+  };
+
+  // The tree (re)opens: auto view on again ("collapse all" / "reset view" remount it)
+  useLayoutEffect(() => {
+    autoViewRef.current = true;
+    if (hasTree) autoView();
+    // autoView reads refs only
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasTree, resetKey]);
+
+  // Any zoom change keeps the view centred
+  useLayoutEffect(() => {
+    if (hasTree) center();
+  }, [hasTree, zoom]);
+
+  // Branches load in and the tree grows: fit + centre again while auto view is on
+  useEffect(() => {
+    const tree = treeRef.current;
+    if (!hasTree || !tree || typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver(() => autoView());
+    observer.observe(tree);
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasTree, resetKey]);
+
+  // The admin takes over (scroll, drag, keys, manual zoom): auto view stops
+  const stopAutoView = () => {
+    autoViewRef.current = false;
+  };
+  const zoomTo = (index) => {
+    stopAutoView();
+    setZoom(index);
+  };
 
   let body;
   if (isLoading) {
@@ -248,7 +319,7 @@ const NetworkOrgChart = ({ selectedId, onSelect }) => {
     );
   } else {
     body = (
-      <div key={resetKey} role="tree" aria-label="Network" className={`inline-flex min-w-full flex-col items-center px-10 pb-28 pt-10 ${ZOOMS[zoom].className}`}>
+      <div ref={treeRef} key={resetKey} role="tree" aria-label="Network" className={`inline-flex min-w-full flex-col items-center px-10 pb-28 pt-10 ${ZOOMS[zoom].className}`}>
         <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm">
           <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-900 text-white">
             <Network size={14} />
@@ -259,14 +330,22 @@ const NetworkOrgChart = ({ selectedId, onSelect }) => {
           </span>
         </div>
         <span aria-hidden="true" className={`h-5 border-l ${LINE}`} />
-        <ChildRow members={roots} selectedId={selectedId} onSelect={onSelect} />
+        <ChildRow members={roots} selectedId={selectedId} onSelect={onSelect} openDepth={openDepth} />
       </div>
     );
   }
 
   return (
     <div className="relative h-[72vh] min-h-[480px] overflow-hidden rounded-2xl border border-slate-200 bg-[#f4f5f7]">
-      <div ref={scrollRef} className="absolute inset-0 overflow-auto">{body}</div>
+      <div
+        ref={scrollRef}
+        onWheel={stopAutoView}
+        onPointerDown={stopAutoView}
+        onKeyDown={stopAutoView}
+        className="absolute inset-0 overflow-auto"
+      >
+        {body}
+      </div>
 
       {hasTree && (
         <>
@@ -287,15 +366,15 @@ const NetworkOrgChart = ({ selectedId, onSelect }) => {
 
           {/* Bottom toolbar: collapse all, reset, zoom dropdown */}
           <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-[0_4px_16px_-6px_rgba(15,23,42,0.2)]">
-            <ToolButton label="Collapse all" onClick={() => setResetKey((key) => key + 1)}>
+            <ToolButton label="Collapse all" onClick={() => remount(0)}>
               <ChevronsDownUp size={16} aria-hidden="true" />
             </ToolButton>
             <ToolButton
-              label="Reset view"
+              label="Reset view (3 levels, fit to screen)"
               onClick={() => {
+                // Back to the opening view: default levels, fitted and centred (auto view turns on with the remount)
                 setZoom(DEFAULT_ZOOM);
-                const el = scrollRef.current;
-                if (el) el.scrollTo({ left: (el.scrollWidth - el.clientWidth) / 2, top: 0, behavior: "smooth" });
+                remount(DEFAULT_OPEN_DEPTH);
               }}
             >
               <Maximize size={15} aria-hidden="true" />
@@ -304,7 +383,7 @@ const NetworkOrgChart = ({ selectedId, onSelect }) => {
               <span className="sr-only">Zoom</span>
               <select
                 value={zoom}
-                onChange={(e) => setZoom(Number(e.target.value))}
+                onChange={(e) => zoomTo(Number(e.target.value))}
                 className="h-8 cursor-pointer appearance-none rounded-lg border border-slate-200 bg-white pl-3 pr-7 text-[12.5px] font-semibold text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
               >
                 {ZOOMS.map((step, index) => (
@@ -321,7 +400,7 @@ const NetworkOrgChart = ({ selectedId, onSelect }) => {
           <div className="absolute bottom-4 right-4 hidden sm:flex flex-col items-center gap-2 rounded-full border border-slate-200 bg-white px-1.5 py-2 shadow-[0_4px_16px_-6px_rgba(15,23,42,0.2)]">
             <button
               type="button"
-              onClick={() => setZoom((z) => Math.min(ZOOMS.length - 1, z + 1))}
+              onClick={() => zoomTo(Math.min(ZOOMS.length - 1, zoom + 1))}
               disabled={zoom === ZOOMS.length - 1}
               aria-label="Zoom in"
               className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-500 text-white hover:bg-slate-700 disabled:opacity-40"
@@ -334,14 +413,14 @@ const NetworkOrgChart = ({ selectedId, onSelect }) => {
               max={ZOOMS.length - 1}
               step={1}
               value={zoom}
-              onChange={(e) => setZoom(Number(e.target.value))}
+              onChange={(e) => zoomTo(Number(e.target.value))}
               aria-label="Zoom level"
               aria-valuetext={`${ZOOMS[zoom].value}%`}
               className="h-28 w-4 cursor-pointer accent-slate-900 [direction:rtl] [writing-mode:vertical-lr]"
             />
             <button
               type="button"
-              onClick={() => setZoom((z) => Math.max(0, z - 1))}
+              onClick={() => zoomTo(Math.max(0, zoom - 1))}
               disabled={zoom === 0}
               aria-label="Zoom out"
               className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-500 text-white hover:bg-slate-700 disabled:opacity-40"

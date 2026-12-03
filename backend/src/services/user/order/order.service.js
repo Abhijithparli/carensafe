@@ -5,6 +5,7 @@ const addressRepository = require('../../../repositories/user/address.repository
 const paymentRepository = require('../../../repositories/user/payment.repository');
 const cartService = require('../cart/cart.service');
 const walletService = require('../wallet/wallet.service');
+const bonusService = require('../../network/bonus.service');
 const { withTransaction } = require('../../../utils/transaction');
 const env = require('../../../config/envValidation');
 const { isUniqueViolation } = require('../../../db');
@@ -245,6 +246,8 @@ class OrderService {
                     }
                     // Online orders keep the cart until the payment is captured
                     if (!isOnline) await cartRepository.clear(userId, session);
+                    // COD / wallet orders are confirmed now: the upline's level bonus is paid in this transaction
+                    if (!isOnline) await bonusService.awardForOrder(created, session);
                     return created;
                 });
                 return { order, isReplay: false };
@@ -331,6 +334,8 @@ class OrderService {
         );
         if (!saved) throw changedMeanwhile();
         await cartRepository.removePurchased(order.user, order.items, session);
+        // Paid online: the upline's level bonus is paid in the same transaction
+        await bonusService.awardForOrder(saved, session);
         return saved;
     }
 
@@ -394,6 +399,8 @@ class OrderService {
         );
         if (!saved) throw changedMeanwhile();
         await cartRepository.removePurchased(order.user, order.items, session);
+        // Restored and paid: level bonus (idempotent, so nothing is paid twice)
+        await bonusService.awardForOrder(saved, session);
         return saved;
     }
 

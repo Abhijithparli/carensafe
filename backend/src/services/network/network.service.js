@@ -4,6 +4,7 @@ const passwordUtil = require('../../utils/password');
 const { withTransaction } = require('../../utils/transaction');
 const { isUniqueViolation } = require('../../db');
 const referralService = require('./referral.service');
+const bonusRepository = require('../../repositories/network/bonus.repository');
 
 // How much of a downline the tree endpoints return at once
 const MY_NETWORK_MAX_DEPTH = 10;
@@ -156,11 +157,12 @@ class NetworkService {
     async getMember(userId) {
         const member = await networkRepository.findMember(userId);
         if (!member) throw httpError('Member not found.', 404);
-        const [upline, stats, referral, account] = await Promise.all([
+        const [upline, stats, referral, account, bonus] = await Promise.all([
             networkRepository.findAncestors(userId),
             networkRepository.downlineStats(userId),
             referralService.getReferralInfo(userId),
-            userRepository.findById(userId)
+            userRepository.findById(userId),
+            bonusRepository.totalsForUser(userId)
         ]);
         const referredBy = account?.referredBy ? await userRepository.findById(account.referredBy) : null;
         return {
@@ -168,6 +170,7 @@ class NetworkService {
             upline,
             stats,
             referral,
+            bonus,
             referredBy: referredBy ? { userId: referredBy._id, firstName: referredBy.firstName, lastName: referredBy.lastName } : null
         };
     }

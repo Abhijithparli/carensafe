@@ -5,6 +5,7 @@ import { getErrorMessage } from "../../utils/errorMessage";
 import { formatDate } from "../../utils/date";
 import DownlineTree from "../../components/Network/DownlineTree";
 import ReferralCard from "../../components/Network/ReferralCard";
+import EarningsCard from "../../components/Network/EarningsCard";
 
 const CARD = "rounded-2xl border border-slate-100 bg-white shadow-[0_4px_18px_-12px_rgba(59,42,138,0.18)]";
 
@@ -76,6 +77,8 @@ const ProfileNetworkPage = () => {
       </div>
 
       {referral && <ReferralCard referral={referral} />}
+
+      <EarningsCard />
 
       <div className="grid grid-cols-3 gap-3">
         <Stat label="Direct members" value={stats.direct} />

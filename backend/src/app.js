@@ -79,6 +79,7 @@ const adminProductRoutes = require('./routes/admin/admin.product.routes');
 const adminOrderRoutes = require('./routes/admin/admin.order.routes');
 const adminReportRoutes = require('./routes/admin/admin.report.routes');
 const adminNetworkRoutes = require('./routes/admin/admin.network.routes');
+const adminBonusRoutes = require('./routes/admin/admin.bonus.routes');
 const networkRoutes = require('./routes/user/network/network.routes');
 const referralRoutes = require('./routes/user/referral/referral.routes');
 
@@ -98,6 +99,7 @@ app.use('/api/admin/products', adminProductRoutes);
 app.use('/api/admin/orders', adminOrderRoutes);
 app.use('/api/admin/reports', adminReportRoutes);
 app.use('/api/admin/network', adminNetworkRoutes);
+app.use('/api/admin/bonus', adminBonusRoutes);
 app.use('/api/user/network', networkRoutes);
 app.use('/api/user/referrals', referralRoutes);
 

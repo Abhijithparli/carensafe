@@ -15,6 +15,7 @@ import {
 import { getErrorMessage } from "../../../utils/errorMessage";
 import { formatDate } from "../../../utils/date";
 import { referralLink } from "../../../utils/referral";
+import { formatPaise } from "../../../utils/wallet";
 import { ADMIN_INPUT } from "../Orders/adminOrderStyles";
 import MemberPicker from "./MemberPicker";
 import { TagBadge } from "./networkUi";
@@ -142,6 +143,14 @@ const OverviewTab = ({ member, onSelect }) => {
           </ul>
         </section>
       )}
+
+      <section>
+        <h3 className={SECTION_TITLE}>Level bonus</h3>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          <Stat label="Unpaid" value={formatPaise(member.bonus?.unpaidPaise || 0)} />
+          <Stat label="Paid out" value={formatPaise(member.bonus?.paidPaise || 0)} />
+        </div>
+      </section>
 
       <section>
         <h3 className={SECTION_TITLE}>Referrals</h3>

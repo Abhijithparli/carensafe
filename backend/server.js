@@ -17,6 +17,9 @@ async function startServer() {
 
         if (env.DB_MIGRATE_ON_START) await runMigrations();
         console.log(`Razorpay mode: ${env.RAZORPAY_MODE} · refunds to: ${env.REFUND_DESTINATION} · webhook: ${env.RAZORPAY_WEBHOOK_SECRET ? 'on' : 'off'}`);
+        if (!(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET)) {
+            console.warn('[Uploads] Cloudinary keys are missing: adding products and profile photos will fail until CLOUDINARY_* is set.');
+        }
 
         console.log('Connecting to Redis...');
         await redisClient.connect();

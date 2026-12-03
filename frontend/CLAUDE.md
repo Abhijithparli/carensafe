@@ -428,6 +428,16 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
   the account is created, `applyReferral` sets `users.referred_by` and places the customer under the referrer with the
   referral role, in the same tree lock as every other tree edit; it never fails the signup. Referred customers stay
   `account_type 'customer'` (they can shop). Customers can't refer (nothing may rank below the referral role).
+- **Level bonus** (`migrations/005_level_bonus.sql`, pure rule in `utils/levelBonus.js`, `services/network/bonus.service.js`,
+  `/api/admin/bonus/*`, `/api/user/network/earnings`; admin pages Level Bonus + Bonus Payouts): ₹ per unit per product × role
+  (`product_bonus_rules`, paise). `bonusService.awardForOrder` runs inside the order's transaction (in a SAVEPOINT, so a bonus
+  failure never blocks the order) when it is confirmed: COD / wallet at placement, online in `confirmPaidOrder` /
+  `reviveUnpaidOrder`. Dynamic compression: roles ranked above the buyer are walked from the buyer upward; the nearest
+  non-blocked upline member holding a role gets its amount × quantity plus everything carried up from roles nobody holds;
+  leftovers above the top member are recorded `unallocated` (company keeps). Each award is credited to the earner's wallet
+  at once (`level_bonus` source, key `bonus:<itemId>:<earnerId>`, idempotent); "Mark as paid" (`payOut`) settles the
+  member's whole unpaid amount, debits the wallet (`bonus_payout`) and marks the rows `paid`. Bonuses are NOT reversed on
+  cancellation / return (business decision). Only buyers in the network (referred customers) generate bonuses.
 - Wallet (`services/user/wallet/wallet.service.js`): money in integer **paise** (orders stay in rupees; convert with
   `toPaise`). Read-only API (`GET /api/user/wallet`, `/transactions`); only server code credits it. `credit`/`debit` are
   idempotent via a unique `idempotencyKey` (`refund:<orderId>:<itemId>`) and join the caller's transaction. Online-paid

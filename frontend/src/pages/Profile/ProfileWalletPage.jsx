@@ -66,7 +66,7 @@ const BalanceCard = ({ onAddMoney, isAdding }) => {
   );
 };
 
-const SOURCE_LABELS = { topup: "Top-up", order_payment: "Order payment", refund: "Refund", adjustment: "Adjustment" };
+const SOURCE_LABELS = { topup: "Top-up", order_payment: "Order payment", refund: "Refund", adjustment: "Adjustment", level_bonus: "Level bonus", bonus_payout: "Bonus paid out" };
 
 const TransactionRow = ({ transaction }) => {
   const isCredit = transaction.type === "credit";

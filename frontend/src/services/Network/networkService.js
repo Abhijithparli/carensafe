@@ -6,3 +6,9 @@ export const getMyNetwork = async () => {
     const response = await AxiosInstance.get(API_ROUTES.NETWORK.MINE);
     return response.data;
 };
+
+// The member's level bonus: { totals: { unpaidPaise, paidPaise, count }, entries (paginated), payouts }
+export const getMyEarnings = async (page = 1) => {
+    const response = await AxiosInstance.get(API_ROUTES.NETWORK.EARNINGS, { params: { page } });
+    return response.data;
+};

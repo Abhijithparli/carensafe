@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { LayoutDashboard, Users, Package, ShoppingBag, BarChart2, Wallet, PlusCircle, RotateCcw, Network, Tags } from "lucide-react";
+import { LayoutDashboard, Users, Package, ShoppingBag, BarChart2, Wallet, PlusCircle, RotateCcw, Network, Tags, Coins, HandCoins } from "lucide-react";
 import { FRONTEND_ROUTES } from "../../../constants/frontendRoutes";
 import { useGetAdminOrderStats } from "../../../hooks/Admin/OrderHooks";
 
@@ -13,6 +13,8 @@ const NAV_ITEMS = [
   { label: "Sales Reports", icon: BarChart2, path: FRONTEND_ROUTES.ADMIN_SALES_REPORTS },
   { label: "Network", icon: Network, path: FRONTEND_ROUTES.ADMIN_NETWORK },
   { label: "Roles & Tags", icon: Tags, path: FRONTEND_ROUTES.ADMIN_NETWORK_SETTINGS },
+  { label: "Level Bonus", icon: Coins, path: FRONTEND_ROUTES.ADMIN_LEVEL_BONUS },
+  { label: "Bonus Payouts", icon: HandCoins, path: FRONTEND_ROUTES.ADMIN_BONUS_PAYOUTS },
 ];
 
 const AdminSidebar = ({ isSidebarOpen }) => {

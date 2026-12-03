@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getMyNetwork } from "../../services/Network/networkService";
+import { getMyEarnings, getMyNetwork } from "../../services/Network/networkService";
 import { lookupReferral } from "../../services/Network/referralService";
 
 export const useGetMyNetwork = () =>
@@ -7,3 +7,6 @@ export const useGetMyNetwork = () =>
 
 export const useReferralLookup = (code) =>
     useQuery({ queryKey: ["referral", code], queryFn: () => lookupReferral(code), enabled: Boolean(code), retry: false });
+
+export const useGetMyEarnings = (page = 1) =>
+    useQuery({ queryKey: ["my_earnings", page], queryFn: () => getMyEarnings(page), staleTime: 30 * 1000 });

@@ -222,6 +222,8 @@ npm run check     # Syntax-check every backend file
 npm run db:migrate                      # Apply pending migrations/*.sql
 npm run create-admin -- --email x@y.z   # Create / promote an admin (password asked interactively)
 npm run db:import-mongo -- --dry-run    # Import data from the old MongoDB (see below)
+npm run reset-users                     # Show what a reset would delete (changes nothing)
+npm run reset-users -- --yes            # Delete every non-admin account and its data (keeps admins, products, roles, tags)
 ```
 
 ## Docker setup
@@ -263,6 +265,13 @@ Admins manage a member network from **Admin › Network** and **Admin › Roles 
 **Profile › My Network**. Customers who sign up through the link (email or Google) or enter the code are placed under
 that member with the referral role, and stay normal customers who can shop. The link is remembered on the visitor's
 device for 30 days.
+
+**Level bonus.** In **Level Bonus**, set a ₹ amount per unit for each upline role on each product. When a referred
+customer's order is confirmed, the nearest member of each role in their upline is credited (to their wallet) that amount
+× quantity; a role nobody in the upline holds passes its amount up to the next role that is present (dynamic
+compression), and whatever is left above the top member stays with the company. **Bonus Payouts** shows what each
+member is owed; **Mark as paid** settles their full unpaid amount (pay them outside the app). Bonuses are not reversed if
+an order is later cancelled or returned.
 
 The tree is stored as a nested set in PostgreSQL (`backend/migrations/002_network.sql`), so whole-downline and upline
 queries are single range scans; tree edits are serialized with a database lock.

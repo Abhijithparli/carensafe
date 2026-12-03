@@ -68,6 +68,7 @@ export const API_ROUTES = {
     },
     NETWORK: {
         MINE: "/user/network",
+        EARNINGS: "/user/network/earnings",
     },
     REFERRALS: {
         LOOKUP: (code) => `/user/referrals/${encodeURIComponent(code)}`,
@@ -114,6 +115,14 @@ export const API_ROUTES = {
         MEMBER_ROLE: (userId) => `/admin/network/members/${userId}/role`,
         MEMBER_TAGS: (userId) => `/admin/network/members/${userId}/tags`,
         MEMBER_PARENT: (userId) => `/admin/network/members/${userId}/parent`,
+    },
+    ADMIN_BONUS: {
+        RULES: "/admin/bonus/rules",
+        PRODUCT_RULES: (productId) => `/admin/bonus/rules/${productId}`,
+        SUMMARY: "/admin/bonus/summary",
+        EARNERS: "/admin/bonus/earners",
+        ENTRIES: "/admin/bonus/entries",
+        PAYOUT: (userId) => `/admin/bonus/earners/${userId}/payout`,
     },
     ADMIN_REPORTS: {
         DASHBOARD: "/admin/reports/dashboard",

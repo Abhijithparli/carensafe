@@ -16,6 +16,8 @@ const AdminOrderDetailPage = lazy(() => import("../../pages/Admin/Orders/AdminOr
 const AdminReturnsPage = lazy(() => import("../../pages/Admin/Returns/AdminReturnsPage"));
 const AdminNetworkPage = lazy(() => import("../../pages/Admin/Network/AdminNetworkPage"));
 const AdminNetworkSettingsPage = lazy(() => import("../../pages/Admin/Network/AdminNetworkSettingsPage"));
+const AdminLevelBonusPage = lazy(() => import("../../pages/Admin/Network/AdminLevelBonusPage"));
+const AdminBonusPayoutsPage = lazy(() => import("../../pages/Admin/Network/AdminBonusPayoutsPage"));
 
 // Child paths are relative to the /admin/* mount
 const toRelative = (path) => path.replace(/^\/admin\//, "");
@@ -50,6 +52,8 @@ const AdminRoutes = () => {
           <Route path={toRelative(FRONTEND_ROUTES.ADMIN_SALES_REPORTS)} element={withLoader(<AdminSalesReportsPage />)} />
           <Route path={toRelative(FRONTEND_ROUTES.ADMIN_NETWORK)} element={withLoader(<AdminNetworkPage />)} />
           <Route path={toRelative(FRONTEND_ROUTES.ADMIN_NETWORK_SETTINGS)} element={withLoader(<AdminNetworkSettingsPage />)} />
+          <Route path={toRelative(FRONTEND_ROUTES.ADMIN_LEVEL_BONUS)} element={withLoader(<AdminLevelBonusPage />)} />
+          <Route path={toRelative(FRONTEND_ROUTES.ADMIN_BONUS_PAYOUTS)} element={withLoader(<AdminBonusPayoutsPage />)} />
         </Route>
       </Route>
     </Routes>

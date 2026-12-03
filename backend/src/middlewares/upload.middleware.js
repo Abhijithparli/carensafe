@@ -2,6 +2,24 @@ const multer = require('multer');
 const CloudinaryStorage = require('multer-storage-cloudinary');
 require('../config/cloudinary');
 const cloudinary = require('cloudinary');
+const env = require('../config/envValidation');
+
+// Without Cloudinary keys every upload fails at Cloudinary ("cloud_name is disabled"); say so up front instead
+const isConfigured = () => Boolean(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET);
+const UPLOADS_NOT_CONFIGURED = "Image uploads aren't set up yet: add the Cloudinary keys (CLOUDINARY_*) to backend/.env and restart the API.";
+
+// Wraps a multer middleware so it answers 503 when uploads can't work, before reading the files
+const guarded = (middleware) => (req, res, next) => {
+    if (!isConfigured()) return res.status(503).json({ success: false, message: UPLOADS_NOT_CONFIGURED });
+    return middleware(req, res, next);
+};
+const withGuard = (instance) => ({
+    single: (...args) => guarded(instance.single(...args)),
+    array: (...args) => guarded(instance.array(...args)),
+    fields: (...args) => guarded(instance.fields(...args)),
+    any: (...args) => guarded(instance.any(...args)),
+    none: (...args) => instance.none(...args)
+});
 
 const ALLOWED_FORMATS = ['jpg', 'jpeg', 'png', 'webp'];
 const LIMITS = {
@@ -32,5 +50,6 @@ const avatarUpload = multer({
     limits: LIMITS
 });
 
-module.exports = upload;
-module.exports.avatarUpload = avatarUpload;
+module.exports = withGuard(upload);
+module.exports.avatarUpload = withGuard(avatarUpload);
+module.exports.isUploadConfigured = isConfigured;
