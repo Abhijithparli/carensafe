@@ -175,7 +175,7 @@ const AdminLevelBonusPage = () => {
         ) : products.length === 0 ? (
           <p className="py-12 text-center text-[13.5px] text-slate-500">No products yet.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-max text-left text-[13px]">
               <thead className="bg-slate-50 text-[12px] font-semibold text-slate-600">
                 <tr>

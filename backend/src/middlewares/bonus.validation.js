@@ -24,8 +24,17 @@ const rulesSchema = Joi.object({
 
 const payoutSchema = Joi.object({ note: Joi.string().trim().max(200).allow('') });
 
+// A real calendar day as YYYY-MM-DD (2026-02-30 is refused here, not by the database)
+const isRealDay = (value) => {
+    const date = new Date(`${value}T00:00:00Z`);
+    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+};
 const isoDay = (label) =>
-    Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/).allow('').messages({ 'string.pattern.base': `${label} must be a date (YYYY-MM-DD).` });
+    Joi.string()
+        .pattern(/^\d{4}-\d{2}-\d{2}$/)
+        .custom((value, helpers) => (isRealDay(value) ? value : helpers.error('string.pattern.base')))
+        .allow('')
+        .messages({ 'string.pattern.base': `${label} must be a date (YYYY-MM-DD).` });
 const dateFields = {
     from: isoDay('From'),
     to: isoDay('To'),

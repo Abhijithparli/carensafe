@@ -446,6 +446,11 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
   at once (`level_bonus` source, key `bonus:<itemId>:<earnerId>`, idempotent); "Mark as paid" (`payOut`) settles the
   member's whole unpaid amount, debits the wallet (`bonus_payout`) and marks the rows `paid`. Bonuses are NOT reversed on
   cancellation / return (business decision). Only buyers in the network (referred customers) generate bonuses.
+  Bonus Payouts filters (`buildEarnerFilters` in `bonus.repository.js`, shared by `/earners`, `/earners/export`,
+  `/entries/export`): search, earner's CURRENT role, login status, downline of a member (+ levels, `withAnchor`), and
+  `from`/`to` India-time days on the earned (`created_at`) or paid (`paid_at`) date. Amounts in the list are for the
+  filtered bonuses; `owedPaise` is always the whole unpaid amount, which is what "Mark as paid" settles. Quick date
+  presets live in `utils/datePresets.js`; CSV writing (formula-safe cells, BOM) in `utils/csv.js`.
 - Wallet (`services/user/wallet/wallet.service.js`): money in integer **paise** (orders stay in rupees; convert with
   `toPaise`). Read-only API (`GET /api/user/wallet`, `/transactions`); only server code credits it. `credit`/`debit` are
   idempotent via a unique `idempotencyKey` (`refund:<orderId>:<itemId>`) and join the caller's transaction. Online-paid
