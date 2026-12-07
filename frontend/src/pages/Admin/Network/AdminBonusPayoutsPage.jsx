@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
-import { BadgeCheck, ChevronDown, ChevronUp, FileSpreadsheet, ListOrdered, Loader2, Search, SlidersHorizontal, Wallet } from "lucide-react";
+import { BadgeCheck, CalendarDays, ChevronDown, ChevronUp, FileSpreadsheet, ListOrdered, Loader2, Search, SlidersHorizontal, Wallet } from "lucide-react";
 import Modal from "../../../components/common/Modal";
 import Pagination from "../../../components/common/Pagination";
 import ExportMenu from "../../../components/common/ExportMenu";
 import MemberPicker from "../../../components/Admin/Network/MemberPicker";
-import { DateField, FIELD, FIELD_LABEL, FilterChips, FilterSelect, LIGHT_BUTTON, Select } from "../../../components/Admin/filterControls";
+import { FIELD, FIELD_LABEL, FilterChips, FilterSelect, LIGHT_BUTTON, Select } from "../../../components/Admin/filterControls";
 import { useExportBonus, useGetBonusEarners, useGetBonusEntries, useGetBonusSummary, usePayOutBonus } from "../../../hooks/Admin/BonusHooks";
 import { useGetNetworkRoles } from "../../../hooks/Admin/NetworkHooks";
 import { DATE_PRESETS, formatDayRange, presetRange } from "../../../utils/datePresets";
@@ -44,6 +44,10 @@ const SORTS = [
 const LOGIN_STATUSES = { active: "Active", blocked: "Blocked" };
 const DATE_FIELDS = { earned: "Earned", paid: "Paid out" };
 const EMPTY_FILTERS = { roleId: "", accountStatus: "" };
+// The most used ranges are buttons; the rest (and Custom) sit in the "More" menu
+const QUICK_KEYS = ["", "today", "this_week", "this_month", "last_month"];
+const QUICK_PRESETS = DATE_PRESETS.filter((option) => QUICK_KEYS.includes(option.value));
+const MORE_PRESETS = DATE_PRESETS.filter((option) => !QUICK_KEYS.includes(option.value));
 const EXPORT_OPTIONS = [
   { value: "earners", label: "Members summary (CSV)", description: "One row per member with the totals shown", icon: FileSpreadsheet, iconClass: "text-emerald-600" },
   { value: "entries", label: "Every bonus line (CSV)", description: "Each order item that paid a member", icon: ListOrdered, iconClass: "text-indigo-600" },
@@ -266,6 +270,7 @@ const AdminBonusPayoutsPage = () => {
   }, [term]);
 
   // Date range: a preset, or the custom dates (held back while reversed)
+  const isMorePreset = MORE_PRESETS.some((option) => option.value === preset);
   const customReversed = preset === "custom" && Boolean(custom.from && custom.to && custom.from > custom.to);
   const range = preset === "custom" ? (customReversed ? { from: "", to: "" } : custom) : presetRange(preset);
   const hasRange = Boolean(range.from || range.to);
@@ -433,51 +438,93 @@ const AdminBonusPayoutsPage = () => {
           </div>
         </div>
 
-        {/* Quick date ranges */}
-        <div className="flex flex-col gap-3 border-b border-slate-100 px-4 py-3">
-          <div className="flex flex-col gap-2 md:flex-row md:items-center">
-            <div role="radiogroup" aria-label="Which date to filter on" className="inline-flex flex-shrink-0 self-start rounded-lg bg-slate-100 p-0.5">
-              {Object.entries(DATE_FIELDS).map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={dateField === value}
-                  onClick={() => { setDateField(value); setPage(1); }}
-                  className={`rounded-md px-3 py-1.5 text-[12.5px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${
-                    dateField === value ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <div role="radiogroup" aria-label="Date range" className="flex gap-1.5 overflow-x-auto pb-0.5 md:flex-wrap md:overflow-visible">
-              {DATE_PRESETS.map((option) => (
-                <button
-                  key={option.value || "all"}
-                  type="button"
-                  role="radio"
-                  aria-checked={preset === option.value}
-                  onClick={() => choosePreset(option.value)}
-                  className={`flex-shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-[12.5px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${
-                    preset === option.value ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900"
-                  }`}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
+        {/* Date range: which date + quick ranges, more in a menu, the resolved dates on the right */}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-slate-100 px-4 py-3">
+          <div role="radiogroup" aria-label="Which date to filter on" className="inline-flex flex-shrink-0 rounded-lg bg-slate-100 p-0.5">
+            {Object.entries(DATE_FIELDS).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={dateField === value}
+                onClick={() => { setDateField(value); setPage(1); }}
+                className={`rounded-md px-3 py-1.5 text-[12.5px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${
+                  dateField === value ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <span aria-hidden="true" className="hidden h-5 w-px bg-slate-200 sm:block" />
+          <div role="radiogroup" aria-label="Date range" className="flex flex-wrap items-center gap-1.5">
+            {QUICK_PRESETS.map((option) => (
+              <button
+                key={option.value || "all"}
+                type="button"
+                role="radio"
+                aria-checked={preset === option.value}
+                onClick={() => choosePreset(option.value)}
+                className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[12.5px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${
+                  preset === option.value ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+            <label className="relative">
+              <span className="sr-only">More date ranges</span>
+              <select
+                value={isMorePreset ? preset : ""}
+                onChange={(e) => choosePreset(e.target.value || "")}
+                className={`h-[30px] cursor-pointer appearance-none rounded-full py-0 pl-3 pr-8 text-[12.5px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${
+                  isMorePreset ? "bg-slate-900 text-white" : "bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                }`}
+              >
+                <option value="" disabled={isMorePreset}>
+                  More
+                </option>
+                {MORE_PRESETS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.value === "custom" ? "Custom range" : option.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={14} aria-hidden="true" className={`pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 ${isMorePreset ? "text-white" : "text-slate-500"}`} />
+            </label>
           </div>
           {preset === "custom" && (
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-              <div className="grid grid-cols-2 gap-2 sm:w-96">
-                <DateField label="From" value={custom.from} max={custom.to || undefined} onChange={(value) => { setCustom((c) => ({ ...c, from: value })); setPage(1); }} />
-                <DateField label="To" value={custom.to} min={custom.from || undefined} onChange={(value) => { setCustom((c) => ({ ...c, to: value })); setPage(1); }} />
-              </div>
-              {customReversed && <p className="text-[12.5px] font-semibold text-rose-600 sm:pb-2.5">"From" must be on or before "To"; the dates aren't applied yet.</p>}
+            <div className="flex items-center gap-1.5">
+              <input
+                type="date"
+                aria-label="From"
+                value={custom.from}
+                max={custom.to || undefined}
+                onChange={(e) => { setCustom((c) => ({ ...c, from: e.target.value })); setPage(1); }}
+                className={`${FIELD} h-[30px] rounded-lg px-2 text-[12.5px]`}
+              />
+              <span className="text-[12px] text-slate-400">to</span>
+              <input
+                type="date"
+                aria-label="To"
+                value={custom.to}
+                min={custom.from || undefined}
+                onChange={(e) => { setCustom((c) => ({ ...c, to: e.target.value })); setPage(1); }}
+                className={`${FIELD} h-[30px] rounded-lg px-2 text-[12.5px]`}
+              />
             </div>
           )}
+          <p className="ml-auto flex items-center gap-1.5 whitespace-nowrap text-[12.5px] text-slate-500">
+            <CalendarDays size={14} aria-hidden="true" className="text-slate-400" />
+            {hasRange ? (
+              <span>
+                {DATE_FIELDS[dateField]} <strong className="font-semibold text-slate-800">{formatDayRange(range.from, range.to)}</strong>
+              </span>
+            ) : (
+              "All dates"
+            )}
+          </p>
+          {customReversed && <p className="w-full text-[12.5px] font-semibold text-rose-600">"From" must be on or before "To"; the dates aren't applied yet.</p>}
         </div>
 
         {/* Filter panel */}
@@ -526,32 +573,28 @@ const AdminBonusPayoutsPage = () => {
         )}
 
         {/* Totals of everything that matches + active filters */}
-        <div className="flex flex-col gap-2 border-b border-slate-100 px-4 py-2.5">
-          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-slate-600">
-            <span className="flex items-center gap-1.5 font-semibold">
-              {isFetching && !isLoading && <Loader2 size={13} className="animate-spin text-slate-400" aria-hidden="true" />}
-              {pagination.total.toLocaleString("en-IN")} {pagination.total === 1 ? "member" : "members"}
-            </span>
-            {totals && (
-              <>
-                <span>
-                  Earned <strong className="tabular-nums text-slate-900">{formatPaise(totals.earnedPaise)}</strong>
-                </span>
-                <span>
-                  Unpaid <strong className="tabular-nums text-slate-900">{formatPaise(totals.unpaidPaise)}</strong>
-                </span>
-                <span>
-                  Paid out <strong className="tabular-nums text-slate-900">{formatPaise(totals.paidPaise)}</strong>
-                </span>
-                <span className="text-slate-400">
-                  {totals.bonusCount.toLocaleString("en-IN")} bonus {totals.bonusCount === 1 ? "line" : "lines"}
-                  {amountHint && ` ${amountHint}`}
-                </span>
-              </>
-            )}
-          </p>
+        <div className="border-b border-slate-100 bg-slate-50/60">
+          <dl className="grid grid-cols-2 divide-slate-200/70 sm:grid-cols-4 sm:divide-x">
+            {[
+              ["Members", pagination.total.toLocaleString("en-IN"), totals ? `${totals.bonusCount.toLocaleString("en-IN")} bonus ${totals.bonusCount === 1 ? "line" : "lines"}` : ""],
+              ["Earned", totals ? formatPaise(totals.earnedPaise) : "—", amountHint],
+              ["Unpaid", totals ? formatPaise(totals.unpaidPaise) : "—", null],
+              ["Paid out", totals ? formatPaise(totals.paidPaise) : "—", null],
+            ].map(([label, value, hint]) => (
+              <div key={label} className="px-4 py-2.5">
+                <dt className="flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-wide text-slate-400">
+                  {label}
+                  {label === "Members" && isFetching && !isLoading && <Loader2 size={12} className="animate-spin" aria-label="Updating" />}
+                </dt>
+                <dd className="mt-0.5 text-[16px] font-bold tabular-nums text-slate-900">
+                  {value}
+                  {hint && <span className="ml-1.5 text-[11.5px] font-medium text-slate-400">{hint}</span>}
+                </dd>
+              </div>
+            ))}
+          </dl>
           {chips.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 px-4 py-2.5">
               <FilterChips chips={chips} onClearAll={clearAll} />
             </div>
           )}

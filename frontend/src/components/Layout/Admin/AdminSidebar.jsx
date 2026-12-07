@@ -1,11 +1,12 @@
 import { Link, useLocation } from "react-router-dom";
-import { LayoutDashboard, Users, Package, ShoppingBag, BarChart2, Wallet, PlusCircle, RotateCcw, Network, Tags, Coins, HandCoins, RefreshCcwDot } from "lucide-react";
+import { LayoutDashboard, Gauge, Users, Package, ShoppingBag, BarChart2, PlusCircle, RotateCcw, Network, Tags, Coins, HandCoins, RefreshCcwDot } from "lucide-react";
 import { FRONTEND_ROUTES } from "../../../constants/frontendRoutes";
 import { useGetAdminOrderStats } from "../../../hooks/Admin/OrderHooks";
 import { useGetTestResetStatus } from "../../../hooks/Admin/SystemHooks";
 
 const NAV_ITEMS = [
   { label: "Dashboard", icon: LayoutDashboard, path: FRONTEND_ROUTES.ADMIN_DASHBOARD },
+  { label: "Insights", icon: Gauge, path: FRONTEND_ROUTES.ADMIN_INSIGHTS },
   { label: "User Management", icon: Users, path: FRONTEND_ROUTES.ADMIN_USERS },
   { label: "Products", icon: Package, path: FRONTEND_ROUTES.ADMIN_PRODUCTS },
   { label: "Add Products", icon: PlusCircle, path: FRONTEND_ROUTES.ADMIN_ADD_PRODUCTS },

@@ -451,6 +451,11 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
   `from`/`to` India-time days on the earned (`created_at`) or paid (`paid_at`) date. Amounts in the list are for the
   filtered bonuses; `owedPaise` is always the whole unpaid amount, which is what "Mark as paid" settles. Quick date
   presets live in `utils/datePresets.js`; CSV writing (formula-safe cells, BOM) in `utils/csv.js`.
+- Admin › Insights (`/admin/insights`, `GET /api/admin/reports/insights?period=7d|30d|90d|12m`): one read-only call,
+  `services/admin/report/admin.insights.service.js` + `repositories/admin/insights.repository.js` (reuses the order
+  repository's sales queries). Each period is compared with the same-length period before; rates change in points.
+  Chart series colours come from `SERIES_COLORS` in `utils/report.js` (validated order; assign by entity, never cycle);
+  multi-series charts always carry a legend and a "Show data" table (`components/Admin/Insights/insightsUi.jsx`).
 - Wallet (`services/user/wallet/wallet.service.js`): money in integer **paise** (orders stay in rupees; convert with
   `toPaise`). Read-only API (`GET /api/user/wallet`, `/transactions`); only server code credits it. `credit`/`debit` are
   idempotent via a unique `idempotencyKey` (`refund:<orderId>:<itemId>`) and join the caller's transaction. Online-paid

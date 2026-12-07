@@ -14,8 +14,18 @@ export const periodHint = (period) => PERIOD_OPTIONS.find((option) => option.val
 // Chart colours (validated as a set: indigo, orange, aqua). Net revenue is always indigo, returns always orange.
 export const CHART_COLORS = { net: "#4f46e5", returned: "#eb6834", orders: "#4f46e5", grid: "#e2e8f0", axis: "#64748b" };
 export const PAYMENT_COLORS = { cod: "#4f46e5", razorpay: "#eb6834", wallet: "#1baf7a" };
+// Categorical series colours in their validated order (indigo, orange, aqua, yellow, pink): adjacent pairs pass the
+// colour-blind separation checks. Aqua / yellow / pink are under 3:1 on white, so charts using them show a legend with
+// values. Assign by entity, in this order, never cycled.
+export const SERIES_COLORS = ["#4f46e5", "#eb6834", "#1baf7a", "#f2a600", "#ee7fac"];
 // Legend / tooltip swatches per chart colour (full class strings so Tailwind generates them)
-const SWATCH_CLASSES = { "#4f46e5": "bg-[#4f46e5]", "#eb6834": "bg-[#eb6834]", "#1baf7a": "bg-[#1baf7a]" };
+const SWATCH_CLASSES = {
+  "#4f46e5": "bg-[#4f46e5]",
+  "#eb6834": "bg-[#eb6834]",
+  "#1baf7a": "bg-[#1baf7a]",
+  "#f2a600": "bg-[#f2a600]",
+  "#ee7fac": "bg-[#ee7fac]",
+};
 export const swatchClass = (color) => SWATCH_CLASSES[color] || "bg-slate-400";
 export const PAYMENT_SHORT_LABELS = { cod: "Cash on Delivery", razorpay: "Online", wallet: "Wallet" };
 

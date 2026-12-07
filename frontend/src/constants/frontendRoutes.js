@@ -31,6 +31,7 @@ export const FRONTEND_ROUTES = {
   // Admin Routes
   ADMIN_LOGIN: "/admin/login",
   ADMIN_DASHBOARD: "/admin/dashboard",
+  ADMIN_INSIGHTS: "/admin/insights",
   ADMIN_USERS: "/admin/users",
   ADMIN_PRODUCTS: "/admin/products",
   ADMIN_ADD_PRODUCTS: "/admin/add-products",

@@ -133,6 +133,7 @@ export const API_ROUTES = {
     },
     ADMIN_REPORTS: {
         DASHBOARD: "/admin/reports/dashboard",
+        INSIGHTS: "/admin/reports/insights",
         SALES: "/admin/reports/sales",
         SALES_EXPORT: "/admin/reports/sales/export",
     }
