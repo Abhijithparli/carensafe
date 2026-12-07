@@ -1,20 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { ChevronDown, Download, FileSpreadsheet, FileText, Loader2, Search, SlidersHorizontal, X } from "lucide-react";
+import { FileSpreadsheet, FileText, Loader2, Search, SlidersHorizontal } from "lucide-react";
 import { useExportNetworkMembers, useGetNetworkRoles, useGetNetworkTags, useSearchNetworkMembers } from "../../../hooks/Admin/NetworkHooks";
 import { getErrorMessage } from "../../../utils/errorMessage";
 import Pagination from "../../common/Pagination";
+import ExportMenu from "../../common/ExportMenu";
+import { DateField, FIELD, FIELD_LABEL, FilterChips, FilterSelect, LIGHT_BUTTON, Select } from "../filterControls";
 import MemberPicker from "./MemberPicker";
 import { TagBadge } from "./networkUi";
 import { initials, memberName, roleStyle } from "./networkStyles";
 
 const PAGE_SIZE = 15;
-
-const LIGHT_BUTTON =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-[13.5px] font-semibold text-slate-700 hover:bg-slate-50 transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-slate-400/30 disabled:opacity-60";
-const FIELD =
-  "h-10 rounded-xl border border-slate-200 bg-white text-[13.5px] text-slate-700 focus:outline-none focus:border-slate-400 focus:ring-4 focus:ring-slate-400/15 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400";
-const FIELD_LABEL = "text-[12px] font-semibold text-slate-600";
 
 // How far below the chosen member to list ("" = every level)
 const SCOPES = [
@@ -48,88 +44,10 @@ const scopeText = (levels, name) => {
   return `Whole downline of ${name}`;
 };
 
-// Compact select for the toolbar (screen-reader label only)
-const Select = ({ label, value, onChange, children }) => (
-  <label className="relative">
-    <span className="sr-only">{label}</span>
-    <select value={value} onChange={(e) => onChange(e.target.value)} className={`${FIELD} cursor-pointer appearance-none bg-slate-50 pl-3.5 pr-9 font-medium`}>
-      {children}
-    </select>
-    <ChevronDown size={15} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500" />
-  </label>
-);
-
-// Filter-panel select with a visible label
-const FilterSelect = ({ label, value, onChange, disabled, children }) => (
-  <label className="flex flex-col gap-1.5">
-    <span className={FIELD_LABEL}>{label}</span>
-    <span className="relative">
-      <select value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} className={`${FIELD} w-full cursor-pointer appearance-none pl-3.5 pr-9`}>
-        {children}
-      </select>
-      <ChevronDown size={15} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500" />
-    </span>
-  </label>
-);
-
-const DateField = ({ label, value, onChange, min, max }) => (
-  <label className="flex flex-col gap-1.5">
-    <span className={FIELD_LABEL}>{label}</span>
-    <input type="date" value={value} min={min} max={max} onChange={(e) => onChange(e.target.value)} className={`${FIELD} w-full px-3`} />
-  </label>
-);
-
-// "Export" button with CSV / PDF choices; closes on outside click or Escape
-const ExportMenu = ({ onExport, busy, disabled }) => {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const onPointer = (event) => {
-      if (!ref.current?.contains(event.target)) setOpen(false);
-    };
-    const onKey = (event) => event.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", onPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
-  const choose = (format) => {
-    setOpen(false);
-    onExport(format);
-  };
-
-  return (
-    <div ref={ref} className="relative">
-      <button type="button" onClick={() => setOpen((value) => !value)} disabled={busy || disabled} aria-haspopup="menu" aria-expanded={open} className={LIGHT_BUTTON}>
-        {busy ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Download size={16} aria-hidden="true" />}
-        {busy ? "Exporting…" : "Export"}
-      </button>
-      {open && (
-        <div role="menu" className="absolute right-0 z-20 mt-2 w-60 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
-          <button type="button" role="menuitem" onClick={() => choose("csv")} className="flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400">
-            <FileSpreadsheet size={18} aria-hidden="true" className="mt-0.5 text-emerald-600" />
-            <span>
-              <span className="block text-[13.5px] font-semibold text-slate-800">CSV (Excel)</span>
-              <span className="block text-[12px] text-slate-500">Every column, opens in Excel or Sheets</span>
-            </span>
-          </button>
-          <button type="button" role="menuitem" onClick={() => choose("pdf")} className="flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400">
-            <FileText size={18} aria-hidden="true" className="mt-0.5 text-rose-600" />
-            <span>
-              <span className="block text-[13.5px] font-semibold text-slate-800">PDF</span>
-              <span className="block text-[12px] text-slate-500">Printable table with the filters used</span>
-            </span>
-          </button>
-        </div>
-      )}
-    </div>
-  );
-};
+const EXPORT_OPTIONS = [
+  { value: "csv", label: "CSV (Excel)", description: "Every column, opens in Excel or Sheets", icon: FileSpreadsheet, iconClass: "text-emerald-600" },
+  { value: "pdf", label: "PDF", description: "Printable table with the filters used", icon: FileText, iconClass: "text-rose-600" },
+];
 
 /**
  * List view: every member in a table with search, filters (downline of a member, how many levels, role, tag, status,
@@ -268,7 +186,7 @@ const MembersList = ({ selectedId, onSelect, initialDownline = null }) => {
               </option>
             ))}
           </Select>
-          <ExportMenu onExport={runExport} busy={isExporting} disabled={isError || pagination.total === 0} />
+          <ExportMenu options={EXPORT_OPTIONS} onExport={runExport} busy={isExporting} disabled={isError || pagination.total === 0} />
         </div>
       </div>
 
@@ -332,24 +250,7 @@ const MembersList = ({ selectedId, onSelect, initialDownline = null }) => {
           {isFetching && !isLoading && <Loader2 size={13} className="animate-spin text-slate-400" aria-hidden="true" />}
           {pagination.total.toLocaleString("en-IN")} {pagination.total === 1 ? "member" : "members"}
         </span>
-        {chips.map((chip) => (
-          <span key={chip.key} className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white py-0.5 pl-2.5 pr-1 text-[12.5px] font-medium text-slate-700">
-            {chip.label}
-            <button
-              type="button"
-              onClick={chip.clear}
-              aria-label={`Remove filter: ${chip.label}`}
-              className="inline-flex h-5 w-5 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
-            >
-              <X size={12} aria-hidden="true" />
-            </button>
-          </span>
-        ))}
-        {chips.length > 1 && (
-          <button type="button" onClick={clearAll} className="text-[12.5px] font-semibold text-slate-500 underline underline-offset-4 hover:text-slate-800">
-            Clear all
-          </button>
-        )}
+        <FilterChips chips={chips} onClearAll={clearAll} />
       </div>
 
       <div className="overflow-x-auto">

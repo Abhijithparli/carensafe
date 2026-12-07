@@ -42,6 +42,7 @@ export const FRONTEND_ROUTES = {
   ADMIN_NETWORK_SETTINGS: "/admin/roles-tags",
   ADMIN_LEVEL_BONUS: "/admin/level-bonus",
   ADMIN_BONUS_PAYOUTS: "/admin/bonus-payouts",
+  ADMIN_TEST_RESET: "/admin/test-reset",
 };
 
 // "/shop" or "/shop?combo=true" etc. (the shop keeps its filters in the URL)

@@ -24,14 +24,48 @@ const rulesSchema = Joi.object({
 
 const payoutSchema = Joi.object({ note: Joi.string().trim().max(200).allow('') });
 
-const listSchema = Joi.object({
-    page: Joi.number().integer().min(1).max(10000),
-    limit: Joi.number().integer().min(1).max(100),
+const isoDay = (label) =>
+    Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/).allow('').messages({ 'string.pattern.base': `${label} must be a date (YYYY-MM-DD).` });
+const dateFields = {
+    from: isoDay('From'),
+    to: isoDay('To'),
+    dateField: Joi.string().valid('earned', 'paid').allow('')
+};
+const withDateOrder = (schema) =>
+    schema.custom((value, helpers) => {
+        if (value.from && value.to && value.from > value.to) return helpers.message('"From" must be on or before "To".');
+        if ((value.levels || value.withAnchor === 'true') && !value.downlineOf) return helpers.message('Pick a member to filter by their downline.');
+        return value;
+    });
+
+// Ledger of one member / the unallocated amounts (the members modal)
+const listSchema = withDateOrder(
+    Joi.object({
+        page: Joi.number().integer().min(1).max(10000),
+        limit: Joi.number().integer().min(1).max(100),
+        earnerId: objectId('member').allow(''),
+        status: Joi.string().valid('credited', 'paid', 'unallocated').allow(''),
+        ...dateFields
+    })
+);
+
+// Earners list / exports: role, hierarchy (downline of a member), login status and dates
+const earnerFilterFields = {
     search: Joi.string().trim().max(100).allow(''),
+    roleId: objectId('role').allow(''),
+    accountStatus: Joi.string().valid('active', 'blocked').allow(''),
+    downlineOf: objectId('member').allow(''),
+    levels: Joi.number().integer().min(1).max(20).allow(''),
+    withAnchor: Joi.string().valid('true', 'false').allow(''),
     onlyUnpaid: Joi.string().valid('true', 'false').allow(''),
-    earnerId: objectId('member').allow(''),
-    status: Joi.string().valid('credited', 'paid', 'unallocated').allow('')
-});
+    sort: Joi.string().valid('unpaid', 'earned', 'recent', 'name').allow(''),
+    ...dateFields
+};
+const earnersSchema = withDateOrder(
+    Joi.object({ page: Joi.number().integer().min(1).max(10000), limit: Joi.number().integer().min(1).max(100), ...earnerFilterFields })
+);
+const earnersExportSchema = withDateOrder(Joi.object(earnerFilterFields));
+const entriesExportSchema = withDateOrder(Joi.object({ ...earnerFilterFields, bonusStatus: Joi.string().valid('credited', 'paid').allow('') }));
 
 const paramsSchema = Joi.object({ productId: objectId('product'), userId: objectId('member') });
 
@@ -47,5 +81,8 @@ module.exports = {
     validateBonusRules: validate(rulesSchema, 'body'),
     validatePayout: validate(payoutSchema, 'body'),
     validateBonusList: validate(listSchema, 'query'),
+    validateEarnersList: validate(earnersSchema, 'query'),
+    validateEarnersExport: validate(earnersExportSchema, 'query'),
+    validateEntriesExport: validate(entriesExportSchema, 'query'),
     validateBonusParams: validate(paramsSchema, 'params')
 };

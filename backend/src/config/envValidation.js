@@ -133,8 +133,15 @@ if (WALLET_TOPUP_MIN >= WALLET_TOPUP_MAX) {
   throw new Error('WALLET_TOPUP_MIN must be lower than WALLET_TOPUP_MAX.');
 }
 
+// Admin › Test reset (deletes every non-admin account): testing only, never on a production server
+const ALLOW_TEST_RESET = parseBoolean('ALLOW_TEST_RESET', process.env.ALLOW_TEST_RESET, false);
+if (IS_PRODUCTION && ALLOW_TEST_RESET) {
+  throw new Error('ALLOW_TEST_RESET=true is refused with NODE_ENV=production: the test reset deletes real customers.');
+}
+
 const env = {
   NODE_ENV,
+  ALLOW_TEST_RESET,
   IS_PRODUCTION,
   PORT: parseInt((process.env.PORT || '3000').trim(), 10),
   TRUST_PROXY: parseTrustProxy(process.env.TRUST_PROXY),

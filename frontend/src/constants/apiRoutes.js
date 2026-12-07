@@ -122,8 +122,14 @@ export const API_ROUTES = {
         PRODUCT_RULES: (productId) => `/admin/bonus/rules/${productId}`,
         SUMMARY: "/admin/bonus/summary",
         EARNERS: "/admin/bonus/earners",
+        EARNERS_EXPORT: "/admin/bonus/earners/export",
         ENTRIES: "/admin/bonus/entries",
+        ENTRIES_EXPORT: "/admin/bonus/entries/export",
         PAYOUT: (userId) => `/admin/bonus/earners/${userId}/payout`,
+    },
+    // Test reset (only when the API has ALLOW_TEST_RESET=true)
+    ADMIN_SYSTEM: {
+        RESET: "/admin/system/reset",
     },
     ADMIN_REPORTS: {
         DASHBOARD: "/admin/reports/dashboard",

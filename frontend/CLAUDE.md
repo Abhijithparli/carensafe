@@ -26,7 +26,7 @@ carensafe/
   `backend/migrations/*.sql` on start (`DB_MIGRATE_ON_START`, default true).
 - Backend env is validated in `src/config/envValidation.js` (required: `DATABASE_URL` or `PGHOST`/`PGUSER`/`PGPASSWORD`/`PGDATABASE`, `JWT_ACCESS_SECRET`,
   `JWT_REFRESH_SECRET`; optional: `PORT`, `NODE_ENV`, `FRONTEND_URL`, `REDIS_URL`, `JWT_*_EXPIRES_IN`,
-  `REFRESH_TOKEN_MAX_AGE`, `CLOUDINARY_*`, `REDIS_PASSWORD`, `TRUST_PROXY`, `GLOBAL_RATE_LIMIT`, `DB_*`).
+  `REFRESH_TOKEN_MAX_AGE`, `CLOUDINARY_*`, `REDIS_PASSWORD`, `TRUST_PROXY`, `GLOBAL_RATE_LIMIT`, `DB_*`, `ALLOW_TEST_RESET`).
   Production refuses to start without SMTP, or with JWT secrets that are equal or shorter than 32 characters. Razorpay: `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET` (required),
   `RAZORPAY_WEBHOOK_SECRET`, `PAYMENT_EXPIRY_MINUTES`, `REFUND_DESTINATION`, `WALLET_TOPUP_MIN/MAX` (see `backend/docs/PAYMENTS.md`).
   Optional `CONTACT_EMAIL_TO`: inbox for Contact page messages (defaults to `SMTP_USER`). `utils/email.js` reads `SMTP_*`/`EMAIL_FROM` directly; without
@@ -51,7 +51,10 @@ Mounted in `src/app.js`: `/api/user/auth`, `/api/user/products`, `/api/user/wish
 `/api/user/payments`, `/api/payments/razorpay/webhook` (raw body, mounted before `express.json`),
 `/api/user/contact` (public Contact form: saved to `contactmessages`, emailed to `CONTACT_EMAIL_TO` or `SMTP_USER`, rate-limited),
 `/api/admin/auth`, `/api/admin/users`, `/api/admin/products`, `/api/admin/orders`,
-`/api/admin/reports` (dashboard, sales report + PDF export data; sales = delivered / partially returned orders, IST dates).
+`/api/admin/reports` (dashboard, sales report + PDF export data; sales = delivered / partially returned orders, IST dates),
+`/api/admin/system/reset` (Test reset: GET status + counts, POST `{ confirmation: 'RESET' }`; only with `ALLOW_TEST_RESET=true`,
+which is refused at startup with `NODE_ENV=production`; SQL in `repositories/system/testReset.repository.js`, shared with
+`scripts/reset-users.js`; admin page `pages/Admin/System/AdminTestResetPage.jsx`, sidebar entry hidden while off).
 `globalErrorHandler` is registered last.
 
 > The `user/user` feature files (`user.routes.js`, `user.controller.js`, `user.service.js`) are the profile API
@@ -437,7 +440,9 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
   failure never blocks the order) when it is confirmed: COD / wallet at placement, online in `confirmPaidOrder` /
   `reviveUnpaidOrder`. Dynamic compression: roles ranked above the buyer are walked from the buyer upward; the nearest
   non-blocked upline member holding a role gets its amount × quantity plus everything carried up from roles nobody holds;
-  leftovers above the top member are recorded `unallocated` (company keeps). Each award is credited to the earner's wallet
+  leftovers above the top member are recorded `unallocated` (company keeps). Blocked members count as absent (their amount
+  moves up to the next member above). Admins block / unblock and change sponsor from the member drawer's Manage tab
+  (block uses `/api/admin/users/:id/block|unblock`). Each award is credited to the earner's wallet
   at once (`level_bonus` source, key `bonus:<itemId>:<earnerId>`, idempotent); "Mark as paid" (`payOut`) settles the
   member's whole unpaid amount, debits the wallet (`bonus_payout`) and marks the rows `paid`. Bonuses are NOT reversed on
   cancellation / return (business decision). Only buyers in the network (referred customers) generate bonuses.

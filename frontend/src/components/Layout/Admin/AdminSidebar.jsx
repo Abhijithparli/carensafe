@@ -1,7 +1,8 @@
 import { Link, useLocation } from "react-router-dom";
-import { LayoutDashboard, Users, Package, ShoppingBag, BarChart2, Wallet, PlusCircle, RotateCcw, Network, Tags, Coins, HandCoins } from "lucide-react";
+import { LayoutDashboard, Users, Package, ShoppingBag, BarChart2, Wallet, PlusCircle, RotateCcw, Network, Tags, Coins, HandCoins, RefreshCcwDot } from "lucide-react";
 import { FRONTEND_ROUTES } from "../../../constants/frontendRoutes";
 import { useGetAdminOrderStats } from "../../../hooks/Admin/OrderHooks";
+import { useGetTestResetStatus } from "../../../hooks/Admin/SystemHooks";
 
 const NAV_ITEMS = [
   { label: "Dashboard", icon: LayoutDashboard, path: FRONTEND_ROUTES.ADMIN_DASHBOARD },
@@ -15,6 +16,8 @@ const NAV_ITEMS = [
   { label: "Roles & Tags", icon: Tags, path: FRONTEND_ROUTES.ADMIN_NETWORK_SETTINGS },
   { label: "Level Bonus", icon: Coins, path: FRONTEND_ROUTES.ADMIN_LEVEL_BONUS },
   { label: "Bonus Payouts", icon: HandCoins, path: FRONTEND_ROUTES.ADMIN_BONUS_PAYOUTS },
+  // Only listed when the API allows it (ALLOW_TEST_RESET=true)
+  { label: "Test reset", icon: RefreshCcwDot, path: FRONTEND_ROUTES.ADMIN_TEST_RESET, onlyWhen: "testReset" },
 ];
 
 const AdminSidebar = ({ isSidebarOpen }) => {
@@ -22,6 +25,8 @@ const AdminSidebar = ({ isSidebarOpen }) => {
   // Pending return requests, shown as a badge on Orders
   const { data: statsData } = useGetAdminOrderStats();
   const badges = { pendingReturns: statsData?.data?.pendingReturns || 0 };
+  const { data: resetData } = useGetTestResetStatus();
+  const visible = { testReset: Boolean(resetData?.data?.enabled) };
 
   return (
     <aside className={`bg-slate-900 text-slate-300 w-64 flex-shrink-0 flex flex-col transition-all duration-300 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full absolute h-full z-20'}`}>
@@ -33,7 +38,7 @@ const AdminSidebar = ({ isSidebarOpen }) => {
       </div>
 
       <nav className="flex-1 py-6 px-4 flex flex-col gap-1.5">
-        {NAV_ITEMS.map(({ label, icon: Icon, path, badge }) => {
+        {NAV_ITEMS.filter((item) => !item.onlyWhen || visible[item.onlyWhen]).map(({ label, icon: Icon, path, badge }) => {
           const isActive = location.pathname.startsWith(path);
           return (
             <Link

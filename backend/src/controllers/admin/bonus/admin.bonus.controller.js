@@ -9,8 +9,23 @@ const listResponse = (res, message, result) =>
         success: true,
         message,
         data: result.data,
-        pagination: { total: result.total, page: result.page, limit: result.limit, totalPages: result.totalPages }
+        pagination: { total: result.total, page: result.page, limit: result.limit, totalPages: result.totalPages },
+        ...(result.totals && { totals: result.totals })
     });
+
+// Query strings are already validated (bonus.validation.js); this only converts them
+const dateFilters = (q) => ({ from: q.from || undefined, to: q.to || undefined, dateField: q.dateField || undefined });
+const earnerFilters = (q) => ({
+    search: q.search || '',
+    roleId: q.roleId || undefined,
+    accountStatus: q.accountStatus || undefined,
+    downlineOf: q.downlineOf || undefined,
+    levels: q.downlineOf && q.levels ? parseInt(q.levels, 10) : undefined,
+    withAnchor: Boolean(q.downlineOf) && q.withAnchor === 'true',
+    onlyUnpaid: q.onlyUnpaid === 'true',
+    sort: q.sort || undefined,
+    ...dateFilters(q)
+});
 
 class AdminBonusController {
     async getRules(req, res) {
@@ -41,7 +56,7 @@ class AdminBonusController {
     async listEarners(req, res) {
         try {
             const { page, limit } = pageOf(req.query);
-            const result = await bonusService.listEarners({ search: req.query.search || '', onlyUnpaid: req.query.onlyUnpaid === 'true' }, page, limit);
+            const result = await bonusService.listEarners(earnerFilters(req.query), page, limit);
             return listResponse(res, 'Bonus earners retrieved', result);
         } catch (error) {
             return fail(res, error);
@@ -51,8 +66,29 @@ class AdminBonusController {
     async listEntries(req, res) {
         try {
             const { page, limit } = pageOf(req.query);
-            const result = await bonusService.listEntries({ earnerId: req.query.earnerId || undefined, status: req.query.status || undefined }, page, limit);
+            const result = await bonusService.listEntries(
+                { earnerId: req.query.earnerId || undefined, status: req.query.status || undefined, ...dateFilters(req.query) },
+                page,
+                limit
+            );
             return listResponse(res, 'Bonus entries retrieved', result);
+        } catch (error) {
+            return fail(res, error);
+        }
+    }
+
+    async exportEarners(req, res) {
+        try {
+            return res.status(200).json({ success: true, message: 'Bonus earners exported', data: await bonusService.exportEarners(earnerFilters(req.query)) });
+        } catch (error) {
+            return fail(res, error);
+        }
+    }
+
+    async exportEntries(req, res) {
+        try {
+            const filters = { ...earnerFilters(req.query), bonusStatus: req.query.bonusStatus || undefined };
+            return res.status(200).json({ success: true, message: 'Bonus entries exported', data: await bonusService.exportEntries(filters) });
         } catch (error) {
             return fail(res, error);
         }

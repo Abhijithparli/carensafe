@@ -32,6 +32,127 @@ const ENTRY_SELECT = `
     LEFT JOIN users bu ON bu.id = b.buyer_id
     LEFT JOIN network_roles r ON r.id = b.role_id`;
 
+// Which timestamp a date range applies to: when the bonus was earned, or when it was paid out
+const DATE_COLUMNS = { earned: 'b.created_at', paid: 'b.paid_at' };
+
+/**
+ * WHERE clause over earned bonus rows (level_bonuses b, earner users u, earner's network place m), shared by the earners
+ * list, the ledger and the exports. filters:
+ *   search                      earner name / email / phone
+ *   roleId                      the earner's CURRENT network role
+ *   accountStatus               'active' | 'blocked' (the earner's login)
+ *   downlineOf, levels, withAnchor  earners in that member's downline (levels: at most N below), the member included
+ *                               when withAnchor
+ *   from, to, dateField         India-time days (inclusive) on the earned ('earned', default) or paid-out date
+ *   bonusStatus                 'credited' | 'paid'
+ * Returns { joins, where } (joins: the anchor subquery when filtering by downline).
+ */
+const buildEarnerFilters = (filters, params) => {
+    const add = (value) => {
+        params.push(value);
+        return `$${params.length}`;
+    };
+    const where = ['b.earner_id IS NOT NULL'];
+    let joins = '';
+    const text = String(filters.search || '').trim();
+    if (text) {
+        const pattern = add(containsPattern(text));
+        where.push(`(u.first_name ILIKE ${pattern} OR u.last_name ILIKE ${pattern} OR u.email ILIKE ${pattern}
+            OR u.phone ILIKE ${pattern} OR (u.first_name || ' ' || COALESCE(u.last_name, '')) ILIKE ${pattern})`);
+    }
+    if (filters.roleId) where.push(`m.role_id = ${add(String(filters.roleId))}`);
+    if (filters.accountStatus === 'active') where.push('NOT u.is_blocked');
+    if (filters.accountStatus === 'blocked') where.push('u.is_blocked');
+    if (filters.downlineOf) {
+        joins = `CROSS JOIN (SELECT lft, rgt, depth FROM network_members WHERE user_id = ${add(String(filters.downlineOf))}) anchor`;
+        where.push(filters.withAnchor ? 'm.lft >= anchor.lft AND m.lft < anchor.rgt' : 'm.lft > anchor.lft AND m.lft < anchor.rgt');
+        if (filters.levels) where.push(`m.depth <= anchor.depth + ${add(Number(filters.levels))}`);
+    }
+    const column = DATE_COLUMNS[filters.dateField] || DATE_COLUMNS.earned;
+    if (filters.from) where.push(`${column} >= (${add(filters.from)}::date)::timestamp AT TIME ZONE 'Asia/Kolkata'`);
+    if (filters.to) where.push(`${column} < (${add(filters.to)}::date + 1)::timestamp AT TIME ZONE 'Asia/Kolkata'`);
+    if (filters.bonusStatus) where.push(`b.status = ${add(filters.bonusStatus)}`);
+    return { joins, where: where.join(' AND ') };
+};
+
+const EARNER_FROM = `
+    FROM level_bonuses b
+    JOIN users u ON u.id = b.earner_id
+    LEFT JOIN network_members m ON m.user_id = b.earner_id`;
+
+// Earner sort keys (whitelisted; the SQL is never built from the request)
+const EARNER_SORTS = {
+    unpaid: 'g.unpaid DESC, g.last_bonus_at DESC, g.earner_id',
+    earned: 'g.earned DESC, g.last_bonus_at DESC, g.earner_id',
+    recent: 'g.last_bonus_at DESC, g.earner_id',
+    name: 'lower(u.first_name), lower(u.last_name), g.earner_id'
+};
+
+/**
+ * Earners with their bonuses inside the filters, grouped per member. "grouped" is a CTE; the caller selects from it.
+ * owed / owed_count are the member's WHOLE unpaid amount (what "Mark as paid" settles), whatever the filters.
+ */
+const earnersCte = (filters, params) => {
+    const { joins, where } = buildEarnerFilters(filters, params);
+    const having = filters.onlyUnpaid ? `HAVING sum(b.amount_paise) FILTER (WHERE b.status = 'credited') > 0` : '';
+    return `
+        WITH grouped AS (
+            SELECT b.earner_id,
+                   COALESCE(sum(b.amount_paise), 0) AS earned,
+                   COALESCE(sum(b.amount_paise) FILTER (WHERE b.status = 'credited'), 0) AS unpaid,
+                   COALESCE(sum(b.amount_paise) FILTER (WHERE b.status = 'paid'), 0) AS paid,
+                   count(*) AS bonus_count,
+                   count(*) FILTER (WHERE b.status = 'credited') AS unpaid_count,
+                   max(b.created_at) AS last_bonus_at
+            ${EARNER_FROM} ${joins}
+            WHERE ${where}
+            GROUP BY b.earner_id
+            ${having}
+        )`;
+};
+
+const EARNER_COLUMNS = `
+    g.*, u.first_name, u.last_name, u.email, u.phone, u.avatar_url, u.is_blocked,
+    r.id AS role_id, r.name AS role_name, r.color AS role_color,
+    su.first_name AS sponsor_first_name, su.last_name AS sponsor_last_name,
+    ow.owed, ow.owed_count`;
+const EARNER_JOINS = `
+    JOIN users u ON u.id = g.earner_id
+    LEFT JOIN network_members m ON m.user_id = g.earner_id
+    LEFT JOIN network_roles r ON r.id = m.role_id
+    LEFT JOIN users su ON su.id = m.parent_user_id
+    LEFT JOIN LATERAL (
+        SELECT COALESCE(sum(o.amount_paise), 0) AS owed, count(*) AS owed_count
+        FROM level_bonuses o WHERE o.earner_id = g.earner_id AND o.status = 'credited'
+    ) ow ON TRUE`;
+
+const toEarner = (row) =>
+    compact({
+        userId: row.earner_id,
+        firstName: row.first_name,
+        lastName: row.last_name,
+        email: row.email,
+        phone: row.phone,
+        avatarUrl: row.avatar_url,
+        isBlocked: row.is_blocked,
+        role: row.role_id ? { _id: row.role_id, name: row.role_name, color: row.role_color } : null,
+        sponsor: row.sponsor_first_name ? compact({ firstName: row.sponsor_first_name, lastName: row.sponsor_last_name }) : null,
+        earnedPaise: row.earned,
+        unpaidPaise: row.unpaid,
+        paidPaise: row.paid,
+        bonusCount: row.bonus_count,
+        unpaidCount: row.unpaid_count,
+        owedPaise: row.owed,
+        owedCount: row.owed_count,
+        lastBonusAt: row.last_bonus_at
+    });
+
+const totalsQuery = (cte) => `${cte}
+    SELECT count(*) AS members, COALESCE(sum(earned), 0) AS earned, COALESCE(sum(unpaid), 0) AS unpaid,
+           COALESCE(sum(paid), 0) AS paid, COALESCE(sum(bonus_count), 0) AS bonuses
+    FROM grouped`;
+const toTotals = (row) => ({ members: row.members, earnedPaise: row.earned, unpaidPaise: row.unpaid, paidPaise: row.paid, bonusCount: row.bonuses });
+
 class BonusRepository {
     // ── Rules ─────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -201,66 +322,53 @@ class BonusRepository {
         return { unpaidPaise: rows[0].unpaid, paidPaise: rows[0].paid, count: rows[0].count };
     }
 
-    // Members who earned bonuses, most owed first. filters: { search, onlyUnpaid }
-    async findEarnersPaginated({ search = '', onlyUnpaid = false } = {}, page = 1, limit = 20) {
+    /**
+     * Members who earned bonuses inside the filters (see buildEarnerFilters, plus onlyUnpaid and sort), with totals over
+     * every match: { data, total, page, limit, totalPages, totals }
+     */
+    async findEarnersPaginated(filters = {}, page = 1, limit = 20) {
         const params = [];
-        const where = ['b.earner_id IS NOT NULL'];
-        const text = String(search).trim();
-        if (text) {
-            params.push(containsPattern(text));
-            where.push(`(u.first_name ILIKE $1 OR u.last_name ILIKE $1 OR u.email ILIKE $1 OR (u.first_name || ' ' || COALESCE(u.last_name, '')) ILIKE $1)`);
-        }
-        const having = onlyUnpaid ? `HAVING sum(b.amount_paise) FILTER (WHERE b.status = 'credited') > 0` : '';
-        const base = `
-            FROM level_bonuses b JOIN users u ON u.id = b.earner_id
-            LEFT JOIN network_members m ON m.user_id = u.id
-            LEFT JOIN network_roles r ON r.id = m.role_id
-            WHERE ${where.join(' AND ')}
-            GROUP BY u.id, u.first_name, u.last_name, u.email, u.avatar_url, r.id, r.name, r.color
-            ${having}`;
-        const [list, count] = await Promise.all([
+        const cte = earnersCte(filters, params);
+        const orderBy = EARNER_SORTS[filters.sort] || EARNER_SORTS.unpaid;
+        const [list, totals] = await Promise.all([
             query(
-                `SELECT u.id, u.first_name, u.last_name, u.email, u.avatar_url, r.id AS role_id, r.name AS role_name, r.color AS role_color,
-                        COALESCE(sum(b.amount_paise) FILTER (WHERE b.status = 'credited'), 0) AS unpaid,
-                        COALESCE(sum(b.amount_paise) FILTER (WHERE b.status = 'paid'), 0) AS paid,
-                        count(*) FILTER (WHERE b.status = 'credited') AS unpaid_count,
-                        max(b.created_at) AS last_bonus_at
-                 ${base}
-                 ORDER BY unpaid DESC, last_bonus_at DESC
-                 LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+                `${cte} SELECT ${EARNER_COLUMNS} FROM grouped g ${EARNER_JOINS}
+                 ORDER BY ${orderBy} LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
                 [...params, limit, offsetOf(page, limit)]
             ),
-            query(`SELECT count(*) AS total FROM (SELECT u.id ${base}) earners`, params)
+            query(totalsQuery(cte), params)
         ]);
-        const data = list.rows.map((row) =>
-            compact({
-                userId: row.id,
-                firstName: row.first_name,
-                lastName: row.last_name,
-                email: row.email,
-                avatarUrl: row.avatar_url,
-                role: row.role_id ? { _id: row.role_id, name: row.role_name, color: row.role_color } : null,
-                unpaidPaise: row.unpaid,
-                paidPaise: row.paid,
-                unpaidCount: row.unpaid_count,
-                lastBonusAt: row.last_bonus_at
-            })
-        );
-        return paginated(data, count.rows[0].total, page, limit);
+        return { ...paginated(list.rows.map(toEarner), totals.rows[0].members, page, limit), totals: toTotals(totals.rows[0]) };
     }
 
-    // Ledger rows, newest first. filters: { earnerId, status ('credited' | 'paid' | 'unallocated') }
-    async findEntriesPaginated({ earnerId, status } = {}, page = 1, limit = 20) {
+    // Every earner matching the filters (at most `limit`), for CSV export: { rows, total, totals }
+    async exportEarners(filters = {}, limit = 5000) {
+        const params = [];
+        const cte = earnersCte(filters, params);
+        const orderBy = EARNER_SORTS[filters.sort] || EARNER_SORTS.unpaid;
+        const [list, totals] = await Promise.all([
+            query(`${cte} SELECT ${EARNER_COLUMNS} FROM grouped g ${EARNER_JOINS} ORDER BY ${orderBy} LIMIT $${params.length + 1}`, [...params, limit]),
+            query(totalsQuery(cte), params)
+        ]);
+        return { rows: list.rows.map(toEarner), total: totals.rows[0].members, totals: toTotals(totals.rows[0]) };
+    }
+
+    /**
+     * Ledger rows, newest first. filters: { earnerId, status ('credited' | 'paid' | 'unallocated'), from, to, dateField }
+     * (the dates as in buildEarnerFilters)
+     */
+    async findEntriesPaginated({ earnerId, status, from, to, dateField } = {}, page = 1, limit = 20) {
         const params = [];
         const where = ['TRUE'];
-        if (earnerId) {
-            params.push(String(earnerId));
-            where.push(`b.earner_id = $${params.length}`);
-        }
-        if (status) {
-            params.push(status);
-            where.push(`b.status = $${params.length}`);
-        }
+        const add = (value) => {
+            params.push(value);
+            return `$${params.length}`;
+        };
+        if (earnerId) where.push(`b.earner_id = ${add(String(earnerId))}`);
+        if (status) where.push(`b.status = ${add(status)}`);
+        const column = DATE_COLUMNS[dateField] || DATE_COLUMNS.earned;
+        if (from) where.push(`${column} >= (${add(from)}::date)::timestamp AT TIME ZONE 'Asia/Kolkata'`);
+        if (to) where.push(`${column} < (${add(to)}::date + 1)::timestamp AT TIME ZONE 'Asia/Kolkata'`);
         const [list, count] = await Promise.all([
             query(
                 `${ENTRY_SELECT} WHERE ${where.join(' AND ')} ORDER BY b.created_at DESC, b.id DESC
@@ -270,6 +378,49 @@ class BonusRepository {
             query(`SELECT count(*) AS total FROM level_bonuses b WHERE ${where.join(' AND ')}`, params)
         ]);
         return paginated(list.rows.map(toEntry), count.rows[0].total, page, limit);
+    }
+
+    // Every earned bonus row matching the earner filters (at most `limit`), newest first, for CSV export: { rows, total }
+    async exportEntries(filters = {}, limit = 20000) {
+        const params = [];
+        const { joins, where } = buildEarnerFilters(filters, params);
+        const [list, count] = await Promise.all([
+            query(
+                `SELECT b.id, b.created_at, b.paid_at, b.status, b.product_name, b.quantity, b.role_name, b.own_paise,
+                        b.compressed_paise, b.amount_paise, b.payout_id, o.order_number,
+                        u.first_name, u.last_name, u.email, u.phone, cr.name AS current_role_name,
+                        bu.first_name AS buyer_first_name, bu.last_name AS buyer_last_name
+                 ${EARNER_FROM} ${joins}
+                 JOIN orders o ON o.id = b.order_id
+                 LEFT JOIN network_roles cr ON cr.id = m.role_id
+                 LEFT JOIN users bu ON bu.id = b.buyer_id
+                 WHERE ${where}
+                 ORDER BY b.created_at DESC, b.id DESC
+                 LIMIT $${params.length + 1}`,
+                [...params, limit]
+            ),
+            query(`SELECT count(*) AS total ${EARNER_FROM} ${joins} WHERE ${where}`, params)
+        ]);
+        const rows = list.rows.map((row) =>
+            compact({
+                _id: row.id,
+                createdAt: row.created_at,
+                paidAt: row.paid_at,
+                status: row.status,
+                orderNumber: row.order_number,
+                productName: row.product_name,
+                quantity: row.quantity,
+                buyer: row.buyer_first_name ? compact({ firstName: row.buyer_first_name, lastName: row.buyer_last_name }) : null,
+                earner: compact({ firstName: row.first_name, lastName: row.last_name, email: row.email, phone: row.phone }),
+                roleName: row.role_name,
+                currentRoleName: row.current_role_name,
+                ownPaise: row.own_paise,
+                compressedPaise: row.compressed_paise,
+                amountPaise: row.amount_paise,
+                payoutId: row.payout_id
+            })
+        );
+        return { rows, total: count.rows[0].total };
     }
 
     // A member's payouts, newest first

@@ -1,13 +1,12 @@
 import { memberName } from "./networkStyles";
+import { datedFileName, downloadCsv } from "../../../utils/csv";
 
 // CSV / PDF downloads of the network member list. payload = the /members/export response data
 // ({ members, total, truncated, limit }); filterLines = human-readable active filters (from describeFilters).
 
 const DATE = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric" });
 const DATE_TIME = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
-const FILE_STAMP = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }); // YYYY-MM-DD
-
-const fileName = (extension) => `network-members_${FILE_STAMP.format(new Date())}.${extension}`;
+const fileName = (extension) => datedFileName("network-members", extension);
 const formatDate = (value) => (value ? DATE.format(new Date(value)) : "");
 
 // One row of plain values per member, shared by both formats. anchorName: whose downline is listed (adds a column)
@@ -28,31 +27,7 @@ const COLUMNS = (anchorName) => [
   ["Joined", (m) => formatDate(m.joinedAt)],
 ];
 
-const saveBlob = (blob, name) => {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-};
-
-// Spreadsheet apps run cells starting with = + - @ (or tab / CR) as formulas: prefix them so they stay text
-const csvCell = (value) => {
-  let text = String(value ?? "");
-  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
-  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-};
-
-export const downloadMembersCsv = (payload, { anchorName } = {}) => {
-  const columns = COLUMNS(anchorName);
-  const lines = [columns.map(([title]) => csvCell(title)).join(",")];
-  for (const member of payload.members) lines.push(columns.map(([, value]) => csvCell(value(member))).join(","));
-  // BOM so Excel opens UTF-8 names correctly; CRLF line ends per RFC 4180
-  saveBlob(new Blob([`\uFEFF${lines.join("\r\n")}\r\n`], { type: "text/csv;charset=utf-8" }), fileName("csv"));
-};
+export const downloadMembersCsv = (payload, { anchorName } = {}) => downloadCsv(fileName("csv"), COLUMNS(anchorName), payload.members);
 
 const SLATE = [30, 41, 59];
 const MUTED = [100, 116, 139];

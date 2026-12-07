@@ -1,8 +1,9 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
-import { Check, ChevronRight, Copy, Gift, Link2, List, Loader2, Mail, MoveRight, Phone, Trash2, UserPlus, UserX } from "lucide-react";
+import { Check, ChevronRight, Copy, Gift, Link2, List, Loader2, Mail, MoveRight, Phone, ShieldCheck, Trash2, UserPlus, UserX } from "lucide-react";
 import ConfirmDialog from "../../common/ConfirmDialog";
 import {
+  useBlockMember,
   useChangeMemberRole,
   useGetNetworkChildren,
   useGetNetworkMember,
@@ -11,6 +12,7 @@ import {
   useMoveMember,
   useRemoveMember,
   useSetMemberTags,
+  useUnblockMember,
 } from "../../../hooks/Admin/NetworkHooks";
 import { getErrorMessage } from "../../../utils/errorMessage";
 import { formatDate } from "../../../utils/date";
@@ -286,12 +288,16 @@ const ManageTab = ({ member, onRemoved }) => {
   const setTags = useSetMemberTags();
   const move = useMoveMember();
   const remove = useRemoveMember();
+  const block = useBlockMember();
+  const unblock = useUnblockMember();
+  const access = member.isBlocked ? unblock : block;
 
   const [roleId, setRoleId] = useState(member.role._id);
   const [tagIds, setTagIds] = useState(member.tags.map((tag) => tag._id));
   const [newSponsor, setNewSponsor] = useState(null);
   const [moveToTop, setMoveToTop] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
+  const [confirmAccess, setConfirmAccess] = useState(false);
 
   const sponsor = member.upline[member.upline.length - 1];
   const tagsChanged = [...tagIds].sort().join() !== member.tags.map((tag) => tag._id).sort().join();
@@ -373,7 +379,11 @@ const ManageTab = ({ member, onRemoved }) => {
       </section>
 
       <section>
-        <h3 className={SECTION_TITLE}>Move (with the whole team)</h3>
+        <h3 className={SECTION_TITLE}>Change sponsor</h3>
+        <p className="mt-1.5 text-[12.5px] text-slate-600">
+          Current sponsor: <span className="font-semibold text-slate-800">{sponsor ? memberName(sponsor) : "none (top level)"}</span>. Their whole team
+          moves with them.
+        </p>
         <div className="mt-2">
           {!moveToTop && <MemberPicker value={newSponsor} onChange={setNewSponsor} excludeId={member.userId} placeholder="New sponsor…" allowTopLevel={false} />}
           {member.upline.length > 0 && (
@@ -392,9 +402,28 @@ const ManageTab = ({ member, onRemoved }) => {
           )}
           <button type="button" disabled={(!newSponsor && !moveToTop) || move.isPending} onClick={submitMove} className={`${LIGHT_BUTTON} mt-3 w-full`}>
             {move.isPending ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <MoveRight size={15} aria-hidden="true" />}
-            Move member
+            Change sponsor
           </button>
         </div>
+      </section>
+
+      <section className={`rounded-xl border p-4 ${member.isBlocked ? "border-emerald-100 bg-emerald-50/40" : "border-amber-100 bg-amber-50/40"}`}>
+        <h3 className={`text-[13px] font-semibold ${member.isBlocked ? "text-emerald-800" : "text-amber-800"}`}>Login access</h3>
+        <p className="mt-1 text-[12.5px] text-slate-600">
+          {member.isBlocked
+            ? `${member.firstName} is blocked: they can't log in, and the level bonus they would earn goes to the next member above them.`
+            : `Blocking stops ${member.firstName} from logging in. While blocked, the level bonus they would earn goes to the next member above them (who gets their own amount plus ${member.firstName}'s). They stay in the tree with their team.`}
+        </p>
+        <button
+          type="button"
+          onClick={() => setConfirmAccess(true)}
+          className={`mt-3 inline-flex h-10 items-center gap-2 rounded-xl border bg-white px-4 text-[13px] font-semibold focus-visible:outline-none focus-visible:ring-4 ${
+            member.isBlocked ? "border-emerald-200 text-emerald-700 hover:bg-emerald-50 focus-visible:ring-emerald-500/20" : "border-amber-200 text-amber-700 hover:bg-amber-50 focus-visible:ring-amber-500/20"
+          }`}
+        >
+          {member.isBlocked ? <ShieldCheck size={15} aria-hidden="true" /> : <UserX size={15} aria-hidden="true" />}
+          {member.isBlocked ? "Unblock" : "Block"}
+        </button>
       </section>
 
       <section className="rounded-xl border border-rose-100 bg-rose-50/40 p-4">
@@ -403,7 +432,7 @@ const ManageTab = ({ member, onRemoved }) => {
           {member.stats.direct > 0
             ? `Their ${member.stats.direct} direct member${member.stats.direct === 1 ? "" : "s"} move up to ${sponsor ? memberName(sponsor) : "the top level"}.`
             : "They have no members under them."}{" "}
-          The login stays; block it under User Management if needed.
+          The login stays; use Block above to stop it.
         </p>
         <button
           type="button"
@@ -413,6 +442,27 @@ const ManageTab = ({ member, onRemoved }) => {
           <Trash2 size={15} aria-hidden="true" /> Remove from network
         </button>
       </section>
+
+      <ConfirmDialog
+        open={confirmAccess}
+        title={member.isBlocked ? `Unblock ${memberName(member)}?` : `Block ${memberName(member)}?`}
+        description={
+          member.isBlocked
+            ? "They can log in again and earn level bonuses from new orders."
+            : "They can't log in until unblocked. New level bonuses they would earn go to the next member above them. Bonuses already credited stay theirs."
+        }
+        confirmLabel={member.isBlocked ? "Unblock" : "Block"}
+        tone={member.isBlocked ? "primary" : "danger"}
+        isPending={access.isPending}
+        onCancel={() => setConfirmAccess(false)}
+        onConfirm={() =>
+          access.mutate(member.userId, {
+            onSuccess: () => toast.success(member.isBlocked ? `${memberName(member)} unblocked` : `${memberName(member)} blocked`),
+            onError: onError(member.isBlocked ? "Couldn't unblock this member." : "Couldn't block this member."),
+            onSettled: () => setConfirmAccess(false),
+          })
+        }
+      />
 
       <ConfirmDialog
         open={confirmRemove}

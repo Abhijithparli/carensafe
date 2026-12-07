@@ -18,6 +18,7 @@ const AdminNetworkPage = lazy(() => import("../../pages/Admin/Network/AdminNetwo
 const AdminNetworkSettingsPage = lazy(() => import("../../pages/Admin/Network/AdminNetworkSettingsPage"));
 const AdminLevelBonusPage = lazy(() => import("../../pages/Admin/Network/AdminLevelBonusPage"));
 const AdminBonusPayoutsPage = lazy(() => import("../../pages/Admin/Network/AdminBonusPayoutsPage"));
+const AdminTestResetPage = lazy(() => import("../../pages/Admin/System/AdminTestResetPage"));
 
 // Child paths are relative to the /admin/* mount
 const toRelative = (path) => path.replace(/^\/admin\//, "");
@@ -54,6 +55,7 @@ const AdminRoutes = () => {
           <Route path={toRelative(FRONTEND_ROUTES.ADMIN_NETWORK_SETTINGS)} element={withLoader(<AdminNetworkSettingsPage />)} />
           <Route path={toRelative(FRONTEND_ROUTES.ADMIN_LEVEL_BONUS)} element={withLoader(<AdminLevelBonusPage />)} />
           <Route path={toRelative(FRONTEND_ROUTES.ADMIN_BONUS_PAYOUTS)} element={withLoader(<AdminBonusPayoutsPage />)} />
+          <Route path={toRelative(FRONTEND_ROUTES.ADMIN_TEST_RESET)} element={withLoader(<AdminTestResetPage />)} />
         </Route>
       </Route>
     </Routes>

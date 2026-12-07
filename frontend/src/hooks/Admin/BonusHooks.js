@@ -1,5 +1,14 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getBonusEarners, getBonusEntries, getBonusRules, getBonusSummary, payOutBonus, saveProductBonusRules } from "../../services/Admin/bonusService";
+import {
+    exportBonusEarners,
+    exportBonusEntries,
+    getBonusEarners,
+    getBonusEntries,
+    getBonusRules,
+    getBonusSummary,
+    payOutBonus,
+    saveProductBonusRules,
+} from "../../services/Admin/bonusService";
 
 const BONUS_KEY = "admin_bonus";
 
@@ -15,11 +24,15 @@ export const useSaveProductBonusRules = () => {
 
 export const useGetBonusSummary = () => useQuery({ queryKey: [BONUS_KEY, "summary"], queryFn: getBonusSummary });
 
-// filters: { page, limit, search, onlyUnpaid }
+// filters: see getBonusEarners
 export const useGetBonusEarners = (filters) =>
     useQuery({ queryKey: [BONUS_KEY, "earners", filters], queryFn: () => getBonusEarners(filters), placeholderData: keepPreviousData });
 
-// filters: { page, limit, earnerId, status }
+// Exports are one-off downloads: mutations, so nothing is cached. kind: "earners" | "entries"
+export const useExportBonus = () =>
+    useMutation({ mutationFn: ({ kind, filters }) => (kind === "entries" ? exportBonusEntries(filters) : exportBonusEarners(filters)) });
+
+// filters: { page, limit, earnerId, status, from, to, dateField }
 export const useGetBonusEntries = (filters, enabled = true) =>
     useQuery({ queryKey: [BONUS_KEY, "entries", filters], queryFn: () => getBonusEntries(filters), placeholderData: keepPreviousData, enabled });
 

@@ -11,6 +11,9 @@ const httpError = (message, statusCode) => {
     return error;
 };
 
+const EARNER_EXPORT_LIMIT = 5000;
+const ENTRY_EXPORT_LIMIT = 20000;
+
 const rupees = (paise) => `₹${(paise / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 
 /**
@@ -203,12 +206,34 @@ class BonusService {
         return bonusRepository.summary();
     }
 
-    listEarners(filters, page, limit) {
+    async listEarners(filters, page, limit) {
+        await this.#assertDownlineAnchor(filters.downlineOf);
         return bonusRepository.findEarnersPaginated(filters, page, limit);
     }
 
     listEntries(filters, page, limit) {
         return bonusRepository.findEntriesPaginated(filters, page, limit);
+    }
+
+    // CSV export of the earners list: { earners, total, totals, truncated, limit }
+    async exportEarners(filters) {
+        await this.#assertDownlineAnchor(filters.downlineOf);
+        const { rows, total, totals } = await bonusRepository.exportEarners(filters, EARNER_EXPORT_LIMIT);
+        return { earners: rows, total, totals, truncated: total > rows.length, limit: EARNER_EXPORT_LIMIT };
+    }
+
+    // CSV export of every bonus line behind the earners list: { entries, total, truncated, limit }
+    async exportEntries(filters) {
+        await this.#assertDownlineAnchor(filters.downlineOf);
+        const { rows, total } = await bonusRepository.exportEntries(filters, ENTRY_EXPORT_LIMIT);
+        return { entries: rows, total, truncated: total > rows.length, limit: ENTRY_EXPORT_LIMIT };
+    }
+
+    // A downline filter on someone outside the network would silently match nobody: say so instead
+    async #assertDownlineAnchor(userId) {
+        if (!userId) return;
+        const { rows } = await query('SELECT 1 FROM network_members WHERE user_id = $1', [String(userId)]);
+        if (!rows[0]) throw httpError('That member is not in the network.', 404);
     }
 
     totalsForUser(userId) {

@@ -21,6 +21,10 @@ async function startServer() {
             console.warn('[Uploads] Cloudinary keys are missing: adding products and profile photos will fail until CLOUDINARY_* is set.');
         }
 
+        if (env.ALLOW_TEST_RESET) {
+            console.warn('[Test reset] ALLOW_TEST_RESET is on: admins can delete every non-admin account from Admin › Test reset.');
+        }
+
         console.log('Connecting to Redis...');
         await redisClient.connect();
         console.log('Redis connected successfully');

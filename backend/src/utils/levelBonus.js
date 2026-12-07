@@ -7,6 +7,8 @@
  *     their own role's amount plus whatever roles below them passed up (compression);
  *   - if nobody holds it, the amount keeps travelling up to the next role that is present.
  * Whatever is still carried after the top role is unallocated (the company keeps it).
+ * A BLOCKED member counts as absent: what they would have earned moves up to the next member above them, who gets
+ * their own amount plus the blocked member's (e.g. rank 3 blocked → rank 2 gets rank 2 + rank 3 amounts).
  *
  * The ranked-role rule (a sponsor always ranks strictly above its members) means the upline holds at most one member
  * per rank, so "the member holding role X" is unique. Roles sharing a rank are walked in name order.

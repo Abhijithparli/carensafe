@@ -19,6 +19,7 @@ import {
     updateNetworkRole,
     updateNetworkTag,
 } from "../../services/Admin/networkService";
+import { blockUser, unblockUser } from "../../services/AdminService";
 
 // Any network change can move members, counts and role / tag usage: everything under this prefix refetches
 const NETWORK_KEY = "admin_network";
@@ -71,3 +72,15 @@ export const useChangeMemberRole = () => useNetworkMutation(changeMemberRole);
 export const useSetMemberTags = () => useNetworkMutation(setMemberTags);
 export const useMoveMember = () => useNetworkMutation(moveMember);
 export const useRemoveMember = () => useNetworkMutation(removeMember);
+
+// Block / unblock a member's login (the same endpoints as User Management). While blocked they earn no level bonus:
+// it goes to the next member above them. Refreshes the network, the user list and the bonus pages.
+const useAccountMutation = (mutationFn) => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn,
+        onSuccess: () => Promise.all([NETWORK_KEY, "admin_users", "admin_bonus"].map((key) => queryClient.invalidateQueries({ queryKey: [key] }))),
+    });
+};
+export const useBlockMember = () => useAccountMutation(blockUser);
+export const useUnblockMember = () => useAccountMutation(unblockUser);

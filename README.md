@@ -123,6 +123,7 @@ Edit `backend/.env`:
 | `REFUND_DESTINATION` | No | `wallet` or `source`; default `wallet` |
 | `WALLET_TOPUP_MIN` | No | Minimum wallet top-up in rupees; default `100` |
 | `WALLET_TOPUP_MAX` | No | Maximum wallet top-up in rupees; default `10000` |
+| `ALLOW_TEST_RESET` | No | `true` adds **Admin › Test reset** (deletes every non-admin account). Testing only; refused with `NODE_ENV=production`. Default `false` |
 
 Generate suitable secrets:
 
@@ -223,7 +224,7 @@ npm run db:migrate                      # Apply pending migrations/*.sql
 npm run create-admin -- --email x@y.z   # Create / promote an admin (password asked interactively)
 npm run db:import-mongo -- --dry-run    # Import data from the old MongoDB (see below)
 npm run reset-users                     # Show what a reset would delete (changes nothing)
-npm run reset-users -- --yes            # Delete every non-admin account and its data (keeps admins, products, roles, tags)
+npm run reset-users -- --yes            # Delete every non-admin account and its data (keeps admins, products, roles, tags, bonus amounts)
 ```
 
 ## Docker setup
@@ -255,8 +256,9 @@ Admins manage a member network from **Admin › Network** and **Admin › Roles 
 
 - **Roles** are ranked (1 = top). A member can only be placed under someone whose role ranks higher.
 - **Tags** are free labels (region, team, …), several per member.
-- **Members** are created by the admin with a login (email + temporary password), a role, a sponsor and tags. They can
-  be moved (with their whole downline), re-ranked, re-tagged or removed (their direct members move up to their sponsor).
+- **Members** are created by the admin with a login (email + temporary password), a role, a sponsor and tags. In the
+  member's **Manage** tab they can be re-ranked, re-tagged, given a new sponsor (**Change sponsor**, the whole team moves
+  with them), **blocked / unblocked**, or removed (their direct members move up to their sponsor).
 - Members log in on the storefront and see **Profile › My Network** (their sponsor, team size and downline tree).
   Network accounts can't purchase yet: cart, checkout and wallet top-ups answer 403.
 
@@ -269,9 +271,16 @@ device for 30 days.
 **Level bonus.** In **Level Bonus**, set a ₹ amount per unit for each upline role on each product. When a referred
 customer's order is confirmed, the nearest member of each role in their upline is credited (to their wallet) that amount
 × quantity; a role nobody in the upline holds passes its amount up to the next role that is present (dynamic
-compression), and whatever is left above the top member stays with the company. **Bonus Payouts** shows what each
+compression), and whatever is left above the top member stays with the company. A **blocked** member counts as absent:
+the next member above them gets their own amount plus the blocked member's (e.g. rank 3 blocked → rank 2 gets the rank 2
+and rank 3 amounts; nobody left above → the company keeps it). **Bonus Payouts** shows what each
 member is owed; **Mark as paid** settles their full unpaid amount (pay them outside the app). Bonuses are not reversed if
 an order is later cancelled or returned.
+
+**Test reset.** With `ALLOW_TEST_RESET=true` in `backend/.env` (and `NODE_ENV=development`), **Admin › Test reset**
+shows what would be deleted and, after you type `RESET`, deletes every customer and network account with their orders,
+payments, wallets, bonuses, payouts and network places. Admin accounts, products, roles, tags and bonus amounts stay. The
+menu entry is hidden and the API refuses (403) while the flag is off; the API won't start with the flag on in production.
 
 The tree is stored as a nested set in PostgreSQL (`backend/migrations/002_network.sql`), so whole-downline and upline
 queries are single range scans; tree edits are serialized with a database lock.
@@ -291,41 +300,120 @@ MONGO_URI="mongodb+srv://..." npm run db:import-mongo                # import (o
 It refuses to import into a database that already has users or orders (`--force` overrides). Rows that violate a
 constraint (e.g. an invalid legacy phone number) are skipped and listed.
 
-## Production notes
+## Deploying to a server
 
-Before production:
+A single Linux server (Ubuntu 24.04, 2 GB RAM or more) runs everything: the API, PostgreSQL and Redis in Docker, and a
+reverse proxy (Caddy below; nginx works the same way) that serves the website and adds HTTPS. Example names:
+`carensafe.example.com` for the website and `api.carensafe.example.com` for the API. Use two subdomains of the **same
+domain**: the login cookie is `SameSite=Strict` and only works within one site.
 
-1. Replace all test credentials and use production PostgreSQL and Redis instances (managed PostgreSQL: `DB_SSL=true`).
-2. Set secure, unique JWT secrets.
-3. Replace Razorpay test keys with live keys.
-4. Configure `RAZORPAY_WEBHOOK_SECRET` and register the backend webhook URL.
-5. Set `FRONTEND_URL` to the exact production frontend origin.
-6. Set `VITE_API_BASE_URL` to the production API URL, including `/api`.
-7. Configure HTTPS and correct cookie, CORS, and proxy settings (`TRUST_PROXY` = your reverse proxy).
-8. Use a production process manager or container platform.
-9. Restrict PostgreSQL, Redis, and provider credentials to the smallest required access; never expose ports 5432 / 6379 publicly.
+### 1. Server and DNS
 
-Example Razorpay webhook route:
-
-```text
-https://your-api-domain.example/api/payments/razorpay/webhook
+```bash
+# Docker Engine + Compose plugin: https://docs.docker.com/engine/install/ubuntu/
+sudo apt install -y caddy git            # Caddy: https://caddyserver.com/docs/install
+sudo ufw allow OpenSSH && sudo ufw allow 80 && sudo ufw allow 443 && sudo ufw enable
 ```
 
-Build the frontend:
+Point two DNS `A` records (`carensafe.example.com`, `api.carensafe.example.com`) at the server's IP. Docker publishes
+the API, database and Redis on `127.0.0.1` only, so nothing but Caddy is reachable from outside.
+
+### 2. Code and secrets
+
+```bash
+git clone <your repository> /opt/carensafe && cd /opt/carensafe
+cp .env.example .env                     # Compose: NODE_ENV=production, POSTGRES_PASSWORD, REDIS_PASSWORD
+cp backend/.env.example backend/.env     # the API's settings (below)
+chmod 600 .env backend/.env
+openssl rand -hex 32                     # run once per password
+openssl rand -hex 48                     # run twice: JWT_ACCESS_SECRET and JWT_REFRESH_SECRET (different values)
+```
+
+`backend/.env` on a server:
+
+| Setting | Value |
+|---|---|
+| `FRONTEND_URL` | `https://carensafe.example.com` (exact, no trailing slash) |
+| `TRUST_PROXY` | `1` (one reverse proxy in front) |
+| `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | two different `openssl rand -hex 48` values |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | required in production (OTP and contact emails) |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | live keys (`rzp_live_…`) when taking real payments |
+| `RAZORPAY_WEBHOOK_SECRET` | the secret you set on the webhook (step 5) |
+| `CLOUDINARY_*` | needed to add products and profile photos |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional, for Google sign-in |
+| `ALLOW_TEST_RESET` | `false` (the API refuses to start with `true` in production) |
+
+`DATABASE_URL`, `REDIS_URL` and `REDIS_PASSWORD` in `backend/.env` are ignored in Docker: the stack passes the
+database and Redis settings from the root `.env`. A test / staging server that should have **Test reset** sets
+`NODE_ENV=development` in the root `.env` and `ALLOW_TEST_RESET=true` in `backend/.env` (development also prints OTPs to
+the log when SMTP isn't set).
+
+### 3. Start the API and create an admin
+
+```bash
+docker compose up -d --build             # migrations run on start
+docker compose ps                        # backend, postgres, redis: healthy
+curl http://127.0.0.1:3000/health        # {"status":"ok"}
+docker compose exec backend node scripts/create-admin.js --email you@example.com --first-name You
+```
+
+### 4. Build the website
+
+Build on the server (Node.js 24) or on your machine and copy `dist/` over:
 
 ```bash
 cd frontend
-npm ci
-npm run build
+cp .env.example .env                     # VITE_API_BASE_URL=https://api.carensafe.example.com/api (+ optional keys)
+npm ci --legacy-peer-deps
+npm run build                            # VITE_* values are baked in here: rebuild after changing them
+sudo mkdir -p /var/www/carensafe && sudo cp -r dist/. /var/www/carensafe/
 ```
 
-Deploy the generated `frontend/dist/` directory to a static host and configure SPA fallback so application routes serve `index.html`.
+`/etc/caddy/Caddyfile` (HTTPS certificates are automatic):
 
-Build the backend runtime image:
+```caddyfile
+carensafe.example.com {
+    root * /var/www/carensafe
+    encode gzip
+    try_files {path} /index.html
+    file_server
+}
+
+api.carensafe.example.com {
+    reverse_proxy 127.0.0.1:3000
+}
+```
 
 ```bash
-docker compose build backend
+sudo systemctl reload caddy
 ```
+
+Open `https://carensafe.example.com/admin/login` and sign in with the admin account.
+
+### 5. Razorpay webhook
+
+In the Razorpay dashboard add a webhook to `https://api.carensafe.example.com/api/payments/razorpay/webhook` with a
+secret of your choice, put the same secret in `RAZORPAY_WEBHOOK_SECRET`, and restart: `docker compose up -d backend`.
+See `backend/docs/PAYMENTS.md` for the events to enable and going live.
+
+### 6. Updating, backups, logs
+
+```bash
+cd /opt/carensafe && git pull
+docker compose up -d --build                                    # API (migrations run on start)
+cd frontend && npm ci --legacy-peer-deps && npm run build && sudo cp -r dist/. /var/www/carensafe/
+
+# Daily database backup (keep copies off the server too)
+docker compose exec -T postgres pg_dump -U carensafe -Fc carensafe > backup-$(date +%F).dump
+# Restore into an empty database
+docker compose exec -T postgres pg_restore -U carensafe -d carensafe --clean < backup-2026-12-01.dump
+
+docker compose logs -f backend                                  # API logs
+```
+
+Checklist before real customers: live Razorpay keys and webhook, SMTP working (try a signup), `FRONTEND_URL` and
+`VITE_API_BASE_URL` on HTTPS, `TRUST_PROXY=1`, `ALLOW_TEST_RESET=false`, backups scheduled, and the `.env` files kept
+private (never commit them).
 
 ## Troubleshooting
 
