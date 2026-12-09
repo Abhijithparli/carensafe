@@ -8,6 +8,7 @@ import { GoogleOAuthProvider } from '@react-oauth/google'
 import { store, persistor } from './store/store'
 import './index.css'
 import App from './App.jsx'
+import SessionRestore from './routes/SessionRestore.jsx'
 
 const queryClient = new QueryClient()
 
@@ -21,17 +22,19 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
-        <QueryClientProvider client={queryClient}>
-          <BrowserRouter>
-            {googleClientId ? (
-              <GoogleOAuthProvider clientId={googleClientId}>
+        <SessionRestore>
+          <QueryClientProvider client={queryClient}>
+            <BrowserRouter>
+              {googleClientId ? (
+                <GoogleOAuthProvider clientId={googleClientId}>
+                  <App />
+                </GoogleOAuthProvider>
+              ) : (
                 <App />
-              </GoogleOAuthProvider>
-            ) : (
-              <App />
-            )}
-          </BrowserRouter>
-        </QueryClientProvider>
+              )}
+            </BrowserRouter>
+          </QueryClientProvider>
+        </SessionRestore>
       </PersistGate>
     </Provider>
   </StrictMode>,

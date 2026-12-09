@@ -25,10 +25,13 @@ export const FRONTEND_ROUTES = {
   ORDERS: "/profile/orders",
   PROFILE_ADDRESSES: "/profile/addresses",
   WALLET: "/profile/wallet",
+  MY_NETWORK: "/profile/network", // network (MLM) accounts only
+  REFERRAL: "/r/:code", // affiliate links: remembers the code, then signup
 
   // Admin Routes
   ADMIN_LOGIN: "/admin/login",
   ADMIN_DASHBOARD: "/admin/dashboard",
+  ADMIN_INSIGHTS: "/admin/insights",
   ADMIN_USERS: "/admin/users",
   ADMIN_PRODUCTS: "/admin/products",
   ADMIN_ADD_PRODUCTS: "/admin/add-products",
@@ -36,6 +39,11 @@ export const FRONTEND_ROUTES = {
   ADMIN_ORDER_DETAIL: "/admin/orders/:id", // build links with adminOrderDetailPath()
   ADMIN_RETURNS: "/admin/returns",
   ADMIN_SALES_REPORTS: "/admin/sales-reports",
+  ADMIN_NETWORK: "/admin/network",
+  ADMIN_NETWORK_SETTINGS: "/admin/roles-tags",
+  ADMIN_LEVEL_BONUS: "/admin/level-bonus",
+  ADMIN_BONUS_PAYOUTS: "/admin/bonus-payouts",
+  ADMIN_TEST_RESET: "/admin/test-reset",
 };
 
 // "/shop" or "/shop?combo=true" etc. (the shop keeps its filters in the URL)

@@ -5,8 +5,10 @@ const addressRepository = require('../../../repositories/user/address.repository
 const paymentRepository = require('../../../repositories/user/payment.repository');
 const cartService = require('../cart/cart.service');
 const walletService = require('../wallet/wallet.service');
+const bonusService = require('../../network/bonus.service');
 const { withTransaction } = require('../../../utils/transaction');
 const env = require('../../../config/envValidation');
+const { isUniqueViolation } = require('../../../db');
 const {
     RETURN_WINDOW_DAYS,
     USER_CANCELLABLE_STATUSES,
@@ -31,7 +33,6 @@ const {
 const DAY_MS = 24 * 60 * 60 * 1000;
 const ORDER_NUMBER_ATTEMPTS = 5;
 const PLACE_ORDER_ATTEMPTS = 3;
-const DUPLICATE_KEY_ERROR = 11000;
 // Razorpay's smallest payment: ₹1
 const MIN_ONLINE_PAISE = 100;
 
@@ -245,18 +246,18 @@ class OrderService {
                     }
                     // Online orders keep the cart until the payment is captured
                     if (!isOnline) await cartRepository.clear(userId, session);
+                    // COD / wallet orders are confirmed now: the upline's level bonus is paid in this transaction
+                    if (!isOnline) await bonusService.awardForOrder(created, session);
                     return created;
                 });
                 return { order, isReplay: false };
             } catch (error) {
-                if (error.code === DUPLICATE_KEY_ERROR) {
-                    // The same checkout attempt raced in another request: hand back the order it created
-                    if (error.keyPattern?.idempotencyKey) {
-                        const again = await orderRepository.findByIdempotencyKey(userId, idempotencyKey);
-                        if (again) return { order: again, isReplay: true };
-                    }
-                    if (error.keyPattern?.orderNumber && attempt < PLACE_ORDER_ATTEMPTS) continue;
+                // The same checkout attempt raced in another request: hand back the order it created
+                if (isUniqueViolation(error, 'orders_user_idempotency_key_idx')) {
+                    const again = await orderRepository.findByIdempotencyKey(userId, idempotencyKey);
+                    if (again) return { order: again, isReplay: true };
                 }
+                if (isUniqueViolation(error, 'orders_order_number_key') && attempt < PLACE_ORDER_ATTEMPTS) continue;
                 throw error;
             }
         }
@@ -300,18 +301,16 @@ class OrderService {
             order._id,
             order.updatedAt,
             {
-                $set: {
-                    items,
-                    orderStatus: status,
-                    paymentStatus: walletBack > 0 ? 'refunded' : 'failed',
-                    'payment.refundedWalletPaise': paid.walletPaise,
-                    pricing: {
-                        ...recalculatePricing(order.pricing, items),
-                        refundedAmount: (order.pricing.refundedAmount || 0) + walletBack / 100
-                    },
-                    cancelledAt: now
+                items,
+                orderStatus: status,
+                paymentStatus: walletBack > 0 ? 'refunded' : 'failed',
+                payment: { refundedWalletPaise: paid.walletPaise },
+                pricing: {
+                    ...recalculatePricing(order.pricing, items),
+                    refundedAmount: (order.pricing.refundedAmount || 0) + walletBack / 100
                 },
-                $push: { statusHistory: { $each: history } }
+                cancelledAt: now,
+                history
             },
             session
         );
@@ -325,16 +324,18 @@ class OrderService {
             order._id,
             order.updatedAt,
             {
-                $set: { orderStatus: 'confirmed', paymentStatus: 'paid', 'razorpay.paymentId': razorpayPaymentId },
-                $unset: { expiresAt: '' },
-                $push: {
-                    statusHistory: { status: 'confirmed', note: `Payment received${method ? ` (${method})` : ''}`, by: 'system', at: new Date() }
-                }
+                orderStatus: 'confirmed',
+                paymentStatus: 'paid',
+                razorpay: { paymentId: razorpayPaymentId },
+                expiresAt: null,
+                history: [{ status: 'confirmed', note: `Payment received${method ? ` (${method})` : ''}`, by: 'system', at: new Date() }]
             },
             session
         );
         if (!saved) throw changedMeanwhile();
         await cartRepository.removePurchased(order.user, order.items, session);
+        // Paid online: the upline's level bonus is paid in the same transaction
+        await bonusService.awardForOrder(saved, session);
         return saved;
     }
 
@@ -368,37 +369,38 @@ class OrderService {
         }
 
         const now = new Date();
-        const items = order.items.map((item) => ({ ...item, status: 'active', cancellation: undefined }));
+        const items = order.items.map((item) => ({ ...item, status: 'active', cancellation: null }));
         const shipping = Math.max(0, (paid.walletPaise + paid.onlinePaise) / 100 - sum(items.map((item) => item.lineTotal)) + (order.pricing.discount || 0));
         const saved = await orderRepository.updateIfUnchanged(
             order._id,
             order.updatedAt,
             {
-                $set: {
-                    items,
-                    orderStatus: 'confirmed',
-                    paymentStatus: 'paid',
-                    'razorpay.paymentId': razorpayPaymentId,
-                    'payment.refundedWalletPaise': 0,
-                    pricing: {
-                        ...recalculatePricing({ ...order.pricing, shipping }, items),
-                        refundedAmount: Math.max(0, (order.pricing.refundedAmount || 0) - paid.walletPaise / 100)
-                    }
+                items,
+                orderStatus: 'confirmed',
+                paymentStatus: 'paid',
+                razorpay: { paymentId: razorpayPaymentId },
+                payment: { refundedWalletPaise: 0 },
+                pricing: {
+                    ...recalculatePricing({ ...order.pricing, shipping }, items),
+                    refundedAmount: Math.max(0, (order.pricing.refundedAmount || 0) - paid.walletPaise / 100)
                 },
-                $unset: { cancelledAt: '', expiresAt: '' },
-                $push: {
-                    statusHistory: {
+                cancelledAt: null,
+                expiresAt: null,
+                history: [
+                    {
                         status: 'confirmed',
                         note: `Payment received after the payment window${method ? ` (${method})` : ''}; order restored`,
                         by: 'system',
                         at: now
                     }
-                }
+                ]
             },
             session
         );
         if (!saved) throw changedMeanwhile();
         await cartRepository.removePurchased(order.user, order.items, session);
+        // Restored and paid: level bonus (idempotent, so nothing is paid twice)
+        await bonusService.awardForOrder(saved, session);
         return saved;
     }
 
@@ -510,20 +512,15 @@ class OrderService {
     async recordPaymentRefund(paymentId, refund, session, { countAmount = true } = {}) {
         const updated = await paymentRepository.pushRefundIfAbsent(paymentId, refund, session, { countAmount });
         if (countAmount && updated && ['captured', 'partially_refunded'].includes(updated.status)) {
-            await paymentRepository.updateById(
-                paymentId,
-                { $set: { status: updated.refundedPaise >= updated.amount ? 'refunded' : 'partially_refunded' } },
-                session
-            );
+            await paymentRepository.setStatus(paymentId, updated.refundedPaise >= updated.amount ? 'refunded' : 'partially_refunded', session);
         }
         return updated;
     }
 
     // status: one of STATUS_GROUPS (active / delivered / cancelled / returns) or omitted for all
     async getMyOrders(userId, { page, limit, status }) {
-        const filter = { user: userId };
-        if (status) filter.orderStatus = { $in: STATUS_GROUPS[status] };
-        const result = await orderRepository.findPaginated(filter, page, limit);
+        const filters = { userId, ...(status && { orderStatuses: STATUS_GROUPS[status] }) };
+        const result = await orderRepository.findPaginated(filters, page, limit);
         return { ...result, data: result.data.map(toCustomerOrder) };
     }
 
@@ -602,8 +599,7 @@ class OrderService {
                 finalItems = items.map((item) => (refund.byItem[String(item._id)] ? { ...item, refund: refund.byItem[String(item._id)] } : item));
                 pricing = { ...pricing, refundedAmount: (order.pricing.refundedAmount || 0) + refund.totalPaise / 100 };
                 paymentStatus = paymentStatusAfterRefund(finalItems);
-                extra['payment.refundedWalletPaise'] = refund.refundedWalletPaise;
-                extra['payment.refundedOnlinePaise'] = refund.refundedOnlinePaise;
+                extra.payment = { refundedWalletPaise: refund.refundedWalletPaise, refundedOnlinePaise: refund.refundedOnlinePaise };
                 if (refund.historyEntry) history.push(refund.historyEntry);
             }
 
@@ -611,15 +607,13 @@ class OrderService {
                 order._id,
                 order.updatedAt,
                 {
-                    $set: {
-                        items: finalItems,
-                        orderStatus,
-                        pricing,
-                        paymentStatus,
-                        ...extra,
-                        ...(isFullyCancelled && { cancelledAt: now })
-                    },
-                    $push: { statusHistory: { $each: history } }
+                    items: finalItems,
+                    orderStatus,
+                    pricing,
+                    paymentStatus,
+                    ...extra,
+                    ...(isFullyCancelled && { cancelledAt: now }),
+                    history
                 },
                 session
             );
@@ -663,8 +657,9 @@ class OrderService {
         const what = itemId ? `Return requested for ${targets[0].name}` : 'Return requested for the order';
 
         const saved = await orderRepository.updateIfUnchanged(order._id, order.updatedAt, {
-            $set: { items, orderStatus: statusAfterReturns(items) },
-            $push: { statusHistory: { status: 'return_requested', note: `${what} (size mismatch)${note ? `: ${note}` : ''}`, by: 'user', at: now } }
+            items,
+            orderStatus: statusAfterReturns(items),
+            history: [{ status: 'return_requested', note: `${what} (size mismatch)${note ? `: ${note}` : ''}`, by: 'user', at: now }]
         });
         if (!saved) throw changedMeanwhile();
         return toCustomerOrder(saved);

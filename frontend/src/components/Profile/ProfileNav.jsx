@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, LogOut, MapPin, Package, User, Wallet } from "lucide-react";
+import { useSelector } from "react-redux";
+import { LayoutDashboard, LogOut, MapPin, Network, Package, User, Wallet } from "lucide-react";
 import { FRONTEND_ROUTES } from "../../constants/frontendRoutes";
 import { FOCUS_RING } from "../../constants/customerTheme";
 
@@ -9,6 +10,8 @@ const TABS = [
   { label: "My Orders", icon: Package, to: FRONTEND_ROUTES.ORDERS },
   { label: "My Addresses", icon: MapPin, to: FRONTEND_ROUTES.PROFILE_ADDRESSES },
   { label: "Wallet", icon: Wallet, to: FRONTEND_ROUTES.WALLET },
+  // Network (MLM) accounts only
+  { label: "My Network", icon: Network, to: FRONTEND_ROUTES.MY_NETWORK, networkOnly: true },
 ];
 
 // Full class strings per variant and state
@@ -36,11 +39,13 @@ const STYLES = {
  */
 const ProfileNav = ({ variant = "sidebar", onLogout }) => {
   const styles = STYLES[variant];
+  const isNetwork = useSelector((state) => state.auth.user?.accountType === "network");
+  const tabs = TABS.filter((tab) => !tab.networkOnly || isNetwork);
 
   return (
     <nav aria-label="Account">
       <ul className={styles.list}>
-        {TABS.map(({ label, icon: Icon, to, end }) => (
+        {tabs.map(({ label, icon: Icon, to, end }) => (
           <li key={to}>
             <NavLink to={to} end={end} className={({ isActive }) => `${styles.link} ${isActive ? styles.active : styles.idle}`}>
               <Icon size={variant === "sidebar" ? 18 : 16} aria-hidden="true" />

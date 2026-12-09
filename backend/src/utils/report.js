@@ -12,8 +12,8 @@ const UNPLACED_STATUSES = ['pending_payment', 'payment_failed', 'payment_expired
 
 const REPORT_PERIODS = ['daily', 'weekly', 'monthly', 'yearly', 'custom'];
 
-// Chart bucket per unit: $dateToString format + how to step to the next bucket
-const BUCKET_FORMATS = { hour: '%Y-%m-%dT%H', day: '%Y-%m-%d', month: '%Y-%m' };
+// Chart bucket per unit: PostgreSQL to_char format (keys like 2026-11-30T14, 2026-11-30, 2026-11)
+const BUCKET_FORMATS = { hour: 'YYYY-MM-DD"T"HH24', day: 'YYYY-MM-DD', month: 'YYYY-MM' };
 
 // A Date whose UTC fields read as India wall-clock time (and back)
 const toIst = (date) => new Date(date.getTime() + IST_OFFSET_MS);
@@ -40,7 +40,7 @@ const parseIstDay = (value) => {
 
 const pad = (value) => String(value).padStart(2, '0');
 
-// The bucket key $dateToString produces for `date` (same formats as BUCKET_FORMATS)
+// The bucket key to_char produces for `date` (same formats as BUCKET_FORMATS)
 const bucketKey = (date, unit) => {
     const shifted = toIst(date);
     const day = `${shifted.getUTCFullYear()}-${pad(shifted.getUTCMonth() + 1)}-${pad(shifted.getUTCDate())}`;

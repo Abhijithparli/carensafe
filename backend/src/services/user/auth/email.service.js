@@ -1,5 +1,7 @@
 const transporter = require("../../../config/mail");
 
+const isProduction = () => (process.env.NODE_ENV || '').trim() === 'production';
+
 const sendTestEmail = async () => {
     const mailOptions = {
         from: process.env.SMTP_FROM || process.env.EMAIL_FROM,
@@ -15,8 +17,10 @@ const sendTestEmail = async () => {
 
 const sendOtpEmail = async (email, otp) => {
     try {
-        // Local development without SMTP: the code is only printed here (never logged when real email is set up)
+        // Local development without SMTP only: the code is printed here. Production refuses to start without SMTP
+        // (envValidation) and never takes this path, so OTPs never reach production logs.
         if (!process.env.SMTP_USER) {
+            if (isProduction()) throw new Error('SMTP is not configured.');
             console.log(`[Mock Email] SMTP_USER not set, skipping real email send. OTP for ${email}: ${otp}`);
             return;
         }
@@ -58,7 +62,7 @@ const sendOtpEmail = async (email, otp) => {
         console.log(`[Email] OTP sent to ${email}, messageId: ${info.messageId}`);
     } catch (error) {
         console.error('[Email Error] Failed to send OTP email:', error);
-        throw new Error('Failed to send verification email.');
+        throw Object.assign(new Error('Failed to send verification email. Please try again.'), { statusCode: 502 });
     }
 };
 

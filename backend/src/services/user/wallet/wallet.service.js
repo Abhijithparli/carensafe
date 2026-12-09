@@ -1,8 +1,7 @@
 const walletRepository = require('../../../repositories/user/wallet.repository');
 const { withTransaction } = require('../../../utils/transaction');
 const env = require('../../../config/envValidation');
-
-const DUPLICATE_KEY_ERROR = 11000;
+const { isUniqueViolation } = require('../../../db');
 
 const httpError = (message, statusCode) => {
     const error = new Error(message);
@@ -38,9 +37,7 @@ class WalletService {
 
     // type: 'credit' | 'debit' | '' (all)
     getTransactions(userId, { page, limit, type }) {
-        const filter = { user: userId };
-        if (type) filter.type = type;
-        return walletRepository.findTransactionsPaginated(filter, page, limit);
+        return walletRepository.findTransactionsPaginated({ userId, type: type || undefined }, page, limit);
     }
 
     credit(params, session) {
@@ -91,7 +88,7 @@ class WalletService {
         } catch (error) {
             // Two requests raced past the lookup: the unique key stopped the second one (its transaction is aborted,
             // so its balance change never happened). Outside a caller's transaction we can return the winner.
-            if (error.code === DUPLICATE_KEY_ERROR && !session) {
+            if (isUniqueViolation(error, 'wallet_transactions_idempotency_key_key') && !session) {
                 const existing = await walletRepository.findTransactionByKey(idempotencyKey);
                 if (existing) return { transaction: existing, alreadyApplied: true };
             }

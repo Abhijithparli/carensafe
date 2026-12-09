@@ -6,6 +6,8 @@ const redisUtil = require('../../../utils/redis');
 const jwtUtil = require('../../../utils/jwt');
 const googleUtil = require('../../../utils/google');
 const emailService = require('./email.service');
+const referralService = require('../../network/referral.service');
+const { isUniqueViolation } = require('../../../db');
 
 const RESET_OTP_TTL = 300; // seconds, same as the signup OTP
 const RESET_COOLDOWN = 30; // seconds between "send code" requests
@@ -46,8 +48,10 @@ const blacklistUntilExpiry = async (token, exp, value) => {
 };
 
 class AuthService {
-    async signup({ firstName, lastName, email, password, phone }) {
+    async signup({ firstName, lastName, email, password, phone, referralCode }) {
         const normalizedEmail = email.trim().toLowerCase();
+        // A referral code must belong to an active referrer (checked again when the account is created)
+        const usableReferralCode = await referralService.assertUsableCode(referralCode);
 
         // 1. Check if user already exists in DB
         const existingUser = await userRepository.findByEmail(normalizedEmail);
@@ -70,13 +74,13 @@ class AuthService {
             email: normalizedEmail,
             hashedPassword,
             phone: phone ? phone.trim() : undefined,
+            referralCode: usableReferralCode || undefined,
             otp
         };
 
-        // Wrong codes are counted in the same record, so they share its 5-minute window
-        await redisUtil.setEx(signupKey(normalizedEmail), SIGNUP_OTP_TTL, {
+        // Wrong codes are counted against the record (atomically, see redisUtil.checkOtp) and share its 5-minute window
+        await redisUtil.setOtpRecord(signupKey(normalizedEmail), SIGNUP_OTP_TTL, {
             ...signupData,
-            attempts: 0,
             expiresAt: Date.now() + SIGNUP_OTP_TTL * 1000
         });
         await redisUtil.setEx(signupCooldownKey(normalizedEmail), SIGNUP_RESEND_COOLDOWN, 1);
@@ -102,10 +106,9 @@ class AuthService {
         }
 
         const otp = otpUtil.generateOtp();
-        await redisUtil.setEx(signupKey(normalizedEmail), SIGNUP_OTP_TTL, {
+        await redisUtil.setOtpRecord(signupKey(normalizedEmail), SIGNUP_OTP_TTL, {
             ...signupData,
             otp,
-            attempts: 0,
             expiresAt: Date.now() + SIGNUP_OTP_TTL * 1000
         });
         await redisUtil.setEx(signupCooldownKey(normalizedEmail), SIGNUP_RESEND_COOLDOWN, 1);
@@ -122,53 +125,49 @@ class AuthService {
         const normalizedEmail = email.trim().toLowerCase();
         const redisKey = signupKey(normalizedEmail);
 
-        // 1. Get temporary data from Redis
-        const signupData = await redisUtil.get(redisKey);
-        if (!signupData) {
-            const error = new Error('OTP expired or signup session not found.');
-            error.statusCode = 400;
-            throw error;
+        // 1. Check the code atomically: a right code is consumed (single use); wrong codes count against the same
+        // 5-minute window (never extended) and the 3rd wrong one ends the signup
+        const check = await redisUtil.checkOtp(redisKey, otp, MAX_SIGNUP_ATTEMPTS);
+        if (check.status === 'missing') {
+            throw httpError('OTP expired or signup session not found.', 400);
         }
-
-        // 2. Wrong code: counted against the same 5-minute window (never extended); the 3rd wrong one ends the signup
-        if (signupData.otp !== otp) {
-            const attempts = (signupData.attempts || 0) + 1;
-            const secondsLeft = Math.ceil(((signupData.expiresAt || 0) - Date.now()) / 1000);
-            if (attempts >= MAX_SIGNUP_ATTEMPTS || secondsLeft <= 0) {
-                await redisUtil.delete(redisKey);
-                throw httpError('Too many incorrect attempts. Session invalidated, please sign up again.', 403);
-            }
-            await redisUtil.setEx(redisKey, secondsLeft, { ...signupData, attempts });
-            const left = MAX_SIGNUP_ATTEMPTS - attempts;
+        if (check.status === 'locked') {
+            throw httpError('Too many incorrect attempts. Session invalidated, please sign up again.', 403);
+        }
+        if (check.status === 'wrong') {
+            const left = check.attemptsLeft;
             throw httpError(`Invalid OTP. You have ${left} ${left === 1 ? 'attempt' : 'attempts'} left.`, 400);
         }
+        const signupData = check.record;
 
-        // 3. OTP is correct, double check DB
-        const existingUser = await userRepository.findByEmail(normalizedEmail);
-        if (existingUser) {
-            await redisUtil.delete(redisKey);
-            const error = new Error('User with this email already exists.');
-            error.statusCode = 409;
+        // 2. OTP is correct, double check the database
+        if (await userRepository.existsByEmail(normalizedEmail)) {
+            throw httpError('User with this email already exists.', 409);
+        }
+
+        // 3. Create the user
+        let newUser;
+        try {
+            newUser = await userRepository.create({
+                firstName: signupData.firstName,
+                lastName: signupData.lastName,
+                email: signupData.email,
+                password: signupData.hashedPassword,
+                phone: signupData.phone,
+                isAdmin: false
+            });
+        } catch (error) {
+            if (isUniqueViolation(error, 'users_email_key')) throw httpError('User with this email already exists.', 409);
             throw error;
         }
 
-        // 4. Create user in MongoDB
-        const newUser = await userRepository.create({
-            firstName: signupData.firstName,
-            lastName: signupData.lastName,
-            email: signupData.email,
-            password: signupData.hashedPassword,
-            phone: signupData.phone,
-            isAdmin: false
-        });
-
-        // 5. Delete Redis temporary data
-        await redisUtil.delete(redisKey);
         await redisUtil.delete(signupCooldownKey(normalizedEmail));
 
-        const userResponse = newUser.toObject();
-        delete userResponse.password;
+        // Referred signup: recorded and placed under the referrer (best effort, never fails the signup)
+        const referral = signupData.referralCode ? await referralService.applyReferral(newUser._id, signupData.referralCode) : null;
 
+        const { password, tokensValidAfter, googleId, referralCode, ...userResponse } = newUser;
+        if (referral?.referred) userResponse.referredBy = referral.referrerId;
         return userResponse;
     }
 
@@ -219,14 +218,16 @@ class AuthService {
                 lastName: user.lastName,
                 email: user.email,
                 avatarUrl: user.avatarUrl,
-                isAdmin: user.isAdmin
+                isAdmin: user.isAdmin,
+                accountType: user.accountType || 'customer'
             },
             accessToken,
             refreshToken
         };
     }
 
-    async googleLogin(code) {
+    // referralCode: only used when this creates a NEW account (an unusable code is ignored here)
+    async googleLogin(code, referralCode) {
         // Only the verified id_token payload is trusted, never profile data from the client
         const payload = await googleUtil.verifyGoogleCode(code);
 
@@ -281,6 +282,7 @@ class AuthService {
                 avatarUrl: payload.picture,
                 isAdmin: false
             });
+            if (referralCode) await referralService.applyReferral(user._id, referralCode);
         }
 
         const accessToken = jwtUtil.generateAccessToken(user);
@@ -293,7 +295,8 @@ class AuthService {
                 lastName: user.lastName,
                 email: user.email,
                 avatarUrl: user.avatarUrl,
-                isAdmin: user.isAdmin
+                isAdmin: user.isAdmin,
+                accountType: user.accountType || 'customer'
             },
             accessToken,
             refreshToken
@@ -400,9 +403,8 @@ class AuthService {
         const user = await userRepository.findByEmail(normalizedEmail);
         if (user && !user.isAdmin && !user.isBlocked) {
             const otp = otpUtil.generateOtp();
-            await redisUtil.setEx(resetOtpKey(normalizedEmail), RESET_OTP_TTL, {
+            await redisUtil.setOtpRecord(resetOtpKey(normalizedEmail), RESET_OTP_TTL, {
                 otp,
-                attempts: 0,
                 expiresAt: Date.now() + RESET_OTP_TTL * 1000
             });
             await emailService.sendOtpEmail(normalizedEmail, otp);
@@ -415,31 +417,15 @@ class AuthService {
     // 5-minute window; the 3rd wrong one ends it.
     async verifyResetOtp(email, otp) {
         const normalizedEmail = email.trim().toLowerCase();
-        const key = resetOtpKey(normalizedEmail);
-        const pending = await redisUtil.get(key);
-        if (!pending) {
-            const error = new Error('The code has expired. Please request a new one.');
-            error.statusCode = 400;
-            throw error;
+        // Atomic check: concurrent guesses can't exceed the limit or use the same code twice
+        const check = await redisUtil.checkOtp(resetOtpKey(normalizedEmail), otp, MAX_RESET_ATTEMPTS);
+        if (check.status === 'missing') throw httpError('The code has expired. Please request a new one.', 400);
+        if (check.status === 'locked') throw httpError('Too many incorrect attempts. Please request a new code.', 400);
+        if (check.status === 'wrong') {
+            const left = check.attemptsLeft;
+            throw httpError(`Invalid code. You have ${left} ${left === 1 ? 'attempt' : 'attempts'} left.`, 400);
         }
 
-        if (pending.otp !== otp) {
-            const attempts = pending.attempts + 1;
-            const secondsLeft = Math.ceil((pending.expiresAt - Date.now()) / 1000);
-            if (attempts >= MAX_RESET_ATTEMPTS || secondsLeft <= 0) {
-                await redisUtil.delete(key);
-                const error = new Error('Too many incorrect attempts. Please request a new code.');
-                error.statusCode = 400;
-                throw error;
-            }
-            await redisUtil.setEx(key, secondsLeft, { ...pending, attempts });
-            const left = MAX_RESET_ATTEMPTS - attempts;
-            const error = new Error(`Invalid code. You have ${left} ${left === 1 ? 'attempt' : 'attempts'} left.`);
-            error.statusCode = 400;
-            throw error;
-        }
-
-        await redisUtil.delete(key);
         const resetToken = crypto.randomBytes(32).toString('hex');
         await redisUtil.setEx(resetTokenKey(resetToken), RESET_TOKEN_TTL, { email: normalizedEmail });
         return { resetToken, expiresIn: RESET_TOKEN_TTL };
@@ -447,9 +433,9 @@ class AuthService {
 
     // Step 3: sets the new password (or the first one, for Google-only accounts) and burns the token
     async resetPassword(resetToken, password) {
-        const key = resetTokenKey(resetToken);
-        const session = await redisUtil.get(key);
-        const user = session ? await userRepository.findByEmail(session.email) : null;
+        // Single use: the token is taken out of Redis atomically, so two concurrent resets can't both use it
+        const session = await redisUtil.getAndDelete(resetTokenKey(resetToken));
+        const user = session?.email ? await userRepository.findByEmail(session.email) : null;
         if (!user || user.isBlocked || user.isAdmin) {
             const error = new Error('Your reset session has expired. Please start again.');
             error.statusCode = 400;
@@ -459,7 +445,6 @@ class AuthService {
         const hashedPassword = await passwordUtil.hash(password);
         // Every device logged in before the reset is logged out (a stolen session doesn't survive it)
         await userRepository.updateById(user._id, { password: hashedPassword, tokensValidAfter: nowToTheSecond() });
-        await redisUtil.delete(key);
 
         return { email: user.email };
     }
@@ -490,6 +475,7 @@ class AuthService {
         if (issuedBeforeRevocation(user, issuedAt)) {
             throw httpError('Your session has ended. Please log in again.', 401);
         }
+        return { accountType: user.accountType };
     }
 
     // Access tokens of logged-out sessions (authMiddleware)

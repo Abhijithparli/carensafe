@@ -1,5 +1,6 @@
 const adminAuthService = require('../../../services/admin/auth/admin.auth.service');
 const env = require('../../../config/envValidation');
+const { publicMessage } = require('../../../utils/publicError');
 
 // The admin refresh token lives in its own cookie, sent only to the admin auth endpoints (never mixed with a
 // customer's `refreshToken` cookie)
@@ -15,7 +16,7 @@ const fail = (res, error) => {
     const statusCode = error.statusCode || 500;
     return res.status(statusCode).json({
         success: false,
-        message: error.message || 'Internal Server Error'
+        message: publicMessage(error)
     });
 };
 
@@ -53,8 +54,11 @@ class AdminAuthController {
 
     async logout(req, res) {
         try {
+            // Both tokens of this session are revoked (the access token arrives as the usual Bearer header)
             const refreshToken = req.cookies[ADMIN_REFRESH_COOKIE];
-            if (refreshToken) await adminAuthService.logout(refreshToken);
+            const authHeader = req.headers.authorization || '';
+            const accessToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+            await adminAuthService.logout(refreshToken, accessToken);
 
             res.clearCookie(ADMIN_REFRESH_COOKIE, cookieOptions());
             return res.status(200).json({

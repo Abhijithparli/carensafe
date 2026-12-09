@@ -9,6 +9,7 @@ import OtpModal from "../Modal/OtpModal";
 import { getErrorMessage } from "../../utils/errorMessage";
 import { FRONTEND_ROUTES } from "../../constants/frontendRoutes";
 import GoogleLoginButton from "./GoogleLoginButton";
+import { clearReferral, getReferral, normalizeReferralCode } from "../../utils/referral";
 
 // ── Zod schema ──────────────────────────────────────────────
 const signupSchema = z
@@ -33,7 +34,11 @@ const signupSchema = z
             .regex(/[A-Z]/, "Must contain at least one uppercase letter")
             .regex(/[0-9]/, "Must contain at least one number"),
         confirmPassword: z.string().min(1, "Please confirm your password"),
-        
+        // Optional affiliate code: 8 letters / digits (spaces and dashes ignored)
+        referralCode: z
+            .string()
+            .trim()
+            .refine((value) => value === "" || /^[A-HJ-NP-Z2-9]{8}$/.test(normalizeReferralCode(value)), "Enter the 8-character code you were given"),
     })
     .refine((data) => data.password === data.confirmPassword, {
         message: "Passwords do not match",
@@ -74,11 +79,17 @@ const Field = ({ label, icon: Icon, error, children }) => (
 
 // ── Component ─────────────────────────────────────────────────
 const SignupForm = () => {
+    // The referral link this visitor came through (/r/:code), if any
+    const [savedReferral] = useState(getReferral);
     const {
         register,
         handleSubmit,
         formState: { errors },
-    } = useForm({ resolver: zodResolver(signupSchema), mode: "onTouched" });
+    } = useForm({
+        resolver: zodResolver(signupSchema),
+        mode: "onTouched",
+        defaultValues: { referralCode: savedReferral?.code || "" },
+    });
 
     const { mutate, isPending, isError, error, isSuccess } = useUserSignUp();
     // Router state from the login gate ({ from }): kept on the Login link and through OTP → Login
@@ -94,8 +105,11 @@ const SignupForm = () => {
             email: data.email,
             phone: data.phone,
             password: data.password,
+            ...(data.referralCode && { referralCode: normalizeReferralCode(data.referralCode) }),
         }, {
             onSuccess: () => {
+                // The server keeps the code with the pending signup from here on
+                clearReferral();
                 setRegisteredEmail(data.email);
                 setIsOtpModalOpen(true);
             }
@@ -149,6 +163,22 @@ const SignupForm = () => {
                 <Field label="Confirm Password" icon={Lock} error={errors.confirmPassword}>
                     <input type="password" placeholder="Re-enter your password" className={inputClass} {...register("confirmPassword")} />
                 </Field>
+
+                <Field label="Referral Code (optional)" icon={Tag} error={errors.referralCode}>
+                    <input
+                        type="text"
+                        placeholder="e.g. 7KQ2M9XA"
+                        autoCapitalize="characters"
+                        autoComplete="off"
+                        className={`${inputClass} uppercase`}
+                        {...register("referralCode")}
+                    />
+                </Field>
+                {savedReferral?.referrerFirstName && (
+                    <p className="-mt-2 pl-0.5 text-[11.5px] font-semibold text-[#7c3aed]">
+                        Invited by {savedReferral.referrerFirstName}
+                    </p>
+                )}
 
             
 

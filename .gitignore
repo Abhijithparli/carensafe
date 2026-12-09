@@ -1,0 +1,8 @@
+# Docker Compose secrets (database / Redis passwords)
+.env
+.env.*
+!.env.example
+
+node_modules/
+.DS_Store
+*.log

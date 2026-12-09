@@ -1,8 +1,11 @@
 const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 
+const env = require('../config/envValidation');
+
+// Every /api request: GLOBAL_RATE_LIMIT per IP per 15 minutes (default 600)
 const globalRateLimiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 100, // Limit each IP to 100 requests per window
+    limit: env.GLOBAL_RATE_LIMIT,
     message: {
         success: false,
         message: 'Too many requests from this IP, please try again later'
@@ -41,8 +44,13 @@ const FIFTEEN_MINUTES = 15 * 60 * 1000;
 
 const tooMany = (message) => ({ success: false, message });
 
+const ONE_HOUR = 60 * 60 * 1000;
+
+// The address a code is sent to (signup / forgot password: email; email change: newEmail)
+const recipientOf = (req) => String(req.body?.newEmail || req.body?.email || '').trim().toLowerCase();
+
 // "1.2.3.4:someone@email.com": one IP can't hammer one address, and one address isn't blocked for everyone
-const ipAndEmailKey = (req) => `${ipKeyGenerator(req.ip)}:${String(req.body?.email || '').trim().toLowerCase()}`;
+const ipAndEmailKey = (req) => `${ipKeyGenerator(req.ip)}:${recipientOf(req)}`;
 
 // Login / Google sign-in (customers and admins): 10 failed attempts per 15 minutes per IP (successful logins don't count)
 const authRateLimiter = rateLimit({
@@ -55,8 +63,16 @@ const authRateLimiter = rateLimit({
     legacyHeaders: false
 });
 
-// Anything that emails a code (signup, resend, forgot password): 5 per 15 minutes per IP + email
-const otpSendRateLimiter = rateLimit({
+/**
+ * Anything that emails a code (signup, resend, forgot password, email change). Independent limits, so varying the
+ * recipient (or the IP) never buys fresh allowances, and the bcrypt work of signups is capped too:
+ *   - 5 per 15 minutes per IP + recipient
+ *   - 20 per hour per IP, whatever the recipients
+ *   - 5 per hour per recipient, whatever the IPs (nobody's inbox gets flooded)
+ *   - 300 per hour for the whole service (caps the email bill / sender reputation damage of a distributed attack)
+ * In-memory counters: with several API instances, move these to a shared store (e.g. rate-limit-redis).
+ */
+const otpSendPerIpAndEmail = rateLimit({
     windowMs: FIFTEEN_MINUTES,
     limit: 5,
     keyGenerator: ipAndEmailKey,
@@ -64,6 +80,35 @@ const otpSendRateLimiter = rateLimit({
     standardHeaders: true,
     legacyHeaders: false
 });
+
+const otpSendPerIp = rateLimit({
+    windowMs: ONE_HOUR,
+    limit: 20,
+    keyGenerator: (req) => `otp-ip:${ipKeyGenerator(req.ip)}`,
+    message: tooMany('Too many codes requested from this network. Please try again later.'),
+    standardHeaders: true,
+    legacyHeaders: false
+});
+
+const otpSendPerRecipient = rateLimit({
+    windowMs: ONE_HOUR,
+    limit: 5,
+    keyGenerator: (req) => `otp-to:${recipientOf(req)}`,
+    message: tooMany('Too many codes were sent to this email address. Please try again later.'),
+    standardHeaders: true,
+    legacyHeaders: false
+});
+
+const otpSendServiceWide = rateLimit({
+    windowMs: ONE_HOUR,
+    limit: 300,
+    keyGenerator: () => 'otp-service',
+    message: tooMany('We are sending too many emails right now. Please try again later.'),
+    standardHeaders: false,
+    legacyHeaders: false
+});
+
+const otpSendRateLimiter = [otpSendPerIpAndEmail, otpSendPerIp, otpSendPerRecipient, otpSendServiceWide];
 
 // Code checks (signup, password reset): 10 per 15 minutes per IP + email (each code also allows only 3 wrong tries)
 const otpVerifyRateLimiter = rateLimit({

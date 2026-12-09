@@ -1,5 +1,6 @@
 const contactService = require('../../../services/user/contact/contact.service');
 const jwtUtil = require('../../../utils/jwt');
+const { publicMessage } = require('../../../utils/publicError');
 
 // Logged-in sender's id if a valid token came with the request (the form is public; the id is only attached)
 const optionalUserId = (req) => {
@@ -26,7 +27,7 @@ class ContactController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }

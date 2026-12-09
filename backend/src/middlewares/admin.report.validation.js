@@ -35,7 +35,13 @@ const periodFields = {
 const salesQuerySchema = Joi.object({ ...periodFields, page, limit: limit(100) });
 const salesExportQuerySchema = Joi.object(periodFields);
 
+// Admin › Insights: a fixed window (7 / 30 / 90 days or 12 months)
+const insightsQuerySchema = Joi.object({
+    period: Joi.string().valid('7d', '30d', '90d', '12m').default('30d').messages({ 'any.only': 'Period must be 7d, 30d, 90d or 12m.' })
+});
+
 module.exports = {
     validateSalesQuery: validateWith(salesQuerySchema, 'query'),
-    validateSalesExportQuery: validateWith(salesExportQuerySchema, 'query')
+    validateSalesExportQuery: validateWith(salesExportQuerySchema, 'query'),
+    validateInsightsQuery: validateWith(insightsQuerySchema, 'query')
 };

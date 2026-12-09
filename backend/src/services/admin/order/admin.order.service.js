@@ -1,6 +1,5 @@
 const orderRepository = require('../../../repositories/user/order.repository');
 const productRepository = require('../../../repositories/user/product.repository');
-const userRepository = require('../../../repositories/user/user.repository');
 const paymentRepository = require('../../../repositories/user/payment.repository');
 const orderService = require('../../user/order/order.service');
 const paymentService = require('../../user/payment/payment.service');
@@ -17,9 +16,6 @@ const httpError = (message, statusCode) => {
 };
 
 const sameId = (a, b) => String(a) === String(b);
-
-// Search text is matched literally, never as a regex pattern
-const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const notFound = () => httpError('Order not found.', 404);
 const changedMeanwhile = () => httpError('This order was just updated. Refresh and try again.', 409);
@@ -67,46 +63,16 @@ const toAdminOrder = (order, payments = []) => ({
 class AdminOrderService {
     // search: order number, name / phone on the order, or the customer's name / email / phone
     async listOrders({ page, limit, search, orderStatus, paymentStatus, from, to, hasReturnRequest }) {
-        const filter = {};
-        if (orderStatus) filter.orderStatus = orderStatus;
-        if (paymentStatus) filter.paymentStatus = paymentStatus;
-        if (hasReturnRequest) filter['items.status'] = { $in: RETURN_ITEM_STATUSES };
-        if (from || to) {
-            filter.createdAt = {};
-            if (from) filter.createdAt.$gte = new Date(from);
-            if (to) {
-                // Whole "to" day included
-                const end = new Date(to);
-                end.setHours(23, 59, 59, 999);
-                filter.createdAt.$lte = end;
-            }
+        const filters = { orderStatus, paymentStatus, hasReturnRequest: Boolean(hasReturnRequest), search };
+        if (from) filters.createdFrom = new Date(from);
+        if (to) {
+            // Whole "to" day included
+            const end = new Date(to);
+            end.setHours(23, 59, 59, 999);
+            filters.createdTo = end;
         }
-
-        const text = (search || '').trim();
-        if (text) {
-            const pattern = { $regex: escapeRegex(text), $options: 'i' };
-            const words = text.split(/\s+/).map(escapeRegex);
-            const customerIds = await userRepository.findIds({
-                $or: [
-                    { firstName: pattern },
-                    { lastName: pattern },
-                    { email: pattern },
-                    { phone: pattern },
-                    // "Priya Sharma": first word in the first name, last word in the last name
-                    ...(words.length > 1
-                        ? [{ firstName: { $regex: words[0], $options: 'i' }, lastName: { $regex: words[words.length - 1], $options: 'i' } }]
-                        : [])
-                ]
-            });
-            filter.$or = [
-                { orderNumber: pattern },
-                { 'shippingAddress.fullName': pattern },
-                { 'shippingAddress.phone': pattern },
-                { user: { $in: customerIds } }
-            ];
-        }
-
-        return orderRepository.findPaginated(filter, page, limit, { withCustomer: true });
+        // Search text is matched literally (ILIKE), never as a pattern
+        return orderRepository.findPaginated(filters, page, limit, { withCustomer: true });
     }
 
     async getStats() {
@@ -151,26 +117,26 @@ class AdminOrderService {
         }
 
         const now = new Date();
-        const set = { orderStatus: status };
+        const changes = { orderStatus: status };
         if (status === 'shipped') {
-            set.tracking = {
+            changes.tracking = {
                 courier: courier.trim(),
                 trackingNumber: trackingNumber.trim(),
                 ...(trackingUrl && { trackingUrl: trackingUrl.trim() }),
                 ...(expectedDelivery && { expectedDelivery: new Date(expectedDelivery) })
             };
         } else if (expectedDelivery) {
-            set['tracking.expectedDelivery'] = new Date(expectedDelivery);
+            changes.tracking = { ...(order.tracking || {}), expectedDelivery: new Date(expectedDelivery) };
         }
         if (status === 'delivered') {
-            set.deliveredAt = now;
-            if (order.paymentMethod === 'cod') set.paymentStatus = 'paid';
+            changes.deliveredAt = now;
+            if (order.paymentMethod === 'cod') changes.paymentStatus = 'paid';
         }
 
         const defaultNote = status === 'shipped' ? `Shipped with ${courier.trim()} (${trackingNumber.trim()})` : undefined;
         const saved = await orderRepository.updateIfUnchanged(order._id, order.updatedAt, {
-            $set: set,
-            $push: { statusHistory: { status, note: note?.trim() || defaultNote, by: 'admin', at: now } }
+            ...changes,
+            history: [{ status, note: note?.trim() || defaultNote, by: 'admin', at: now }]
         });
         if (!saved) throw changedMeanwhile();
         return this.getOrder(orderId);
@@ -222,15 +188,16 @@ class AdminOrderService {
         const label = decision === 'approved' ? 'Return approved' : 'Return rejected';
 
         const saved = await orderRepository.updateIfUnchanged(order._id, order.updatedAt, {
-            $set: { items, orderStatus: statusAfterReturns(items) },
-            $push: {
-                statusHistory: {
+            items,
+            orderStatus: statusAfterReturns(items),
+            history: [
+                {
                     status: decision === 'approved' ? 'return_approved' : 'return_rejected',
                     note: `${label} for ${item.name}${reason ? `: ${reason}` : ''}`,
                     by: 'admin',
                     at: now
                 }
-            }
+            ]
         });
         if (!saved) throw changedMeanwhile();
         return this.getOrder(orderId);
@@ -264,18 +231,14 @@ class AdminOrderService {
                 if (credited) items = items.map((line) => (sameId(line._id, itemId) ? { ...line, refund: credited } : line));
                 pricing = { ...pricing, refundedAmount: (order.pricing.refundedAmount || 0) + refund.totalPaise / 100 };
                 paymentStatus = paymentStatusAfterRefund(items);
-                extra['payment.refundedWalletPaise'] = refund.refundedWalletPaise;
-                extra['payment.refundedOnlinePaise'] = refund.refundedOnlinePaise;
+                extra.payment = { refundedWalletPaise: refund.refundedWalletPaise, refundedOnlinePaise: refund.refundedOnlinePaise };
                 if (refund.historyEntry) history.push(refund.historyEntry);
             }
 
             const saved = await orderRepository.updateIfUnchanged(
                 order._id,
                 order.updatedAt,
-                {
-                    $set: { items, orderStatus, pricing, paymentStatus, ...extra },
-                    $push: { statusHistory: { $each: history } }
-                },
+                { items, orderStatus, pricing, paymentStatus, ...extra, history },
                 session
             );
             if (!saved) throw changedMeanwhile();

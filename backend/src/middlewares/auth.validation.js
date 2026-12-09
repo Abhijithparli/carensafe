@@ -25,7 +25,11 @@ const signupSchema = Joi.object({
         'string.empty': 'Email is required.'
     }),
     password: passwordRule,
-    phone: Joi.string().trim().optional().allow('')
+    phone: Joi.string().trim().optional().allow(''),
+    // Optional affiliate code (8 letters / digits; spaces and dashes are ignored)
+    referralCode: Joi.string().trim().max(20).pattern(/^[A-Za-z0-9\s-]*$/).allow('').messages({
+        'string.pattern.base': "That referral code isn't valid."
+    })
 });
 
 const forgotPasswordSchema = Joi.object({
@@ -83,7 +87,9 @@ const googleAuthSchema = Joi.object({
         'string.base': 'Google authorization code is required.',
         'string.empty': 'Google authorization code is required.',
         'any.required': 'Google authorization code is required.'
-    })
+    }),
+    // Optional affiliate code, used only when this creates a new account
+    referralCode: Joi.string().trim().max(20).allow('')
 });
 
 const validateSignup = (req, res, next) => {

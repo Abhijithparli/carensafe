@@ -10,10 +10,16 @@ import AdminAddProductPage from "../../pages/Admin/Products/AdminAddProductPage"
 import { FRONTEND_ROUTES } from "../../constants/frontendRoutes";
 
 const AdminDashboardPage = lazy(() => import("../../pages/Admin/Dashboard/AdminDashboardPage"));
+const AdminInsightsPage = lazy(() => import("../../pages/Admin/Insights/AdminInsightsPage"));
 const AdminSalesReportsPage = lazy(() => import("../../pages/Admin/SalesReports/AdminSalesReportsPage"));
 const AdminOrdersPage = lazy(() => import("../../pages/Admin/Orders/AdminOrdersPage"));
 const AdminOrderDetailPage = lazy(() => import("../../pages/Admin/Orders/AdminOrderDetailPage"));
 const AdminReturnsPage = lazy(() => import("../../pages/Admin/Returns/AdminReturnsPage"));
+const AdminNetworkPage = lazy(() => import("../../pages/Admin/Network/AdminNetworkPage"));
+const AdminNetworkSettingsPage = lazy(() => import("../../pages/Admin/Network/AdminNetworkSettingsPage"));
+const AdminLevelBonusPage = lazy(() => import("../../pages/Admin/Network/AdminLevelBonusPage"));
+const AdminBonusPayoutsPage = lazy(() => import("../../pages/Admin/Network/AdminBonusPayoutsPage"));
+const AdminTestResetPage = lazy(() => import("../../pages/Admin/System/AdminTestResetPage"));
 
 // Child paths are relative to the /admin/* mount
 const toRelative = (path) => path.replace(/^\/admin\//, "");
@@ -39,6 +45,7 @@ const AdminRoutes = () => {
       <Route element={<AdminRoute />}>
         <Route element={<AdminDashboardLayout />}>
           <Route path={toRelative(FRONTEND_ROUTES.ADMIN_DASHBOARD)} element={withLoader(<AdminDashboardPage />)} />
+          <Route path={toRelative(FRONTEND_ROUTES.ADMIN_INSIGHTS)} element={withLoader(<AdminInsightsPage />)} />
           <Route path={toRelative(FRONTEND_ROUTES.ADMIN_USERS)} element={<AdminUsersPage />} />
           <Route path={toRelative(FRONTEND_ROUTES.ADMIN_PRODUCTS)} element={<AdminProductsPage />} />
           <Route path={toRelative(FRONTEND_ROUTES.ADMIN_ADD_PRODUCTS)} element={<AdminAddProductPage />} />
@@ -46,6 +53,11 @@ const AdminRoutes = () => {
           <Route path={toRelative(FRONTEND_ROUTES.ADMIN_ORDER_DETAIL)} element={withLoader(<AdminOrderDetailPage />)} />
           <Route path={toRelative(FRONTEND_ROUTES.ADMIN_RETURNS)} element={withLoader(<AdminReturnsPage />)} />
           <Route path={toRelative(FRONTEND_ROUTES.ADMIN_SALES_REPORTS)} element={withLoader(<AdminSalesReportsPage />)} />
+          <Route path={toRelative(FRONTEND_ROUTES.ADMIN_NETWORK)} element={withLoader(<AdminNetworkPage />)} />
+          <Route path={toRelative(FRONTEND_ROUTES.ADMIN_NETWORK_SETTINGS)} element={withLoader(<AdminNetworkSettingsPage />)} />
+          <Route path={toRelative(FRONTEND_ROUTES.ADMIN_LEVEL_BONUS)} element={withLoader(<AdminLevelBonusPage />)} />
+          <Route path={toRelative(FRONTEND_ROUTES.ADMIN_BONUS_PAYOUTS)} element={withLoader(<AdminBonusPayoutsPage />)} />
+          <Route path={toRelative(FRONTEND_ROUTES.ADMIN_TEST_RESET)} element={withLoader(<AdminTestResetPage />)} />
         </Route>
       </Route>
     </Routes>

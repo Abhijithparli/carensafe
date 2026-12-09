@@ -2,9 +2,9 @@ const wishlistRepository = require('../../../repositories/user/wishlist.reposito
 const productRepository = require('../../../repositories/user/product.repository');
 const cartRepository = require('../../../repositories/user/cart.repository');
 const productsService = require('../products/products.service');
+const { isUniqueViolation } = require('../../../db');
 
 const MAX_WISHLIST_ITEMS = 100;
-const DUPLICATE_KEY_ERROR = 11000;
 const ALREADY_IN_WISHLIST = 'This size is already in your wishlist.';
 
 const httpError = (message, statusCode) => {
@@ -79,7 +79,7 @@ class WishlistService {
             throw httpError('This size is no longer available.', 400);
         }
 
-        const existing = await wishlistRepository.findOne({ user: userId, product: productId, variant: variantId });
+        const existing = await wishlistRepository.findOwnByVariant(userId, productId, variantId);
         if (existing) {
             throw httpError(ALREADY_IN_WISHLIST, 409);
         }
@@ -98,7 +98,7 @@ class WishlistService {
             return { itemId: item._id, productId: item.product, variantId: item.variant, createdAt: item.createdAt };
         } catch (error) {
             // A concurrent request saved the same size between the check above and this insert
-            if (error.code === DUPLICATE_KEY_ERROR) {
+            if (isUniqueViolation(error, 'wishlist_items_user_product_variant_key')) {
                 throw httpError(ALREADY_IN_WISHLIST, 409);
             }
             throw error;
@@ -107,14 +107,14 @@ class WishlistService {
 
     // One saved size (by wishlist item id); another user's item simply isn't found
     async removeItem(userId, itemId) {
-        const result = await wishlistRepository.deleteOne({ _id: itemId, user: userId });
-        if (result.deletedCount === 0) {
+        const deleted = await wishlistRepository.deleteOwn(userId, itemId);
+        if (deleted === 0) {
             throw httpError('This item is not in your wishlist.', 404);
         }
     }
 
     async getItem(userId, itemId) {
-        const item = await wishlistRepository.findOne({ _id: itemId, user: userId });
+        const item = await wishlistRepository.findOwn(userId, itemId);
         if (!item) {
             throw httpError('This item is not in your wishlist.', 404);
         }

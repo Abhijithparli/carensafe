@@ -66,6 +66,13 @@ export const API_ROUTES = {
     CONTACT: {
         SEND: "/user/contact",
     },
+    NETWORK: {
+        MINE: "/user/network",
+        EARNINGS: "/user/network/earnings",
+    },
+    REFERRALS: {
+        LOOKUP: (code) => `/user/referrals/${encodeURIComponent(code)}`,
+    },
     PAYMENTS: {
         VERIFY: "/user/payments/verify",
         FAILED: "/user/payments/failed",
@@ -96,8 +103,37 @@ export const API_ROUTES = {
         DECIDE_RETURN: (id, itemId) => `/admin/orders/${id}/items/${itemId}/return`,
         RETURN_RECEIVED: (id, itemId) => `/admin/orders/${id}/items/${itemId}/return/received`,
     },
+    ADMIN_NETWORK: {
+        OVERVIEW: "/admin/network/overview",
+        ROLES: "/admin/network/roles",
+        ROLE: (id) => `/admin/network/roles/${id}`,
+        TAGS: "/admin/network/tags",
+        TAG: (id) => `/admin/network/tags/${id}`,
+        TREE: "/admin/network/tree",
+        MEMBERS: "/admin/network/members",
+        MEMBERS_EXPORT: "/admin/network/members/export",
+        MEMBER: (userId) => `/admin/network/members/${userId}`,
+        MEMBER_ROLE: (userId) => `/admin/network/members/${userId}/role`,
+        MEMBER_TAGS: (userId) => `/admin/network/members/${userId}/tags`,
+        MEMBER_PARENT: (userId) => `/admin/network/members/${userId}/parent`,
+    },
+    ADMIN_BONUS: {
+        RULES: "/admin/bonus/rules",
+        PRODUCT_RULES: (productId) => `/admin/bonus/rules/${productId}`,
+        SUMMARY: "/admin/bonus/summary",
+        EARNERS: "/admin/bonus/earners",
+        EARNERS_EXPORT: "/admin/bonus/earners/export",
+        ENTRIES: "/admin/bonus/entries",
+        ENTRIES_EXPORT: "/admin/bonus/entries/export",
+        PAYOUT: (userId) => `/admin/bonus/earners/${userId}/payout`,
+    },
+    // Test reset (only when the API has ALLOW_TEST_RESET=true)
+    ADMIN_SYSTEM: {
+        RESET: "/admin/system/reset",
+    },
     ADMIN_REPORTS: {
         DASHBOARD: "/admin/reports/dashboard",
+        INSIGHTS: "/admin/reports/insights",
         SALES: "/admin/reports/sales",
         SALES_EXPORT: "/admin/reports/sales/export",
     }

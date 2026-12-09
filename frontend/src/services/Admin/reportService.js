@@ -18,3 +18,9 @@ export const exportSalesReport = async (filters) => {
     const response = await AxiosInstance.get(API_ROUTES.ADMIN_REPORTS.SALES_EXPORT, { params: filters });
     return response.data;
 };
+
+// Admin › Insights: every KPI for a period ("7d" | "30d" | "90d" | "12m"), compared with the period before
+export const getAdminInsights = async (period) => {
+    const response = await AxiosInstance.get(API_ROUTES.ADMIN_REPORTS.INSIGHTS, { params: { period } });
+    return response.data;
+};

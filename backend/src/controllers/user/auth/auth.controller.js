@@ -1,12 +1,13 @@
 const authService = require('../../../services/user/auth/auth.service');
 const env = require('../../../config/envValidation');
+const { publicMessage } = require('../../../utils/publicError');
 
 class AuthController {
     async signup(req, res) {
         try {
-            const { firstName, lastName, email, password, phone } = req.body;
+            const { firstName, lastName, email, password, phone, referralCode } = req.body;
 
-            const response = await authService.signup({ firstName, lastName, email, password, phone });
+            const response = await authService.signup({ firstName, lastName, email, password, phone, referralCode });
 
             return res.status(200).json({
                 success: true,
@@ -17,7 +18,7 @@ class AuthController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }
@@ -37,7 +38,7 @@ class AuthController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }
@@ -56,7 +57,7 @@ class AuthController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }
@@ -85,15 +86,15 @@ class AuthController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }
 
     async googleLogin(req, res) {
         try {
-            const { code } = req.body;
-            const data = await authService.googleLogin(code);
+            const { code, referralCode } = req.body;
+            const data = await authService.googleLogin(code, referralCode);
 
             res.cookie('refreshToken', data.refreshToken, {
                 httpOnly: true,
@@ -114,7 +115,7 @@ class AuthController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }
@@ -131,7 +132,7 @@ class AuthController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }
@@ -149,7 +150,7 @@ class AuthController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }
@@ -167,7 +168,7 @@ class AuthController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }
@@ -203,7 +204,7 @@ class AuthController {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({
                 success: false,
-                message: error.message || 'Internal Server Error'
+                message: publicMessage(error)
             });
         }
     }

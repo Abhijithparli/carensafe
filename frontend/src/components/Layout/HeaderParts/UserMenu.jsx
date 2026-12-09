@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, m } from "framer-motion";
 import { ChevronDown, LogOut } from "lucide-react";
-import { ACCOUNT_LINKS, FOCUS_RING } from "./navConfig";
+import { accountLinksFor, FOCUS_RING } from "./navConfig";
 import UserAvatar from "../../common/UserAvatar";
 import { useWalletBalance } from "../../../hooks/Wallet/WalletHooks";
 import { formatPaise } from "../../../utils/wallet";
@@ -74,7 +74,7 @@ const UserMenu = ({ user, onLogout }) => {
             </div>
 
             <ul>
-              {ACCOUNT_LINKS.map(({ label, icon: Icon, to, showsWalletBalance }) => (
+              {accountLinksFor(user).map(({ label, icon: Icon, to, showsWalletBalance }) => (
                 <li key={label}>
                   <Link
                     to={to}

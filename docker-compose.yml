@@ -1,28 +1,132 @@
+# CareNSafe: API + PostgreSQL + Redis.
+#
+#   cp .env.example .env                  # database / Redis passwords for this stack (see the file)
+#   cp backend/.env.example backend/.env  # app secrets (JWT, Razorpay, SMTP, ...)
+#   docker compose up --build -d
+#
+# Every published port is bound to 127.0.0.1 only: reachable from this machine (local Vite, psql, redis-cli, a
+# backend started with `npm run dev`), never from the network. Docker's published ports bypass host firewalls
+# such as ufw, so never change these to 0.0.0.0. In production, put a reverse proxy (TLS) in front of the API and
+# set TRUST_PROXY in backend/.env to that proxy.
+
+name: carensafe
+
+x-hardening: &hardening
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
 services:
   backend:
+    <<: *hardening
     image: carensafe/carensafe-backend:latest
-    build: ./backend          # comment this out once the image is pushed to Docker Hub
-    ports:
-      - "3000:3000"
+    build: ./backend
+    init: true
     env_file:
-      - ./backend/.env        # secrets (MONGO_URI, JWT, Razorpay, Cloudinary, SMTP, Google)
+      - path: ./backend/.env
+        required: true
     environment:
-      - NODE_ENV=production
-      - PORT=3000
-      - REDIS_URL=redis://redis:6379   # this app reads REDIS_URL (REDIS_HOST / REDIS_PORT are ignored)
-    init: true                # lets `docker stop` stop Node right away
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: 3000
+      # Database and Redis come from this stack (overriding anything in backend/.env). Passed as separate
+      # variables, so passwords need no URL-encoding.
+      DATABASE_URL: ""
+      PGHOST: postgres
+      PGPORT: 5432
+      PGDATABASE: ${POSTGRES_DB:-carensafe}
+      PGUSER: ${POSTGRES_USER:-carensafe}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      REDIS_URL: ""
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${BACKEND_HOST_PORT:-3000}:3000"
     depends_on:
-      - redis
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
     networks:
-      - app-network
+      - backend
+
+  postgres:
+    <<: *hardening
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-carensafe}
+      POSTGRES_USER: ${POSTGRES_USER:-carensafe}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=scram-sha-256"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
+    shm_size: 128mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\" -h 127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - backend
 
   redis:
-    image: redis:alpine
+    <<: *hardening
+    image: redis:7.4-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
+    # The password goes into a config file inside the container (not onto the command line, where `ps` shows it).
+    # Admin / destructive commands are disabled: the API only needs GET / SET / DEL / EVAL style commands.
+    command:
+      - sh
+      - -c
+      - |
+        umask 077
+        cat > /tmp/redis.conf <<EOF
+        requirepass $${REDIS_PASSWORD}
+        appendonly yes
+        protected-mode yes
+        rename-command FLUSHALL ""
+        rename-command FLUSHDB ""
+        rename-command CONFIG ""
+        rename-command DEBUG ""
+        rename-command SHUTDOWN ""
+        rename-command MODULE ""
+        EOF
+        exec redis-server /tmp/redis.conf
+    volumes:
+      - redis-data:/data
     ports:
-      - "6380:6379"           # 6380 on your machine, so it doesn't clash with a local Redis on 6379
+      - "127.0.0.1:${REDIS_HOST_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$${REDIS_PASSWORD}\" redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     networks:
-      - app-network
+      - backend
+
+volumes:
+  postgres-data:
+  redis-data:
 
 networks:
-  app-network:
+  backend:
     driver: bridge

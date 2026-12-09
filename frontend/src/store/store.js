@@ -1,5 +1,5 @@
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
-import { persistStore, persistReducer } from "redux-persist";
+import { persistStore, persistReducer, createTransform } from "redux-persist";
 // Custom storage wrapper — fixes Vite ESM/CJS resolution issue with redux-persist/lib/storage
 const storage = {
     getItem: (key) => Promise.resolve(window.localStorage.getItem(key)),
@@ -11,10 +11,20 @@ import authReducer from "./slices/authSlice";
 import tokenReducer from "./slices/tokenSlice";
 import adminSessionReducer from "./slices/adminSessionSlice";
 
+// Access tokens live in memory only, never in localStorage (a script running on the page could read them there).
+// Only who is logged in (the user profiles) survives a reload; the session itself is restored from the HttpOnly refresh
+// cookies by SessionRestore. Outbound also strips tokens that older builds had persisted.
+const stripAdminToken = createTransform(
+    (state) => ({ ...state, accessToken: null }),
+    (state) => ({ ...state, accessToken: null }),
+    { whitelist: ["adminSession"] }
+);
+
 const persistConfig = {
     key: "root",
     storage,
-    whitelist: ["auth", "token", "adminSession"], // sessions survive page reloads
+    whitelist: ["auth", "adminSession"], // never "token"
+    transforms: [stripAdminToken],
 };
 
 const rootReducer = combineReducers({

@@ -35,7 +35,7 @@ class EmailUtil {
         } catch (error) {
             console.error('[Email Error] Failed to send OTP email:', error);
             // Optionally throw error if you want signup to fail when email fails
-            throw new Error('Failed to send verification email.');
+            throw Object.assign(new Error('Failed to send verification email. Please try again.'), { statusCode: 502 });
         }
     }
 }

@@ -5,7 +5,7 @@ import { X, Search, LogOut } from "lucide-react";
 import { FRONTEND_ROUTES } from "../../../constants/frontendRoutes";
 import {
   NAV_LINKS,
-  ACCOUNT_LINKS,
+  accountLinksFor,
   INFO_LINKS,
   BRAND_GRADIENT,
   FOCUS_RING,
@@ -149,7 +149,7 @@ const MobileDrawer = ({ id, isLoggedIn, user, onClose, onLogout }) => {
             <div>
               <SectionTitle>My Account</SectionTitle>
               <ul className="flex flex-col gap-0.5">
-                {ACCOUNT_LINKS.map(({ label, icon: Icon, to, showsWalletBalance }) => (
+                {accountLinksFor(user).map(({ label, icon: Icon, to, showsWalletBalance }) => (
                   <li key={label}>
                     <Link
                       to={to}

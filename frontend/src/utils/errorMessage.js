@@ -44,12 +44,18 @@ export const getErrorMessage = (error, fallback = ERROR_TEXT.GENERIC) => {
     if (!response) return TIMEOUT_CODES.includes(code) ? ERROR_TEXT.TIMEOUT : ERROR_TEXT.NETWORK;
 
     const { status, data } = response;
-    if (status >= 500) return ERROR_TEXT.SERVER;
+    // 502 / 503 carry messages the API writes for users ("Couldn't place your order…", "Image uploads aren't set up…");
+    // any other 5xx (unexpected errors, already made generic by the API) gets the friendly server text
+    const isUserFacing5xx = status === 502 || status === 503;
+    if (status >= 500 && !isUserFacing5xx) return ERROR_TEXT.SERVER;
     if (status === 429) return ERROR_TEXT.TOO_MANY;
 
     // HTML error pages and empty bodies have no usable message
     const message = typeof data?.message === "string" ? data.message.trim() : "";
-    if (!message || message.length > MAX_MESSAGE_LENGTH) return status === 401 ? ERROR_TEXT.SESSION : fallback;
+    if (!message || message.length > MAX_MESSAGE_LENGTH) {
+        if (isUserFacing5xx) return ERROR_TEXT.SERVER; // e.g. a proxy's own 502 page
+        return status === 401 ? ERROR_TEXT.SESSION : fallback;
+    }
 
     if (UPLOAD_PATTERN.test(message)) return ERROR_TEXT.UPLOAD;
     if (SESSION_PATTERN.test(message)) return ERROR_TEXT.SESSION;

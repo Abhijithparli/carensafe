@@ -1,10 +1,12 @@
 const adminReportService = require('../../../services/admin/report/admin.report.service');
+const { adminInsightsService } = require('../../../services/admin/report/admin.insights.service');
+const { publicMessage } = require('../../../utils/publicError');
 
 const fail = (res, error) => {
     const statusCode = error.statusCode || 500;
     return res.status(statusCode).json({
         success: false,
-        message: error.message || 'Internal Server Error'
+        message: publicMessage(error)
     });
 };
 
@@ -20,6 +22,15 @@ class AdminReportController {
         try {
             const dashboard = await adminReportService.getDashboard();
             return res.status(200).json({ success: true, message: 'Dashboard retrieved successfully', data: dashboard });
+        } catch (error) {
+            return fail(res, error);
+        }
+    }
+
+    async getInsights(req, res) {
+        try {
+            const insights = await adminInsightsService.getInsights(req.query.period || '30d');
+            return res.status(200).json({ success: true, message: 'Insights retrieved successfully', data: insights });
         } catch (error) {
             return fail(res, error);
         }
