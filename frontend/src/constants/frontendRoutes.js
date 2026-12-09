@@ -56,15 +56,16 @@ export const shopPath = (params = {}) => {
 const NOT_AFTER_LOGIN = [FRONTEND_ROUTES.LOGIN, FRONTEND_ROUTES.SIGNUP, FRONTEND_ROUTES.LANDING];
 
 // After login: back to the page that sent the user to login (router state `{ from: location }`, set by
-// ProtectedRoute and useRequireAuth), filters / selected variant included, else home. Router state can't come
+// ProtectedRoute and useRequireAuth), filters / selected variant included, else home — or, for network (MLM)
+// accounts, their dashboard on the profile home. Router state can't come
 // from the URL; still, only internal paths are accepted ("/x", never "//host", "/\host" or a full URL).
-export const postLoginPath = (locationState) => {
+export const postLoginPath = (locationState, user) => {
   const from = locationState?.from;
   const pathname = from?.pathname;
   const isInternal =
     typeof pathname === "string" && pathname.startsWith("/") && !pathname.startsWith("//") && !pathname.startsWith("/\\");
 
-  if (!isInternal || NOT_AFTER_LOGIN.includes(pathname)) return FRONTEND_ROUTES.HOME;
+  if (!isInternal || NOT_AFTER_LOGIN.includes(pathname)) return user?.accountType === "network" ? FRONTEND_ROUTES.PROFILE : FRONTEND_ROUTES.HOME;
   const search = typeof from.search === "string" && from.search.startsWith("?") ? from.search : "";
   return `${pathname}${search}`;
 };

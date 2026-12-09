@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
+import { useSelector } from "react-redux";
 import PublicRoute from "../PublicRoute";
 import ProtectedRoute from "../ProtectedRoute";
 import { FRONTEND_ROUTES } from "../../constants/frontendRoutes";
@@ -25,6 +26,7 @@ const OrderSuccessPage = lazy(() => import("../../pages/Checkout/OrderSuccessPag
 const OrderDetailPage = lazy(() => import("../../pages/Orders/OrderDetailPage"));
 const ProfileLayout = lazy(() => import("../../pages/Profile/ProfileLayout"));
 const ProfileDashboardPage = lazy(() => import("../../pages/Profile/ProfileDashboardPage"));
+const MemberDashboardPage = lazy(() => import("../../pages/Profile/MemberDashboardPage"));
 const ProfileEditPage = lazy(() => import("../../pages/Profile/ProfileEditPage"));
 const ProfileOrdersPage = lazy(() => import("../../pages/Profile/ProfileOrdersPage"));
 const ProfileAddressesPage = lazy(() => import("../../pages/Profile/ProfileAddressesPage"));
@@ -34,6 +36,12 @@ const ComingSoonPage = lazy(() => import("../../pages/ComingSoon/ComingSoonPage"
 const AboutPage = lazy(() => import("../../pages/About/AboutPage"));
 const ContactPage = lazy(() => import("../../pages/Contact/ContactPage"));
 const ReferralPage = lazy(() => import("../../pages/Referral/ReferralPage"));
+
+// Profile › Dashboard: network (MLM) accounts get their earnings / team dashboard, customers the shopping one
+const ProfileHome = () => {
+    const isNetwork = useSelector((state) => state.auth.user?.accountType === "network");
+    return isNetwork ? <MemberDashboardPage /> : <ProfileDashboardPage />;
+};
 
 // Download the lazy pages' code while the browser is idle, so moving between pages never waits on it
 const usePreloadPages = () => {
@@ -88,7 +96,7 @@ const UserRoutes = () => {
 
                     {/* Profile area: shared sidebar / tab layout, each tab its own lazy chunk */}
                     <Route path={FRONTEND_ROUTES.PROFILE} element={<ProfileLayout />}>
-                        <Route index element={<ProfileDashboardPage />} />
+                        <Route index element={<ProfileHome />} />
                         <Route path={FRONTEND_ROUTES.PROFILE_EDIT} element={<ProfileEditPage />} />
                         <Route path={FRONTEND_ROUTES.ORDERS} element={<ProfileOrdersPage />} />
                         <Route path={FRONTEND_ROUTES.PROFILE_ADDRESSES} element={<ProfileAddressesPage />} />

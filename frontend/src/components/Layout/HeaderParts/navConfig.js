@@ -1,4 +1,4 @@
-import { Truck, ShieldCheck, Heart, Leaf, User, Package, Gift, Wallet, Info, Headset, Network } from "lucide-react";
+import { Truck, ShieldCheck, Heart, Leaf, User, Package, Gift, Wallet, Info, Headset, Network, LayoutDashboard } from "lucide-react";
 import { FRONTEND_ROUTES } from "../../../constants/frontendRoutes";
 import { matchPath } from "react-router-dom";
 
@@ -24,19 +24,22 @@ export const NAV_LINKS = [
 ];
 
 export const ACCOUNT_LINKS = [
+  // Network (MLM) accounts only (accountLinksFor): their dashboard lives on the profile home
+  { label: "My Dashboard", icon: LayoutDashboard, to: FRONTEND_ROUTES.PROFILE, networkOnly: true },
   { label: "My Profile", icon: User, to: FRONTEND_ROUTES.PROFILE_EDIT },
-  // Network (MLM) accounts only (accountLinksFor)
   { label: "My Network", icon: Network, to: FRONTEND_ROUTES.MY_NETWORK, networkOnly: true },
-  { label: "My Orders", icon: Package, to: FRONTEND_ROUTES.ORDERS },
-  { label: "Wishlist", icon: Heart, to: FRONTEND_ROUTES.WISHLIST },
+  // Shopping links: network accounts can't buy, so they don't see these
+  { label: "My Orders", icon: Package, to: FRONTEND_ROUTES.ORDERS, customerOnly: true },
+  { label: "Wishlist", icon: Heart, to: FRONTEND_ROUTES.WISHLIST, customerOnly: true },
   { label: "Rewards", icon: Gift, to: FRONTEND_ROUTES.REWARDS },
   // Shows the live wallet balance (useWalletBalance) next to the label
   { label: "Wallet", icon: Wallet, to: FRONTEND_ROUTES.WALLET, showsWalletBalance: true },
 ];
 
-// The account menu for this user: "My Network" only for network accounts
+// The account menu for this user: dashboard / network links for network accounts, shopping links for customers
 export const isNetworkAccount = (user) => user?.accountType === "network";
-export const accountLinksFor = (user) => ACCOUNT_LINKS.filter((link) => !link.networkOnly || isNetworkAccount(user));
+export const accountLinksFor = (user) =>
+  ACCOUNT_LINKS.filter((link) => (isNetworkAccount(user) ? !link.customerOnly : !link.networkOnly));
 
 // Info / help pages: the desktop footer, the drawer's "Info" section and the phone links on the profile dashboard.
 // Shipping, Refund & Cancellation, Terms and Privacy go here once those pages exist.

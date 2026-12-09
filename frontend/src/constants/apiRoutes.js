@@ -69,6 +69,7 @@ export const API_ROUTES = {
     NETWORK: {
         MINE: "/user/network",
         EARNINGS: "/user/network/earnings",
+        DASHBOARD: "/user/network/dashboard",
     },
     REFERRALS: {
         LOOKUP: (code) => `/user/referrals/${encodeURIComponent(code)}`,
