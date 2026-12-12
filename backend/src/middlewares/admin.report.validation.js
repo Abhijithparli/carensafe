@@ -45,4 +45,4 @@ module.exports = {
     validateSalesExportQuery: validateWith(salesExportQuerySchema, 'query'),
     validateInsightsQuery: validateWith(insightsQuerySchema, 'query')
 };
-console.log('admin.report.validation.js loaded');
+console.log('admin.report.validation.js loaded'); 
