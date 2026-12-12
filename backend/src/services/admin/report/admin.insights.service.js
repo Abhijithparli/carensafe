@@ -1,21 +1,10 @@
 const orderRepository = require('../../../repositories/user/order.repository');
 const insightsRepository = require('../../../repositories/admin/insights.repository');
-const { REPORT_TIMEZONE, DAY_MS, SALE_STATUSES, BUCKET_FORMATS, startOfIstDay, bucketKeys, periodRange, roundMoney, percentChange } = require('../../../utils/report');
+const { REPORT_TIMEZONE, SALE_STATUSES, BUCKET_FORMATS, DASHBOARD_PERIODS, bucketKeys, dashboardRange, previousRange, roundMoney, percentChange } = require('../../../utils/report');
 
 const LOW_STOCK_THRESHOLD = 10;
 const UNPLACED_STATUSES = ['pending_payment', 'payment_failed', 'payment_expired'];
 const SALES = { statuses: SALE_STATUSES };
-
-// Insights periods → window [start, end) + chart unit. The previous window is the same length right before it.
-const INSIGHT_PERIODS = ['7d', '30d', '90d', '12m'];
-const insightRange = (period, now = new Date()) => {
-    const tomorrow = new Date(startOfIstDay(now).getTime() + DAY_MS);
-    if (period === '7d') return periodRange('weekly', {}, now);
-    if (period === '90d') return { start: new Date(tomorrow.getTime() - 90 * DAY_MS), end: tomorrow, unit: 'day' };
-    if (period === '12m') return periodRange('yearly', {}, now);
-    return periodRange('monthly', {}, now);
-};
-const previousOf = ({ start, end }) => ({ start: new Date(start.getTime() - (end - start)), end: start });
 
 const ratio = (part, whole) => (whole ? roundMoney((part / whole) * 100) : null);
 const kpi = (value, before) => ({ value, change: percentChange(value, before) });
@@ -35,8 +24,8 @@ class AdminInsightsService {
      * and what needs attention now.
      */
     async getInsights(period = '30d') {
-        const range = insightRange(period);
-        const previous = previousOf(range);
+        const range = dashboardRange(period);
+        const previous = previousRange(range);
         const format = BUCKET_FORMATS[range.unit];
         const placed = (window) => ({ excludeStatuses: UNPLACED_STATUSES, start: window.start, end: window.end });
 
@@ -207,4 +196,4 @@ class AdminInsightsService {
     }
 }
 
-module.exports = { adminInsightsService: new AdminInsightsService(), INSIGHT_PERIODS };
+module.exports = { adminInsightsService: new AdminInsightsService(), INSIGHT_PERIODS: DASHBOARD_PERIODS };

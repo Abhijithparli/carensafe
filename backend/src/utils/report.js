@@ -87,6 +87,18 @@ const periodRange = (period, { from, to } = {}, now = new Date()) => {
     }
 };
 
+// Dashboard periods ('7d' | '30d' | '90d' | '12m') → [start, end) + chart unit; the previous window is the same
+// length right before it. Used by Admin › Insights and the member dashboard.
+const DASHBOARD_PERIODS = ['7d', '30d', '90d', '12m'];
+const dashboardRange = (period, now = new Date()) => {
+    const tomorrow = new Date(startOfIstDay(now).getTime() + DAY_MS);
+    if (period === '7d') return periodRange('weekly', {}, now);
+    if (period === '90d') return { start: new Date(tomorrow.getTime() - 90 * DAY_MS), end: tomorrow, unit: 'day' };
+    if (period === '12m') return periodRange('yearly', {}, now);
+    return periodRange('monthly', {}, now);
+};
+const previousRange = ({ start, end }) => ({ start: new Date(start.getTime() - (end - start)), end: start });
+
 // Rupees rounded to paise (sums of decimals drift otherwise)
 const roundMoney = (value) => Math.round((value || 0) * 100) / 100;
 
@@ -104,5 +116,8 @@ module.exports = {
     bucketKeys,
     periodRange,
     roundMoney,
-    percentChange
+    percentChange,
+    DASHBOARD_PERIODS,
+    dashboardRange,
+    previousRange
 };

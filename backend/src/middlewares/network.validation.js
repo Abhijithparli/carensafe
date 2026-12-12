@@ -104,6 +104,11 @@ const membersExportQuerySchema = withDateOrder(Joi.object(memberFilterFields));
 
 const treeQuerySchema = Joi.object({ parentId: objectId('member').allow('') });
 
+// Profile › Dashboard (network accounts): a fixed window
+const memberDashboardQuerySchema = Joi.object({
+    period: Joi.string().valid('7d', '30d', '90d', '12m').messages({ 'any.only': 'Period must be 7d, 30d, 90d or 12m.' })
+});
+
 const idParamsSchema = Joi.object({
     id: objectId('record'),
     userId: objectId('member')
@@ -131,5 +136,6 @@ module.exports = {
     validateMove: validate(moveSchema, 'body'),
     validateMembersQuery: validate(membersQuerySchema, 'query'),
     validateMembersExportQuery: validate(membersExportQuerySchema, 'query'),
-    validateTreeQuery: validate(treeQuerySchema, 'query')
+    validateTreeQuery: validate(treeQuerySchema, 'query'),
+    validateMemberDashboardQuery: validate(memberDashboardQuerySchema, 'query')
 };

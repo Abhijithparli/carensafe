@@ -12,3 +12,9 @@ export const getMyEarnings = async (page = 1) => {
     const response = await AxiosInstance.get(API_ROUTES.NETWORK.EARNINGS, { params: { page } });
     return response.data;
 };
+
+// Network accounts only: earnings and team for a period ('7d' | '30d' | '90d' | '12m'), compared with the period before
+export const getMyDashboard = async (period) => {
+    const response = await AxiosInstance.get(API_ROUTES.NETWORK.DASHBOARD, { params: { period } });
+    return response.data;
+};

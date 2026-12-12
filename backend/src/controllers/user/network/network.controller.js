@@ -1,5 +1,6 @@
 const networkService = require('../../../services/network/network.service');
 const bonusService = require('../../../services/network/bonus.service');
+const { memberDashboardService } = require('../../../services/network/memberDashboard.service');
 const { publicMessage } = require('../../../utils/publicError');
 
 class NetworkController {
@@ -20,6 +21,17 @@ class NetworkController {
             const page = Math.max(1, parseInt(req.query.page) || 1);
             const data = await bonusService.getMyEarnings(req.user.userId, { page, limit: 20 });
             return res.status(200).json({ success: true, message: 'Earnings retrieved', data });
+        } catch (error) {
+            const statusCode = error.statusCode || 500;
+            return res.status(statusCode).json({ success: false, message: publicMessage(error) });
+        }
+    }
+
+    // GET /api/user/network/dashboard?period=7d|30d|90d|12m: the member dashboard (network accounts only)
+    async getMyDashboard(req, res) {
+        try {
+            const data = await memberDashboardService.getDashboard(req.user, req.query.period || '30d');
+            return res.status(200).json({ success: true, message: 'Dashboard retrieved', data });
         } catch (error) {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({ success: false, message: publicMessage(error) });
