@@ -456,6 +456,12 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
   repository's sales queries). Each period is compared with the same-length period before; rates change in points.
   Chart series colours come from `SERIES_COLORS` in `utils/report.js` (validated order; assign by entity, never cycle);
   multi-series charts always carry a legend and a "Show data" table (`components/Admin/Insights/insightsUi.jsx`).
+- Member dashboard (network accounts only): `/profile` renders `pages/Profile/MemberDashboardPage.jsx` instead of the
+  shopping dashboard when `user.accountType === "network"` (`ProfileHome` in `routes/user/UserRoutes.jsx`), fed by
+  `GET /api/user/network/dashboard?period=7d|30d|90d|12m` (`services/network/memberDashboard.service.js`, 403 for
+  customer accounts). It shares only what My Network shows (team names / roles, buyers' first names). Network
+  accounts land there after login (`postLoginPath(state, user)`), and don't see My Orders / My Addresses / Wishlist
+  (`customerOnly` in `ProfileNav` and `ACCOUNT_LINKS`).
 - Wallet (`services/user/wallet/wallet.service.js`): money in integer **paise** (orders stay in rupees; convert with
   `toPaise`). Read-only API (`GET /api/user/wallet`, `/transactions`); only server code credits it. `credit`/`debit` are
   idempotent via a unique `idempotencyKey` (`refund:<orderId>:<itemId>`) and join the caller's transaction. Online-paid

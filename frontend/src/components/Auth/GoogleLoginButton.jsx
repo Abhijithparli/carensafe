@@ -41,7 +41,7 @@ const GoogleLoginButtonInner = () => {
                     dispatch(setAuthUser(res.data.user));
                     toast.success(`Welcome, ${res.data.user.firstName}!`);
                     // Same target as LoginForm / PublicRoute (internal paths only, else home)
-                    navigate(postLoginPath(location.state), { replace: true });
+                    navigate(postLoginPath(location.state, res.data.user), { replace: true });
                 },
                 onError: (error) => {
                     toast.error(getErrorMessage(error, "Google sign-in failed. Please try again."));

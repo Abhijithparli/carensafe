@@ -80,7 +80,7 @@ const LoginForm = () => {
                 dispatch(setAccessToken(res.data.accessToken));
                 dispatch(setAuthUser(res.data.user));
                 // Same target PublicRoute redirects to once the token is set
-                navigate(postLoginPath(location.state), { replace: true });
+                navigate(postLoginPath(location.state, res.data.user), { replace: true });
             }
         });
     };
