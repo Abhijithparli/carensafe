@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast'
 import { Routes, Route } from "react-router-dom";
 import AppToast from './components/common/AppToast';
 import PwaUpdatePrompt from './components/common/PwaUpdatePrompt';
+import ImpersonationBanner from './components/common/ImpersonationBanner';
 import './App.css';
 
 const App = () => {
@@ -23,6 +24,8 @@ const App = () => {
       </Toaster>
       {/* Installed app: service worker registration + "New version available" banner */}
       <PwaUpdatePrompt />
+      {/* Admin "View as customer": who is being viewed, view only, Exit */}
+      <ImpersonationBanner />
       <Routes>
         <Route path="/*" element={<UserRoutes />} />
         <Route path="/admin/*" element={<AdminRoutes />} />

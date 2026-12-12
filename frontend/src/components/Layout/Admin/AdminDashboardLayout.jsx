@@ -7,6 +7,7 @@ import { useAdminLogout } from "../../../hooks/Auth/AuthHooks";
 import { FRONTEND_ROUTES } from "../../../constants/frontendRoutes";
 import AdminSidebar from "./AdminSidebar";
 import AdminHeader from "./AdminHeader";
+import { useEndImpersonation } from "../../../hooks/Admin/ImpersonationHooks";
 
 const AdminDashboardLayout = () => {
   const dispatch = useDispatch();
@@ -15,12 +16,15 @@ const AdminDashboardLayout = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { mutate: logout } = useAdminLogout();
+  const endImpersonation = useEndImpersonation();
 
   // Revokes the admin refresh cookie, then ends only the admin session (a customer session in this browser stays)
   // and drops the cached admin data. Done even if the request fails, so logging out always works.
   const handleLogout = () =>
     logout(undefined, {
       onSettled: () => {
+        // A "View as customer" session started by this admin ends with the admin session
+        endImpersonation({ navigate: false });
         dispatch(clearAdminSession());
         queryClient.removeQueries({ predicate: (query) => String(query.queryKey[0]).startsWith("admin_") });
         navigate(FRONTEND_ROUTES.ADMIN_LOGIN, { replace: true });

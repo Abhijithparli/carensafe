@@ -20,6 +20,8 @@ import { referralLink } from "../../../utils/referral";
 import { formatPaise } from "../../../utils/wallet";
 import { ADMIN_INPUT } from "../Orders/adminOrderStyles";
 import MemberPicker from "./MemberPicker";
+import ViewAsCustomerButton from "../Users/ViewAsCustomerButton";
+import { FRONTEND_ROUTES } from "../../../constants/frontendRoutes";
 import { TagBadge } from "./networkUi";
 import { TAG_STYLES, initials, memberName, roleCode, roleStyle } from "./networkStyles";
 
@@ -525,6 +527,11 @@ const MemberDetails = ({ member, onSelect, onRemoved, onAddUnder, onShowDownline
           </p>
         </div>
         <div className="flex flex-shrink-0 flex-col gap-2 sm:flex-row">
+          <ViewAsCustomerButton
+            variant="panel"
+            user={{ userId: member.userId, firstName: member.firstName, lastName: member.lastName, email: member.email, isBlocked: member.isBlocked }}
+            returnTo={FRONTEND_ROUTES.ADMIN_NETWORK}
+          />
           {member.referral?.canRefer && (
             <button
               type="button"

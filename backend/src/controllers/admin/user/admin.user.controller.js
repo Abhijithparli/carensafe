@@ -66,6 +66,45 @@ class AdminUserController {
             });
         }
     }
+
+    // POST /:userId/impersonate: view-only "view as customer" session (see adminUserService.startImpersonation)
+    async startImpersonation(req, res) {
+        try {
+            const data = await adminUserService.startImpersonation(req.user.userId, req.params.userId, {
+                ip: req.ip,
+                userAgent: req.get('user-agent')
+            });
+            return res.status(201).json({
+                success: true,
+                message: 'View-only session started',
+                data
+            });
+        } catch (error) {
+            const statusCode = error.statusCode || 500;
+            return res.status(statusCode).json({
+                success: false,
+                message: publicMessage(error)
+            });
+        }
+    }
+
+    // GET /:userId/impersonations: the latest "view as customer" sessions for this account (audit log)
+    async getImpersonations(req, res) {
+        try {
+            const data = await adminUserService.getImpersonations(req.params.userId);
+            return res.status(200).json({
+                success: true,
+                message: 'View history retrieved successfully',
+                data
+            });
+        } catch (error) {
+            const statusCode = error.statusCode || 500;
+            return res.status(statusCode).json({
+                success: false,
+                message: publicMessage(error)
+            });
+        }
+    }
 }
 
 module.exports = new AdminUserController();

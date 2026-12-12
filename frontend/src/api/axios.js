@@ -146,6 +146,22 @@ AxiosInstance.interceptors.response.use(
       return Promise.reject(error);
     }
 
+    // "View as customer": no refresh exists for a view-only session. An expired / revoked token, a customer who was
+    // blocked or an admin who lost access ends it and goes back to the admin page it started from (a full load, so
+    // nothing of the customer's data stays in memory; the admin session is restored from its cookie).
+    const impersonation = store.getState().token?.impersonation;
+    if (impersonation) {
+      const sessionOver =
+        (status === 401 && !isAuthRoute) ||
+        (status === 403 && [ADMIN_ERRORS.ADMIN_REQUIRED, USER_ERRORS.USER_BLOCKED, USER_ERRORS.SESSION_ENDED].includes(message));
+      if (sessionOver) {
+        store.dispatch(clearAuth());
+        store.dispatch(clearAccessToken());
+        window.location.href = impersonation.returnTo || FRONTEND_ROUTES.ADMIN_USERS;
+      }
+      return Promise.reject(error);
+    }
+
     if (status === 403 && message === USER_ERRORS.USER_BLOCKED) {
       store.dispatch(clearAccessToken());
       window.location.href = "/login";

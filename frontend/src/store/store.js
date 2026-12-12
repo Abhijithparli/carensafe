@@ -20,11 +20,19 @@ const stripAdminToken = createTransform(
     { whitelist: ["adminSession"] }
 );
 
+// A customer viewed by an admin ("View as customer", user.impersonated) is never saved: the view-only session lives in
+// memory and ends on reload, so nothing of it may come back from localStorage.
+const skipImpersonatedUser = createTransform(
+    (state) => (state?.user?.impersonated ? { ...state, user: null, isAuthenticated: false } : state),
+    (state) => (state?.user?.impersonated ? { ...state, user: null, isAuthenticated: false } : state),
+    { whitelist: ["auth"] }
+);
+
 const persistConfig = {
     key: "root",
     storage,
     whitelist: ["auth", "adminSession"], // never "token"
-    transforms: [stripAdminToken],
+    transforms: [stripAdminToken, skipImpersonatedUser],
 };
 
 const rootReducer = combineReducers({

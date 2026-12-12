@@ -28,11 +28,10 @@ app.use((req, res, next) => {
 });
 
 const corsOptions = {
-    // Local Vite origins are only allowed outside production
+    // Only the website's own origin (FRONTEND_URL). Never hardcode domains here: an origin the project no longer
+    // controls could call the API from its own pages. Local Vite origins are only allowed outside production.
     origin: [
         env.FRONTEND_URL,
-        'https://carensafeclub.shop',
-        'https://www.carensafeclub.shop',
         ...(env.IS_PRODUCTION ? [] : ['http://localhost:5173', 'http://localhost:5174'])
     ],
     credentials: true,

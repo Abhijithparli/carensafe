@@ -82,8 +82,9 @@ class UserService {
         }
 
         const current = await this.getUser(userId);
-        const user = await userRepository.updateById(userId, { avatarUrl: file.path, avatarPublicId: file.filename });
-        if (current.avatarPublicId && current.avatarPublicId !== file.filename) {
+        const image = cloudinaryUtil.uploadedImage(file);
+        const user = await userRepository.updateById(userId, { avatarUrl: image.url, avatarPublicId: image.publicId });
+        if (current.avatarPublicId && current.avatarPublicId !== image.publicId) {
             await cloudinaryUtil.deleteImage(current.avatarPublicId);
         }
         return toProfile(user);

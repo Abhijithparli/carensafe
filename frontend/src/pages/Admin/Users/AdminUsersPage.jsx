@@ -4,6 +4,8 @@ import { useGetAllUsers, useBlockUser, useUnblockUser } from "../../../hooks/Adm
 import { Search, Lock, Unlock, User as UserIcon } from "lucide-react";
 import Pagination from "../../../components/common/Pagination";
 import ConfirmDialog from "../../../components/common/ConfirmDialog";
+import ViewAsCustomerButton from "../../../components/Admin/Users/ViewAsCustomerButton";
+import { FRONTEND_ROUTES } from "../../../constants/frontendRoutes";
 import { getErrorMessage } from "../../../utils/errorMessage";
 import { usePageTitle } from "../../../hooks/common/usePageTitle";
 
@@ -143,23 +145,29 @@ const AdminUsersPage = () => {
                       {new Date(user.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}
                     </td>
                     <td className="px-6 py-4 text-right">
-                      {user.isBlocked ? (
-                        <button
-                          onClick={() => askToConfirm(user)}
-                          disabled={unblockMutation.isPending}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 rounded-lg text-[12px] font-bold transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
-                        >
-                          <Unlock size={14} strokeWidth={2.5} /> Unblock
-                        </button>
-                      ) : (
-                        <button
-                          onClick={() => askToConfirm(user)}
-                          disabled={blockMutation.isPending}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-lg text-[12px] font-bold transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
-                        >
-                          <Lock size={14} strokeWidth={2.5} /> Block
-                        </button>
-                      )}
+                      <div className="inline-flex items-center justify-end gap-2">
+                        <ViewAsCustomerButton
+                          user={{ userId: user._id, firstName: user.firstName, lastName: user.lastName, email: user.email, isBlocked: user.isBlocked }}
+                          returnTo={FRONTEND_ROUTES.ADMIN_USERS}
+                        />
+                        {user.isBlocked ? (
+                          <button
+                            onClick={() => askToConfirm(user)}
+                            disabled={unblockMutation.isPending}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 rounded-lg text-[12px] font-bold transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
+                          >
+                            <Unlock size={14} strokeWidth={2.5} /> Unblock
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => askToConfirm(user)}
+                            disabled={blockMutation.isPending}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-lg text-[12px] font-bold transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
+                          >
+                            <Lock size={14} strokeWidth={2.5} /> Block
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))

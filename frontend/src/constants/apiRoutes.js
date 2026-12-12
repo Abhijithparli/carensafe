@@ -87,6 +87,8 @@ export const API_ROUTES = {
         GET_ALL: "/admin/users",
         BLOCK: (userId) => `/admin/users/${userId}/block`,
         UNBLOCK: (userId) => `/admin/users/${userId}/unblock`,
+        IMPERSONATE: (userId) => `/admin/users/${userId}/impersonate`,
+        IMPERSONATIONS: (userId) => `/admin/users/${userId}/impersonations`,
     },
     ADMIN_PRODUCTS: {
         GET_ALL: "/admin/products",

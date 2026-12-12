@@ -25,6 +25,10 @@ const ALLOWED_FORMATS = ['jpg', 'jpeg', 'png', 'webp'];
 const LIMITS = {
     fileSize: 5 * 1024 * 1024, // 5MB limit per image
 };
+// Files per request (each one is uploaded to Cloudinary): product forms allow 3 images per variant, so 30 covers
+// 10 variants. Beyond that multer answers 400 before anything more is uploaded.
+const PRODUCT_LIMITS = { ...LIMITS, files: 30 };
+const AVATAR_LIMITS = { ...LIMITS, files: 1 };
 
 const storage = CloudinaryStorage({
     cloudinary: cloudinary,
@@ -34,7 +38,7 @@ const storage = CloudinaryStorage({
 
 const upload = multer({
     storage: storage,
-    limits: LIMITS
+    limits: PRODUCT_LIMITS
 });
 
 // Profile photos: own folder, cropped to a 400×400 square around the face
@@ -47,7 +51,7 @@ const avatarStorage = CloudinaryStorage({
 
 const avatarUpload = multer({
     storage: avatarStorage,
-    limits: LIMITS
+    limits: AVATAR_LIMITS
 });
 
 module.exports = withGuard(upload);

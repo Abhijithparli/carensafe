@@ -165,8 +165,10 @@ again." is 503), so a future "hide 500 messages in production" layer won't swall
 - `middlewares/auth.middleware.js` (default export) expects `Authorization: Bearer <token>`, verifies it and sets
   **`req.user = { userId }`**. 401 `{ success:false, message }` otherwise. On every request it also calls
   `authService.verifyActiveUser`: deleted user → 401 "User no longer exists.", blocked → 403 "Your account is blocked."
-  (same text as login/refresh and `USER_ERRORS.USER_BLOCKED`), admin account → 403 "Admins are not allowed to log in from
-  the user portal." (admin tokens only work on `/api/admin/*`; customer refresh refuses admins too). Used by every
+  (same text as login/refresh and `USER_ERRORS.USER_BLOCKED`), admin account → 403 "Your session has ended. Please log in again."
+  (admin tokens only work on `/api/admin/*`; customer refresh refuses admins too). The customer login never reveals
+  that an account is an admin: password login answers 401 "Invalid email or password", Google 401 "Unable to sign in
+  with this Google account.". Used by every
   customer route that needs a login. Protect new user routes with it: `router.get('/', authMiddleware, (req, res) => ...)` and read `req.user.userId`.
 - **Admin session** (separate from customers): `POST /api/admin/auth/login` returns `{ user, accessToken }` and sets an
   httpOnly `adminRefreshToken` cookie scoped to `path: /api/admin/auth`; `/refresh` rotates it (old token blacklisted),
@@ -175,6 +177,17 @@ again." is 503), so a future "hide 500 messages in production" layer won't swall
   request (401 / 403 "Admin access required."). Frontend: `adminSession` Redux slice, `routes/AdminRoute.jsx` guard,
   `api/axios.js` sends the admin token for `/admin/...` URLs and refreshes via the admin endpoint (one shared refresh per
   session). Refresh tokens carry a random `jti` so two issued in the same second differ.
+- **View as customer** (admin impersonation, view only): `POST /api/admin/users/:userId/impersonate` returns the
+  customer + a 30-minute access token carrying `imp: <adminId>` (`jwtUtil.generateImpersonationToken`, no refresh token).
+  `auth.middleware.js` re-checks that admin (`adminAuthService.verifyAdmin`) on every request and answers 403
+  "View only: changes are not allowed while viewing as a customer." to anything but GET/HEAD/OPTIONS. Admin and blocked
+  accounts can't be viewed. Every start is written to `admin_impersonations` (migration 006, append-only;
+  `GET /api/admin/users/:userId/impersonations` = latest 5). Frontend: `components/Admin/Users/ViewAsCustomerButton.jsx`
+  (Users table + Network member panel), `hooks/Admin/ImpersonationHooks.js`, `token.impersonation` (memory only; the
+  `auth.user` gets `impersonated: true` and is never persisted, see `store.js`), `components/common/ImpersonationBanner.jsx`.
+  Exit / expiry / reload / admin logout end it (Exit revokes the token through the customer logout endpoint); in
+  `api/axios.js` a 401 during it goes back to the admin page instead of refreshing. New customer write endpoints are
+  view-only automatically as long as they use `authMiddleware`.
 - Signup is a two-step OTP flow. Pending signup data lives in Redis `signup:<email>` (300s; wrong attempts are counted
   inside it, max 3, without extending the window) and resends wait 30s (`signup_resend_cooldown:<email>`). The user is
   created only in `verifyOtp`.
@@ -196,8 +209,9 @@ Joi `.trim()` has no effect and services must still normalize. For a new feature
 ### Uploads
 
 `middlewares/upload.middleware.js` = Multer + `multer-storage-cloudinary` (folder `carensafe/products`,
-jpg/jpeg/png/webp, 5 MB). `upload.single('avatar')` → `req.file.path` is the URL. `upload.any()` → filter
-`req.files` by `fieldname` (products use `images_<variantIndex>`). Store images as `{ url: file.path, publicId: file.filename }`.
+jpg/jpeg/png/webp, 5 MB). `upload.any()` → filter `req.files` by `fieldname` (products use `images_<variantIndex>`).
+`multer-storage-cloudinary` v2 puts Cloudinary's raw result on the file (`secure_url`, `public_id`; there is no
+`file.path` / `file.filename`): always store images via `cloudinaryUtil.uploadedImage(file)` → `{ url, publicId }`.
 
 ### Checklist: adding a backend feature (e.g. cart)
 
@@ -482,14 +496,18 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
 - Some admin endpoints still validate ad hoc (some in controllers).
 - `utils/email.js` reads `process.env` directly. There's no backend lint or tests anywhere.
 - Frontend `npm ci` fails on a peer conflict (`vite-plugin-pwa@1.1.0` doesn't list Vite 8); use
-  `npm ci --legacy-peer-deps` until the plugin is upgraded.
+  `npm ci --legacy-peer-deps` until the plugin is upgraded. `--legacy-peer-deps` skips peer dependencies, so `react-is`
+  (needed by `recharts`) is listed in `package.json` explicitly; keep it there.
+- Production nginx configs (security headers, CSP report-only, API proxy) live in `deploy/nginx/`; keep them in step
+  with the server and add new third-party hosts (scripts, APIs, images) to the CSP there.
 - `backend/test_real.png` (1×1 test image) is committed in the backend root.
 - Frontend: flat `services/AdminService.js` + single `hooks/Admin/AdminHooks.js` instead of per-feature folders.
 - Service and hook file casing is mixed (`Auth/authService.js`, `AdminService.js`, `AuthHooks.js`).
 - `AdminRoutes.jsx` redefines a local `FRONTEND_ROUTES`. Many paths are hardcoded (`"/home"`, `"/admin/products"`,
   axios `/user/auth/refresh`). `FRONTEND_ROUTES` lacks the admin sub-pages.
 - `pages/Auth/AuthPage.jsx` is unused (not routed) and has lint errors. Login, Signup and Auth pages duplicate the same branding block.
-- Links to routes that don't exist: `/technology`, `/care-shorts`, `/forgot-password` (About is `/about`, Contact `/contact`). There's no 404 route. Only `/home` is lazy-loaded.
+- Links to routes that don't exist: `/technology`, `/care-shorts`, `/forgot-password` (About is `/about`, Contact `/contact`). Unknown URLs render `pages/NotFound/NotFoundPage.jsx` (catch-all in both route files); admin pages without an
+  admin session render it too (`AdminRoute`), so the admin area isn't advertised. Only `/admin/login` stays reachable. Only `/home` is lazy-loaded.
 - `index.css` has a leftover dark theme, unused `.glass-*`/`.btn-*`/`.input-field` classes and `.Toastify__*`
   overrides (the app uses react-hot-toast). `tailwind.config.js` is ignored by v4, autoprefixer in
   `postcss.config.js` is redundant, and `App.css` is empty.

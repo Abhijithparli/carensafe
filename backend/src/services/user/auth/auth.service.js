@@ -196,9 +196,10 @@ class AuthService {
             throw error;
         }
 
+        // Same answer as a wrong password (message and status), so this page never reveals that an admin account exists
         if (user.isAdmin) {
-            const error = new Error('Admins are not allowed to log in from the user portal.');
-            error.statusCode = 403;
+            const error = new Error('Invalid email or password');
+            error.statusCode = 401;
             throw error;
         }
 
@@ -245,9 +246,10 @@ class AuthService {
         }
 
         if (user) {
+            // Generic, so this page never reveals that an admin account exists
             if (user.isAdmin) {
-                const error = new Error('Admins are not allowed to log in from the user portal.');
-                error.statusCode = 403;
+                const error = new Error('Unable to sign in with this Google account.');
+                error.statusCode = 401;
                 throw error;
             }
 
@@ -371,7 +373,7 @@ class AuthService {
         }
         // An admin's refresh token can't open a customer session (admins refresh through /api/admin/auth/refresh)
         if (user.isAdmin) {
-            const error = new Error('Admins are not allowed to log in from the user portal.');
+            const error = new Error('Your session has ended. Please log in again.');
             error.statusCode = 403;
             throw error;
         }
@@ -467,7 +469,7 @@ class AuthService {
 
         // Admin tokens only work on the admin API (adminAuth.middleware); never on customer endpoints
         if (user.isAdmin) {
-            const error = new Error('Admins are not allowed to log in from the user portal.');
+            const error = new Error('Your session has ended. Please log in again.');
             error.statusCode = 403;
             throw error;
         }
