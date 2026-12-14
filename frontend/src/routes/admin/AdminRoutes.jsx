@@ -20,6 +20,8 @@ const AdminNetworkSettingsPage = lazy(() => import("../../pages/Admin/Network/Ad
 const AdminLevelBonusPage = lazy(() => import("../../pages/Admin/Network/AdminLevelBonusPage"));
 const AdminBonusPayoutsPage = lazy(() => import("../../pages/Admin/Network/AdminBonusPayoutsPage"));
 const AdminTestResetPage = lazy(() => import("../../pages/Admin/System/AdminTestResetPage"));
+const AdminAuditLogPage = lazy(() => import("../../pages/Admin/Audit/AdminAuditLogPage"));
+const NotFoundPage = lazy(() => import("../../pages/NotFound/NotFoundPage"));
 
 // Child paths are relative to the /admin/* mount
 const toRelative = (path) => path.replace(/^\/admin\//, "");
@@ -58,8 +60,12 @@ const AdminRoutes = () => {
           <Route path={toRelative(FRONTEND_ROUTES.ADMIN_LEVEL_BONUS)} element={withLoader(<AdminLevelBonusPage />)} />
           <Route path={toRelative(FRONTEND_ROUTES.ADMIN_BONUS_PAYOUTS)} element={withLoader(<AdminBonusPayoutsPage />)} />
           <Route path={toRelative(FRONTEND_ROUTES.ADMIN_TEST_RESET)} element={withLoader(<AdminTestResetPage />)} />
+          <Route path={toRelative(FRONTEND_ROUTES.ADMIN_AUDIT_LOG)} element={withLoader(<AdminAuditLogPage />)} />
         </Route>
       </Route>
+
+      {/* Unknown /admin/... URLs look like any other missing page */}
+      <Route path="*" element={<Suspense fallback={null}><NotFoundPage /></Suspense>} />
     </Routes>
   );
 };

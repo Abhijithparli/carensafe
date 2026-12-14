@@ -83,10 +83,18 @@ export const API_ROUTES = {
         REFRESH: "/admin/auth/refresh",
         LOGOUT: "/admin/auth/logout",
     },
+    ADMIN_AUDIT: {
+        LIST: "/admin/audit",
+        OPTIONS: "/admin/audit/options",
+    },
     ADMIN_USERS: {
         GET_ALL: "/admin/users",
         BLOCK: (userId) => `/admin/users/${userId}/block`,
         UNBLOCK: (userId) => `/admin/users/${userId}/unblock`,
+        UPDATE: (userId) => `/admin/users/${userId}`,
+        SET_PASSWORD: (userId) => `/admin/users/${userId}/password`,
+        IMPERSONATE: (userId) => `/admin/users/${userId}/impersonate`,
+        IMPERSONATIONS: (userId) => `/admin/users/${userId}/impersonations`,
     },
     ADMIN_PRODUCTS: {
         GET_ALL: "/admin/products",

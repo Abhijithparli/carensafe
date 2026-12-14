@@ -7,9 +7,8 @@ import { FOCUS_RING } from "../../constants/customerTheme";
 const TABS = [
   { label: "Dashboard", icon: LayoutDashboard, to: FRONTEND_ROUTES.PROFILE, end: true },
   { label: "My Profile", icon: User, to: FRONTEND_ROUTES.PROFILE_EDIT },
-  // Shopping tabs: network accounts can't buy, so they don't see these
-  { label: "My Orders", icon: Package, to: FRONTEND_ROUTES.ORDERS, customerOnly: true },
-  { label: "My Addresses", icon: MapPin, to: FRONTEND_ROUTES.PROFILE_ADDRESSES, customerOnly: true },
+  { label: "My Orders", icon: Package, to: FRONTEND_ROUTES.ORDERS },
+  { label: "My Addresses", icon: MapPin, to: FRONTEND_ROUTES.PROFILE_ADDRESSES },
   { label: "Wallet", icon: Wallet, to: FRONTEND_ROUTES.WALLET },
   // Network (MLM) accounts only
   { label: "My Network", icon: Network, to: FRONTEND_ROUTES.MY_NETWORK, networkOnly: true },

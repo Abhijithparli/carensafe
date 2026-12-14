@@ -36,6 +36,7 @@ const ComingSoonPage = lazy(() => import("../../pages/ComingSoon/ComingSoonPage"
 const AboutPage = lazy(() => import("../../pages/About/AboutPage"));
 const ContactPage = lazy(() => import("../../pages/Contact/ContactPage"));
 const ReferralPage = lazy(() => import("../../pages/Referral/ReferralPage"));
+const NotFoundPage = lazy(() => import("../../pages/NotFound/NotFoundPage"));
 
 // Profile › Dashboard: network (MLM) accounts get their earnings / team dashboard, customers the shopping one
 const ProfileHome = () => {
@@ -104,6 +105,9 @@ const UserRoutes = () => {
                         <Route path={FRONTEND_ROUTES.MY_NETWORK} element={<ProfileNetworkPage />} />
                     </Route>
                 </Route>
+
+                {/* Any other URL */}
+                <Route path="*" element={<NotFoundPage />} />
             </Routes>
         </Suspense>
     );

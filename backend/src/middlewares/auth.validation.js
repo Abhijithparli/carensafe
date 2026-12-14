@@ -138,5 +138,7 @@ module.exports = {
     validateVerifyResetOtp,
     validateResetPassword,
     validateVerifyOtp,
-    validateResendOtp
+    validateResendOtp,
+    // Shared with admin "set password" (admin.user.validation.js), so both follow the signup rule
+    passwordRule
 };

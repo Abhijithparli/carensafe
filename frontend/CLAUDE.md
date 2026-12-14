@@ -26,7 +26,8 @@ carensafe/
   `backend/migrations/*.sql` on start (`DB_MIGRATE_ON_START`, default true).
 - Backend env is validated in `src/config/envValidation.js` (required: `DATABASE_URL` or `PGHOST`/`PGUSER`/`PGPASSWORD`/`PGDATABASE`, `JWT_ACCESS_SECRET`,
   `JWT_REFRESH_SECRET`; optional: `PORT`, `NODE_ENV`, `FRONTEND_URL`, `REDIS_URL`, `JWT_*_EXPIRES_IN`,
-  `REFRESH_TOKEN_MAX_AGE`, `CLOUDINARY_*`, `REDIS_PASSWORD`, `TRUST_PROXY`, `GLOBAL_RATE_LIMIT`, `DB_*`, `ALLOW_TEST_RESET`).
+  `REFRESH_TOKEN_MAX_AGE`, `CLOUDINARY_*`, `REDIS_PASSWORD`, `TRUST_PROXY`, `GLOBAL_RATE_LIMIT`, `DB_*`, `ALLOW_TEST_RESET`,
+  `COD_ENABLED` (default false: checkout hides Cash on Delivery and `createCheckoutOrder` refuses it with 400; existing COD orders are unaffected)).
   Production refuses to start without SMTP, or with JWT secrets that are equal or shorter than 32 characters. Razorpay: `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET` (required),
   `RAZORPAY_WEBHOOK_SECRET`, `PAYMENT_EXPIRY_MINUTES`, `REFUND_DESTINATION`, `WALLET_TOPUP_MIN/MAX` (see `backend/docs/PAYMENTS.md`).
   Optional `CONTACT_EMAIL_TO`: inbox for Contact page messages (defaults to `SMTP_USER`). `utils/email.js` reads `SMTP_*`/`EMAIL_FROM` directly; without
@@ -165,8 +166,10 @@ again." is 503), so a future "hide 500 messages in production" layer won't swall
 - `middlewares/auth.middleware.js` (default export) expects `Authorization: Bearer <token>`, verifies it and sets
   **`req.user = { userId }`**. 401 `{ success:false, message }` otherwise. On every request it also calls
   `authService.verifyActiveUser`: deleted user → 401 "User no longer exists.", blocked → 403 "Your account is blocked."
-  (same text as login/refresh and `USER_ERRORS.USER_BLOCKED`), admin account → 403 "Admins are not allowed to log in from
-  the user portal." (admin tokens only work on `/api/admin/*`; customer refresh refuses admins too). Used by every
+  (same text as login/refresh and `USER_ERRORS.USER_BLOCKED`), admin account → 403 "Your session has ended. Please log in again."
+  (admin tokens only work on `/api/admin/*`; customer refresh refuses admins too). The customer login never reveals
+  that an account is an admin: password login answers 401 "Invalid email or password", Google 401 "Unable to sign in
+  with this Google account.". Used by every
   customer route that needs a login. Protect new user routes with it: `router.get('/', authMiddleware, (req, res) => ...)` and read `req.user.userId`.
 - **Admin session** (separate from customers): `POST /api/admin/auth/login` returns `{ user, accessToken }` and sets an
   httpOnly `adminRefreshToken` cookie scoped to `path: /api/admin/auth`; `/refresh` rotates it (old token blacklisted),
@@ -175,6 +178,31 @@ again." is 503), so a future "hide 500 messages in production" layer won't swall
   request (401 / 403 "Admin access required."). Frontend: `adminSession` Redux slice, `routes/AdminRoute.jsx` guard,
   `api/axios.js` sends the admin token for `/admin/...` URLs and refreshes via the admin endpoint (one shared refresh per
   session). Refresh tokens carry a random `jti` so two issued in the same second differ.
+- **View as customer** (admin impersonation, view only): `POST /api/admin/users/:userId/impersonate` returns the
+  customer + a 30-minute access token carrying `imp: <adminId>` (`jwtUtil.generateImpersonationToken`, no refresh token).
+  `auth.middleware.js` re-checks that admin (`adminAuthService.verifyAdmin`) on every request and answers 403
+  "View only: changes are not allowed while viewing as a customer." to anything but GET/HEAD/OPTIONS. Admin and blocked
+  accounts can't be viewed. Every start is recorded in the audit log (`user.impersonate`;
+  `GET /api/admin/users/:userId/impersonations` = latest 5). Frontend: `components/Admin/Users/ViewAsCustomerButton.jsx`
+  (Users table + Network member panel), `hooks/Admin/ImpersonationHooks.js`, `token.impersonation` (memory only; the
+  `auth.user` gets `impersonated: true` and is never persisted, see `store.js`), `components/common/ImpersonationBanner.jsx`.
+  Exit / expiry / reload / admin logout end it (Exit revokes the token through the customer logout endpoint); in
+  `api/axios.js` a 401 during it goes back to the admin page instead of refreshing. New customer write endpoints are
+  view-only automatically as long as they use `authMiddleware`.
+- **Admin edits users**: `PATCH /api/admin/users/:userId` (firstName / lastName / phone / email; email stays unique, no
+  OTP) and `PUT /api/admin/users/:userId/password` (signup's password rule; sets `tokensValidAfter`, so the user is logged
+  out everywhere). Admin accounts can't be edited (403). UI: `components/Admin/Users/EditUserModal.jsx` (Users table
+  "Edit", Network member panel › Manage › Account).
+- **Admin audit log** (migration 007 `admin_audit_log`, append-only, replaced 006's `admin_impersonations`):
+  `middlewares/adminAudit.middleware.js` is mounted once on `/api/admin` (app.js) and, when a response finishes, records
+  the matched route if it is listed in `config/audit.js` (`"<METHOD> <baseUrl><route.path>"` → action key + label +
+  target). Successful writes, exports, logins / logouts, and failed admin logins (`FAILED_ACTIONS`). **Every new admin
+  endpoint that changes data (or exports) must be added to `config/audit.js`.** Controllers enrich entries through
+  `res.locals.audit = { targetId, targetLabel, details }` (e.g. `details.changes = { field: { from, to } }`) and
+  `res.locals.auditActorId` where adminAuth doesn't run. Request bodies are stored redacted (`SECRET_FIELD`: passwords,
+  tokens, OTPs, confirmations) and capped at 4,000 characters. Read-only API: `GET /api/admin/audit` (filters: search,
+  action, adminId, targetType, targetId, from / to IST days) and `/audit/options`. Page: Admin › Audit log
+  (`pages/Admin/Audit/AdminAuditLogPage.jsx`).
 - Signup is a two-step OTP flow. Pending signup data lives in Redis `signup:<email>` (300s; wrong attempts are counted
   inside it, max 3, without extending the window) and resends wait 30s (`signup_resend_cooldown:<email>`). The user is
   created only in `verifyOtp`.
@@ -196,8 +224,9 @@ Joi `.trim()` has no effect and services must still normalize. For a new feature
 ### Uploads
 
 `middlewares/upload.middleware.js` = Multer + `multer-storage-cloudinary` (folder `carensafe/products`,
-jpg/jpeg/png/webp, 5 MB). `upload.single('avatar')` → `req.file.path` is the URL. `upload.any()` → filter
-`req.files` by `fieldname` (products use `images_<variantIndex>`). Store images as `{ url: file.path, publicId: file.filename }`.
+jpg/jpeg/png/webp, 5 MB). `upload.any()` → filter `req.files` by `fieldname` (products use `images_<variantIndex>`).
+`multer-storage-cloudinary` v2 puts Cloudinary's raw result on the file (`secure_url`, `public_id`; there is no
+`file.path` / `file.filename`): always store images via `cloudinaryUtil.uploadedImage(file)` → `{ url, publicId }`.
 
 ### Checklist: adding a backend feature (e.g. cart)
 
@@ -420,8 +449,11 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
   repository inside `inTreeTransaction` (READ COMMITTED + `pg_advisory_xact_lock`), and lft/rgt always shift in the
   same statement (`openGap` / `closeGap`) because of the `lft < rgt` check. `checkIntegrity()` lists broken invariants.
   Removing a member moves its direct members up to its sponsor; the login stays. Members are `users.account_type =
-  'network'`: they log in and see `/profile/network`, but `purchasingAccountOnly` (403) blocks cart writes, checkout,
-  payment retries and wallet top-ups. Admin UI: `pages/Admin/Network/` (lazy tree + detail panel, roles & tags at
+  'network'`: they log in, see `/profile/network` and can shop, but pay **online only**: their wallet holds level
+  bonuses that "Mark as paid" debits, so `createCheckoutOrder` refuses `paymentMethod: 'wallet'` / `useWallet` for them
+  (400, `walletService.canPayWithWallet`) and `purchasingAccountOnly` (403) blocks wallet top-ups. `GET /api/user/wallet`
+  returns `canUseWallet` and `codEnabled`, which the checkout (`PaymentStep` `methods`) and wallet page use to hide options.
+  Their own orders generate level bonuses for their upline like any network buyer. Admin UI: `pages/Admin/Network/` (lazy tree + detail panel, roles & tags at
   `/admin/roles-tags`). List view (`components/Admin/Network/MembersList.jsx`): `GET /admin/network/members` filters
   `search`, `roleId`, `tagId`, `status`, `accountType`, `joinedFrom`/`joinedTo` (IST days), `downlineOf` + `levels` (1 = direct only,
   empty = whole downline), `sort` (whitelisted `MEMBER_SORTS`); `GET /admin/network/members/export` takes the same filters and
@@ -460,8 +492,8 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
   shopping dashboard when `user.accountType === "network"` (`ProfileHome` in `routes/user/UserRoutes.jsx`), fed by
   `GET /api/user/network/dashboard?period=7d|30d|90d|12m` (`services/network/memberDashboard.service.js`, 403 for
   customer accounts). It shares only what My Network shows (team names / roles, buyers' first names). Network
-  accounts land there after login (`postLoginPath(state, user)`), and don't see My Orders / My Addresses / Wishlist
-  (`customerOnly` in `ProfileNav` and `ACCOUNT_LINKS`).
+  accounts land there after login (`postLoginPath(state, user)`) and also get My Orders / My Addresses / Wishlist
+  (`customerOnly` in `ProfileNav` / `ACCOUNT_LINKS` would hide a link from them; nothing uses it now).
 - Wallet (`services/user/wallet/wallet.service.js`): money in integer **paise** (orders stay in rupees; convert with
   `toPaise`). Read-only API (`GET /api/user/wallet`, `/transactions`); only server code credits it. `credit`/`debit` are
   idempotent via a unique `idempotencyKey` (`refund:<orderId>:<itemId>`) and join the caller's transaction. Online-paid
@@ -482,14 +514,18 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
 - Some admin endpoints still validate ad hoc (some in controllers).
 - `utils/email.js` reads `process.env` directly. There's no backend lint or tests anywhere.
 - Frontend `npm ci` fails on a peer conflict (`vite-plugin-pwa@1.1.0` doesn't list Vite 8); use
-  `npm ci --legacy-peer-deps` until the plugin is upgraded.
+  `npm ci --legacy-peer-deps` until the plugin is upgraded. `--legacy-peer-deps` skips peer dependencies, so `react-is`
+  (needed by `recharts`) is listed in `package.json` explicitly; keep it there.
+- Production nginx configs (security headers, CSP report-only, API proxy) live in `deploy/nginx/`; keep them in step
+  with the server and add new third-party hosts (scripts, APIs, images) to the CSP there.
 - `backend/test_real.png` (1×1 test image) is committed in the backend root.
 - Frontend: flat `services/AdminService.js` + single `hooks/Admin/AdminHooks.js` instead of per-feature folders.
 - Service and hook file casing is mixed (`Auth/authService.js`, `AdminService.js`, `AuthHooks.js`).
 - `AdminRoutes.jsx` redefines a local `FRONTEND_ROUTES`. Many paths are hardcoded (`"/home"`, `"/admin/products"`,
   axios `/user/auth/refresh`). `FRONTEND_ROUTES` lacks the admin sub-pages.
 - `pages/Auth/AuthPage.jsx` is unused (not routed) and has lint errors. Login, Signup and Auth pages duplicate the same branding block.
-- Links to routes that don't exist: `/technology`, `/care-shorts`, `/forgot-password` (About is `/about`, Contact `/contact`). There's no 404 route. Only `/home` is lazy-loaded.
+- Links to routes that don't exist: `/technology`, `/care-shorts`, `/forgot-password` (About is `/about`, Contact `/contact`). Unknown URLs render `pages/NotFound/NotFoundPage.jsx` (catch-all in both route files); admin pages without an
+  admin session render it too (`AdminRoute`), so the admin area isn't advertised. Only `/admin/login` stays reachable. Only `/home` is lazy-loaded.
 - `index.css` has a leftover dark theme, unused `.glass-*`/`.btn-*`/`.input-field` classes and `.Toastify__*`
   overrides (the app uses react-hot-toast). `tailwind.config.js` is ignored by v4, autoprefixer in
   `postcss.config.js` is redundant, and `App.css` is empty.

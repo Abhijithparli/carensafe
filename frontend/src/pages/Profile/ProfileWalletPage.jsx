@@ -28,6 +28,8 @@ const PAGER_BUTTON = `inline-flex h-10 items-center gap-1 rounded-full border bo
 const BalanceCard = ({ onAddMoney, isAdding }) => {
   const { data, isLoading, isError } = useWallet();
   const balance = data?.data?.balance;
+  // Network accounts: the wallet holds their level bonus (settled by the admin), so no top-ups or checkout use
+  const canUseWallet = data?.data?.canUseWallet !== false;
 
   return (
     <section className={`relative overflow-hidden rounded-3xl p-6 text-white sm:p-8 ${BRAND_GRADIENT}`}>
@@ -47,6 +49,7 @@ const BalanceCard = ({ onAddMoney, isAdding }) => {
         </span>
       </div>
 
+      {canUseWallet && (
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <button
           type="button"
@@ -58,9 +61,12 @@ const BalanceCard = ({ onAddMoney, isAdding }) => {
           Add Money
         </button>
       </div>
+      )}
       <p className="mt-4 flex items-start gap-2 text-[12.5px] text-white/85">
         <Info size={14} aria-hidden="true" className="mt-0.5 flex-shrink-0" />
-        Use your balance at checkout. Refunds for prepaid orders land here instantly.
+        {canUseWallet
+          ? "Use your balance at checkout. Refunds for prepaid orders land here instantly."
+          : "Your level bonus is credited here and paid out by Care N Safe. Orders are paid online."}
       </p>
     </section>
   );

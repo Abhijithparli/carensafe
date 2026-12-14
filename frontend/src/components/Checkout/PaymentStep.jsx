@@ -8,9 +8,10 @@ const ICONS = { razorpay: CreditCard, wallet: Wallet, cod: Banknote };
 
 /**
  * Step 2: payment method. Pay Online (Razorpay popup; optionally the wallet balance first), Care N Safe Wallet (only
- * when the balance covers the total) or Cash on Delivery. `testMode` shows Razorpay's test UPI ids.
+ * when the balance covers the total) or Cash on Delivery. `methods` is the subset on offer (CheckoutPage drops COD when
+ * it's switched off and the wallet for network accounts). `testMode` shows Razorpay's test UPI ids.
  */
-const PaymentStep = ({ method, onChange, useWallet, onUseWalletChange, balancePaise = 0, totalPaise, testMode = false }) => {
+const PaymentStep = ({ method, onChange, useWallet, onUseWalletChange, balancePaise = 0, totalPaise, testMode = false, methods = PAYMENT_METHODS }) => {
   const headingId = useId();
   const radioName = useId();
   const walletCheckboxId = useId();
@@ -31,7 +32,7 @@ const PaymentStep = ({ method, onChange, useWallet, onUseWalletChange, balancePa
       <fieldset>
         <legend className="sr-only">Payment method</legend>
         <div className="flex flex-col gap-3">
-          {PAYMENT_METHODS.map(({ id, label, hint }) => {
+          {methods.map(({ id, label, hint }) => {
             const Icon = ICONS[id];
             const checked = method === id;
             const disabled = id === "wallet" && !canPayWithWallet;

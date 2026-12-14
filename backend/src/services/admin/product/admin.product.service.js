@@ -1,4 +1,5 @@
 const productRepository = require('../../../repositories/user/product.repository');
+const cloudinaryUtil = require('../../../utils/cloudinary');
 
 const httpError = (message, statusCode) => {
     const error = new Error(message);
@@ -26,10 +27,7 @@ class AdminProductService {
         const { name, description } = productData;
         
         const mappedVariants = variants.map((v, index) => {
-            const variantImages = files.filter(f => f.fieldname === `images_${index}`).map(file => ({
-                url: file.path,
-                publicId: file.filename
-            }));
+            const variantImages = files.filter(f => f.fieldname === `images_${index}`).map(file => cloudinaryUtil.uploadedImage(file));
 
             // The variant name is explicitly requested to be OriginalName + VariantName
             const fullVariantName = `${name} ${v.variantName}`.trim();
@@ -91,10 +89,7 @@ class AdminProductService {
         }
 
         if (files && files.length > 0) {
-            const newImages = files.map(file => ({
-                url: file.path,
-                publicId: file.filename
-            }));
+            const newImages = files.map(file => cloudinaryUtil.uploadedImage(file));
             finalImages = [...finalImages, ...newImages];
         }
 

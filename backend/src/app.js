@@ -28,11 +28,10 @@ app.use((req, res, next) => {
 });
 
 const corsOptions = {
-    // Local Vite origins are only allowed outside production
+    // Only the website's own origin (FRONTEND_URL). Never hardcode domains here: an origin the project no longer
+    // controls could call the API from its own pages. Local Vite origins are only allowed outside production.
     origin: [
         env.FRONTEND_URL,
-        'https://carensafeclub.shop',
-        'https://www.carensafeclub.shop',
         ...(env.IS_PRODUCTION ? [] : ['http://localhost:5173', 'http://localhost:5174'])
     ],
     credentials: true,
@@ -81,6 +80,8 @@ const adminReportRoutes = require('./routes/admin/admin.report.routes');
 const adminNetworkRoutes = require('./routes/admin/admin.network.routes');
 const adminBonusRoutes = require('./routes/admin/admin.bonus.routes');
 const adminSystemRoutes = require('./routes/admin/admin.system.routes');
+const adminAuditRoutes = require('./routes/admin/admin.audit.routes');
+const adminAuditMiddleware = require('./middlewares/adminAudit.middleware');
 const networkRoutes = require('./routes/user/network/network.routes');
 const referralRoutes = require('./routes/user/referral/referral.routes');
 
@@ -94,6 +95,8 @@ app.use('/api/user/orders', orderRoutes);
 app.use('/api/user/wallet', walletRoutes);
 app.use('/api/user/payments', paymentRoutes);
 app.use('/api/user/contact', contactRoutes);
+// Records every admin operation that changes data (and exports / logins) in the audit log, see config/audit.js
+app.use('/api/admin', adminAuditMiddleware);
 app.use('/api/admin/auth', adminAuthRoutes);
 app.use('/api/admin/users', adminUserRoutes);
 app.use('/api/admin/products', adminProductRoutes);
@@ -102,6 +105,7 @@ app.use('/api/admin/reports', adminReportRoutes);
 app.use('/api/admin/network', adminNetworkRoutes);
 app.use('/api/admin/bonus', adminBonusRoutes);
 app.use('/api/admin/system', adminSystemRoutes);
+app.use('/api/admin/audit', adminAuditRoutes);
 app.use('/api/user/network', networkRoutes);
 app.use('/api/user/referrals', referralRoutes);
 

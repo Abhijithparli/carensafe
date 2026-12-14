@@ -24,7 +24,10 @@ class AdminAuthController {
     async adminLogin(req, res) {
         try {
             const { email, password } = req.body;
+            // Audit log: the attempted email (never the password), and who logged in when it worked
+            res.locals.audit = { details: { email: String(email || '').trim().toLowerCase() } };
             const { refreshToken, ...data } = await adminAuthService.adminLogin({ email, password });
+            res.locals.auditActorId = data.user?.id;
 
             res.cookie(ADMIN_REFRESH_COOKIE, refreshToken, { ...cookieOptions(), maxAge: env.REFRESH_TOKEN_MAX_AGE });
             return res.status(200).json({
@@ -58,7 +61,8 @@ class AdminAuthController {
             const refreshToken = req.cookies[ADMIN_REFRESH_COOKIE];
             const authHeader = req.headers.authorization || '';
             const accessToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
-            await adminAuthService.logout(refreshToken, accessToken);
+            res.locals.auditActorId = await adminAuthService.logout(refreshToken, accessToken);
+            res.locals.audit = { details: {} };
 
             res.clearCookie(ADMIN_REFRESH_COOKIE, cookieOptions());
             return res.status(200).json({

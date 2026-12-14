@@ -3,6 +3,7 @@ const productRepository = require('../../../repositories/user/product.repository
 const cartRepository = require('../../../repositories/user/cart.repository');
 const addressRepository = require('../../../repositories/user/address.repository');
 const paymentRepository = require('../../../repositories/user/payment.repository');
+const userRepository = require('../../../repositories/user/user.repository');
 const cartService = require('../cart/cart.service');
 const walletService = require('../wallet/wallet.service');
 const bonusService = require('../../network/bonus.service');
@@ -149,6 +150,17 @@ class OrderService {
     async createCheckoutOrder(userId, { addressId, paymentMethod, useWallet = false, idempotencyKey }) {
         const existing = await orderRepository.findByIdempotencyKey(userId, idempotencyKey);
         if (existing) return { order: existing, isReplay: true };
+
+        if (paymentMethod === 'cod' && !env.COD_ENABLED) {
+            throw httpError("Cash on delivery isn't available right now. Please pay online.", 400);
+        }
+        // Network accounts pay online only: their wallet holds level bonuses that "Mark as paid" settles
+        if (paymentMethod === 'wallet' || useWallet) {
+            const account = await userRepository.findStatusById(userId);
+            if (!walletService.canPayWithWallet(account?.accountType)) {
+                throw httpError('Network accounts pay online. Your wallet holds your level bonus, so it can\'t be used at checkout.', 400);
+            }
+        }
 
         const [address, cart] = await Promise.all([
             addressRepository.findOwn(userId, addressId),

@@ -6,7 +6,7 @@ const { publicMessage } = require('../../../utils/publicError');
 class WalletController {
     async getWallet(req, res) {
         try {
-            const wallet = await walletService.getWallet(req.user.userId);
+            const wallet = await walletService.getWallet(req.user.userId, req.user.accountType);
             return res.status(200).json({
                 success: true,
                 message: 'Wallet retrieved successfully',
