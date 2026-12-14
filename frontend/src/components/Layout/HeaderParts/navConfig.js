@@ -28,15 +28,14 @@ export const ACCOUNT_LINKS = [
   { label: "My Dashboard", icon: LayoutDashboard, to: FRONTEND_ROUTES.PROFILE, networkOnly: true },
   { label: "My Profile", icon: User, to: FRONTEND_ROUTES.PROFILE_EDIT },
   { label: "My Network", icon: Network, to: FRONTEND_ROUTES.MY_NETWORK, networkOnly: true },
-  // Shopping links: network accounts can't buy, so they don't see these
-  { label: "My Orders", icon: Package, to: FRONTEND_ROUTES.ORDERS, customerOnly: true },
-  { label: "Wishlist", icon: Heart, to: FRONTEND_ROUTES.WISHLIST, customerOnly: true },
+  { label: "My Orders", icon: Package, to: FRONTEND_ROUTES.ORDERS },
+  { label: "Wishlist", icon: Heart, to: FRONTEND_ROUTES.WISHLIST },
   { label: "Rewards", icon: Gift, to: FRONTEND_ROUTES.REWARDS },
   // Shows the live wallet balance (useWalletBalance) next to the label
   { label: "Wallet", icon: Wallet, to: FRONTEND_ROUTES.WALLET, showsWalletBalance: true },
 ];
 
-// The account menu for this user: dashboard / network links for network accounts, shopping links for customers
+// The account menu for this user: network accounts also get their dashboard / network links (customerOnly hides a link from them)
 export const isNetworkAccount = (user) => user?.accountType === "network";
 export const accountLinksFor = (user) =>
   ACCOUNT_LINKS.filter((link) => (isNetworkAccount(user) ? !link.customerOnly : !link.networkOnly));

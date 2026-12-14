@@ -18,14 +18,22 @@ const isWholePaise = (amount) => Number.isInteger(amount) && amount > 0;
  */
 class WalletService {
     // balance in paise; top-up limits in rupees (the "Add money" form uses them); Razorpay mode
-    async getWallet(userId) {
+    // Network accounts can't spend or top up the wallet: it holds their level bonus, which admins settle ("Mark as paid")
+    canPayWithWallet(accountType) {
+        return accountType !== 'network';
+    }
+
+    async getWallet(userId, accountType) {
         const wallet = await walletRepository.findOrCreate(userId);
         return {
             balance: wallet.balance,
             currency: 'INR',
             topup: { min: env.WALLET_TOPUP_MIN, max: env.WALLET_TOPUP_MAX },
             // 'test' shows the Razorpay test-mode hints at checkout / top-up
-            paymentMode: env.RAZORPAY_MODE
+            paymentMode: env.RAZORPAY_MODE,
+            // Checkout options: wallet payments / top-ups (false for network accounts) and Cash on Delivery (COD_ENABLED)
+            canUseWallet: this.canPayWithWallet(accountType),
+            codEnabled: env.COD_ENABLED
         };
     }
 

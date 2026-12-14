@@ -80,6 +80,8 @@ const adminReportRoutes = require('./routes/admin/admin.report.routes');
 const adminNetworkRoutes = require('./routes/admin/admin.network.routes');
 const adminBonusRoutes = require('./routes/admin/admin.bonus.routes');
 const adminSystemRoutes = require('./routes/admin/admin.system.routes');
+const adminAuditRoutes = require('./routes/admin/admin.audit.routes');
+const adminAuditMiddleware = require('./middlewares/adminAudit.middleware');
 const networkRoutes = require('./routes/user/network/network.routes');
 const referralRoutes = require('./routes/user/referral/referral.routes');
 
@@ -93,6 +95,8 @@ app.use('/api/user/orders', orderRoutes);
 app.use('/api/user/wallet', walletRoutes);
 app.use('/api/user/payments', paymentRoutes);
 app.use('/api/user/contact', contactRoutes);
+// Records every admin operation that changes data (and exports / logins) in the audit log, see config/audit.js
+app.use('/api/admin', adminAuditMiddleware);
 app.use('/api/admin/auth', adminAuthRoutes);
 app.use('/api/admin/users', adminUserRoutes);
 app.use('/api/admin/products', adminProductRoutes);
@@ -101,6 +105,7 @@ app.use('/api/admin/reports', adminReportRoutes);
 app.use('/api/admin/network', adminNetworkRoutes);
 app.use('/api/admin/bonus', adminBonusRoutes);
 app.use('/api/admin/system', adminSystemRoutes);
+app.use('/api/admin/audit', adminAuditRoutes);
 app.use('/api/user/network', networkRoutes);
 app.use('/api/user/referrals', referralRoutes);
 

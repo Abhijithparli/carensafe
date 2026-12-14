@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from "react";
 import toast from "react-hot-toast";
 import { useGetAllUsers, useBlockUser, useUnblockUser } from "../../../hooks/Admin/AdminHooks";
-import { Search, Lock, Unlock, User as UserIcon } from "lucide-react";
+import { Search, Lock, Unlock, Pencil, User as UserIcon } from "lucide-react";
 import Pagination from "../../../components/common/Pagination";
 import ConfirmDialog from "../../../components/common/ConfirmDialog";
 import ViewAsCustomerButton from "../../../components/Admin/Users/ViewAsCustomerButton";
+import EditUserModal from "../../../components/Admin/Users/EditUserModal";
 import { FRONTEND_ROUTES } from "../../../constants/frontendRoutes";
 import { getErrorMessage } from "../../../utils/errorMessage";
 import { usePageTitle } from "../../../hooks/common/usePageTitle";
@@ -37,6 +38,8 @@ const AdminUsersPage = () => {
   // Block / Unblock waiting for confirmation. `user` is kept after closing so the dialog's text doesn't change
   // while it animates out.
   const [confirm, setConfirm] = useState({ open: false, user: null });
+  // Edit details / set password. `user` is kept after closing so the dialog's content doesn't change while it animates out
+  const [editing, setEditing] = useState({ open: false, user: null });
   const confirmUser = confirm.user;
   const isBlocking = Boolean(confirmUser && !confirmUser.isBlocked);
   const isConfirming = blockMutation.isPending || unblockMutation.isPending;
@@ -146,6 +149,18 @@ const AdminUsersPage = () => {
                     </td>
                     <td className="px-6 py-4 text-right">
                       <div className="inline-flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setEditing({
+                              open: true,
+                              user: { userId: user._id, firstName: user.firstName, lastName: user.lastName, email: user.email, phone: user.phone },
+                            })
+                          }
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-lg text-[12px] font-bold transition-colors cursor-pointer shadow-sm"
+                        >
+                          <Pencil size={14} strokeWidth={2.5} aria-hidden="true" /> Edit
+                        </button>
                         <ViewAsCustomerButton
                           user={{ userId: user._id, firstName: user.firstName, lastName: user.lastName, email: user.email, isBlocked: user.isBlocked }}
                           returnTo={FRONTEND_ROUTES.ADMIN_USERS}
@@ -202,6 +217,8 @@ const AdminUsersPage = () => {
         onConfirm={handleConfirm}
         onCancel={closeConfirm}
       />
+
+      <EditUserModal open={editing.open} user={editing.user} onClose={() => setEditing((current) => ({ ...current, open: false }))} />
     </div>
   );
 };

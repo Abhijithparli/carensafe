@@ -19,7 +19,7 @@ import { useWallet } from "../../hooks/Wallet/WalletHooks";
 import { usePaymentFlow } from "../../hooks/Payment/usePaymentFlow";
 import { FRONTEND_ROUTES, orderDetailPath, orderSuccessPath } from "../../constants/frontendRoutes";
 import { CONTAINER, FOCUS_RING, PAGE_BACKGROUND } from "../../constants/customerTheme";
-import { checkoutTotals, newCheckoutKey, paymentSplit } from "../../utils/checkout";
+import { checkoutTotals, newCheckoutKey, PAYMENT_METHODS, paymentSplit } from "../../utils/checkout";
 import { formatPaise } from "../../utils/wallet";
 import { formatPrice } from "../../utils/product";
 import { getErrorMessage } from "../../utils/errorMessage";
@@ -60,7 +60,11 @@ const CheckoutPage = () => {
   const addresses = addressesQuery.data?.data || [];
   // The user's pick while it still exists, else the default (the list has the default first)
   const selectedAddress = addresses.find((address) => address._id === chosenAddressId) || addresses[0] || null;
-  const balancePaise = walletData?.data?.balance || 0;
+  // Network accounts can't spend the wallet (it holds their level bonus); COD follows the server's COD_ENABLED switch
+  const canUseWallet = walletData?.data?.canUseWallet !== false;
+  const codEnabled = walletData?.data?.codEnabled === true;
+  const paymentMethods = PAYMENT_METHODS.filter(({ id }) => (id === "wallet" ? canUseWallet : id === "cod" ? codEnabled : true));
+  const balancePaise = canUseWallet ? walletData?.data?.balance || 0 : 0;
   const testMode = walletData?.data?.paymentMode === "test";
   const totalPaise = Math.round(totals.total * 100);
   const wantsWallet = paymentMethod === "razorpay" && useWalletBalance;
@@ -74,7 +78,7 @@ const CheckoutPage = () => {
 
   let blockedReason = "";
   if (!selectedAddress) blockedReason = "Add a delivery address to continue.";
-  else if (!paymentMethod) blockedReason = "Choose a payment method.";
+  else if (!paymentMethods.some(({ id }) => id === paymentMethod)) blockedReason = "Choose a payment method.";
   else if (paymentMethod === "wallet" && balancePaise < totalPaise) blockedReason = "Not enough wallet balance. Choose another method.";
   const canPlaceOrder = !blockedReason;
 
@@ -173,6 +177,7 @@ const CheckoutPage = () => {
             useWallet={useWalletBalance}
             onUseWalletChange={setUseWalletBalance}
             balancePaise={balancePaise}
+            methods={paymentMethods}
             totalPaise={totalPaise}
             testMode={testMode}
           />

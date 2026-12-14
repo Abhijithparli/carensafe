@@ -164,7 +164,7 @@ const MemberForm = ({ defaultSponsor, onDone }) => {
       )}
 
       <p className="text-[12px] text-slate-400">
-        The member can log in with this email and password to see their network. Network accounts can't place orders yet.
+        The member can log in with this email and password to see their network. Network accounts can shop, paying online (their wallet holds their level bonus).
       </p>
 
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

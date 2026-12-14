@@ -143,6 +143,22 @@ class UserRepository {
         return toSafeUser(rows[0]);
     }
 
+    // Admin panel: one account, safe fields only
+    async findSafeById(userId) {
+        const { rows } = await query(`SELECT ${SAFE_COLUMNS} FROM users WHERE id = $1`, [String(userId)]);
+        return toSafeUser(rows[0]);
+    }
+
+    // Admin panel: edit details (firstName / lastName / phone / email), returning only safe fields
+    async updateDetails(userId, data) {
+        const allowed = { firstName: COLUMNS.firstName, lastName: COLUMNS.lastName, phone: COLUMNS.phone, email: COLUMNS.email };
+        const params = [String(userId)];
+        const assignments = buildSet(data, allowed, params);
+        if (assignments.length === 0) return this.findSafeById(userId);
+        const { rows } = await query(`UPDATE users SET ${assignments.join(', ')} WHERE id = $1 RETURNING ${SAFE_COLUMNS}`, params);
+        return toSafeUser(rows[0]);
+    }
+
     // New customer accounts (admins excluded) created in [start, end)
     async countCustomersCreatedBetween(start, end) {
         const { rows } = await query(

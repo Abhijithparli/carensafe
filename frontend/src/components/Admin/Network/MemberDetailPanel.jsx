@@ -1,6 +1,6 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
-import { Check, ChevronRight, Copy, Gift, Link2, List, Loader2, Mail, MoveRight, Phone, ShieldCheck, Trash2, UserPlus, UserX } from "lucide-react";
+import { Check, ChevronRight, Copy, Gift, Link2, List, Loader2, Mail, MoveRight, Pencil, Phone, ShieldCheck, Trash2, UserPlus, UserX } from "lucide-react";
 import ConfirmDialog from "../../common/ConfirmDialog";
 import {
   useBlockMember,
@@ -21,6 +21,7 @@ import { formatPaise } from "../../../utils/wallet";
 import { ADMIN_INPUT } from "../Orders/adminOrderStyles";
 import MemberPicker from "./MemberPicker";
 import ViewAsCustomerButton from "../Users/ViewAsCustomerButton";
+import EditUserModal from "../Users/EditUserModal";
 import { FRONTEND_ROUTES } from "../../../constants/frontendRoutes";
 import { TagBadge } from "./networkUi";
 import { TAG_STYLES, initials, memberName, roleCode, roleStyle } from "./networkStyles";
@@ -116,7 +117,7 @@ const OverviewTab = ({ member, onSelect }) => {
           <dt className="text-slate-500">Sponsor</dt>
           <dd className="text-slate-800">{sponsor ? memberName(sponsor) : "—"}</dd>
           <dt className="text-slate-500">Account</dt>
-          <dd className="text-slate-800">{member.accountType === "network" ? "Network (can't purchase)" : "Customer"}</dd>
+          <dd className="text-slate-800">{member.accountType === "network" ? "Network (pays online only)" : "Customer"}</dd>
         </dl>
       </section>
 
@@ -300,6 +301,7 @@ const ManageTab = ({ member, onRemoved }) => {
   const [moveToTop, setMoveToTop] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [confirmAccess, setConfirmAccess] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   const sponsor = member.upline[member.upline.length - 1];
   const tagsChanged = [...tagIds].sort().join() !== member.tags.map((tag) => tag._id).sort().join();
@@ -320,6 +322,21 @@ const ManageTab = ({ member, onRemoved }) => {
 
   return (
     <div className="flex flex-col gap-6">
+      <section>
+        <h3 className={SECTION_TITLE}>Account</h3>
+        <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[13px] text-slate-500">Name, email, phone, or a new password for {member.firstName}'s login.</p>
+          <button type="button" onClick={() => setEditing(true)} className={`${LIGHT_BUTTON} flex-shrink-0`}>
+            <Pencil size={15} aria-hidden="true" /> Edit details
+          </button>
+        </div>
+        <EditUserModal
+          open={editing}
+          user={{ userId: member.userId, firstName: member.firstName, lastName: member.lastName, email: member.email, phone: member.phone }}
+          onClose={() => setEditing(false)}
+        />
+      </section>
+
       <section>
         <h3 className={SECTION_TITLE}>Role</h3>
         <div className="mt-2 flex flex-col gap-2 sm:flex-row">

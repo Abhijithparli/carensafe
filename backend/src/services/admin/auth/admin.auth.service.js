@@ -88,21 +88,28 @@ class AdminAuthService {
 
     // Ends the whole admin session: the refresh token and the access token (so a copied access token stops working
     // now, not when it expires). Either may be missing, expired or invalid (nothing to revoke then).
+    // Returns the admin's id when a valid token named it (for the audit log), else null.
     async logout(refreshToken, accessToken) {
+        let userId = null;
         if (refreshToken) {
             try {
-                await revoke(jwtUtil.verifyRefreshToken(refreshToken), refreshToken);
+                const decoded = jwtUtil.verifyRefreshToken(refreshToken);
+                await revoke(decoded, refreshToken);
+                userId = decoded.userId;
             } catch {
                 // Already invalid or expired
             }
         }
         if (accessToken) {
             try {
-                await revoke(jwtUtil.verifyAccessToken(accessToken), accessToken);
+                const decoded = jwtUtil.verifyAccessToken(accessToken);
+                await revoke(decoded, accessToken);
+                userId = userId || decoded.userId;
             } catch {
                 // Already invalid or expired
             }
         }
+        return userId;
     }
 
     async isAccessTokenRevoked(accessToken) {

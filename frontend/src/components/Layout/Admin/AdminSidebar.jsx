@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { LayoutDashboard, Gauge, Users, Package, ShoppingBag, BarChart2, PlusCircle, RotateCcw, Network, Tags, Coins, HandCoins, RefreshCcwDot } from "lucide-react";
+import { LayoutDashboard, Gauge, Users, Package, ShoppingBag, BarChart2, PlusCircle, RotateCcw, Network, Tags, Coins, HandCoins, RefreshCcwDot, ScrollText } from "lucide-react";
 import { FRONTEND_ROUTES } from "../../../constants/frontendRoutes";
 import { useGetAdminOrderStats } from "../../../hooks/Admin/OrderHooks";
 import { useGetTestResetStatus } from "../../../hooks/Admin/SystemHooks";
@@ -17,6 +17,7 @@ const NAV_ITEMS = [
   { label: "Roles & Tags", icon: Tags, path: FRONTEND_ROUTES.ADMIN_NETWORK_SETTINGS },
   { label: "Level Bonus", icon: Coins, path: FRONTEND_ROUTES.ADMIN_LEVEL_BONUS },
   { label: "Bonus Payouts", icon: HandCoins, path: FRONTEND_ROUTES.ADMIN_BONUS_PAYOUTS },
+  { label: "Audit log", icon: ScrollText, path: FRONTEND_ROUTES.ADMIN_AUDIT_LOG },
   // Only listed when the API allows it (ALLOW_TEST_RESET=true)
   { label: "Test reset", icon: RefreshCcwDot, path: FRONTEND_ROUTES.ADMIN_TEST_RESET, onlyWhen: "testReset" },
 ];

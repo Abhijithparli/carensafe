@@ -54,7 +54,7 @@ const authMiddleware = async (req, res, next) => {
         });
     }
 
-    // accountType: 'customer' | 'network' (network accounts can't purchase, see purchasingAccount.middleware)
+    // accountType: 'customer' | 'network' (network accounts pay online only, see purchasingAccount.middleware)
     req.user = { userId: decoded.userId, accountType: status.accountType || 'customer' };
     if (decoded.imp) req.user.impersonatedBy = decoded.imp;
     next();

@@ -135,6 +135,8 @@ if (WALLET_TOPUP_MIN >= WALLET_TOPUP_MAX) {
 
 // Admin › Test reset (deletes every non-admin account): testing only, never on a production server
 const ALLOW_TEST_RESET = parseBoolean('ALLOW_TEST_RESET', process.env.ALLOW_TEST_RESET, false);
+// Cash on Delivery at checkout (off: the option is hidden and the API refuses new COD orders; existing ones are unaffected)
+const COD_ENABLED = parseBoolean('COD_ENABLED', process.env.COD_ENABLED, false);
 if (IS_PRODUCTION && ALLOW_TEST_RESET) {
   throw new Error('ALLOW_TEST_RESET=true is refused with NODE_ENV=production: the test reset deletes real customers.');
 }
@@ -197,6 +199,7 @@ const env = {
   // Wallet top-up limits, in rupees
   WALLET_TOPUP_MIN,
   WALLET_TOPUP_MAX,
+  COD_ENABLED,
 };
 
 module.exports = env;

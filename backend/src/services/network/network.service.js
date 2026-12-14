@@ -55,8 +55,8 @@ const assertCanSponsor = (parent, memberRank) => {
 
 /**
  * The MLM network: admin-defined ranked roles and tags, member accounts placed in a tree (nested set, see
- * network.repository.js), and each member's read-only view of their own downline. Network accounts can log in but
- * can't purchase (accountType 'network', enforced by purchasingAccountOnly).
+ * network.repository.js), and each member's read-only view of their own downline. Network accounts can shop but pay
+ * online only (no wallet payments or top-ups; see orderService.createCheckoutOrder and purchasingAccountOnly).
  */
 class NetworkService {
     // ── Roles ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -193,7 +193,7 @@ class NetworkService {
     }
 
     /**
-     * Creates a network account (can log in, can't purchase) and places it in the tree, in ONE transaction: under
+     * Creates a network account (can log in and shop, paying online only) and places it in the tree, in ONE transaction: under
      * `parentId` (its sponsor, ranked above the role) or at the top level, with tags.
      */
     async createMember({ firstName, lastName, email, phone, password, roleId, parentId, tagIds = [] }, adminId) {
