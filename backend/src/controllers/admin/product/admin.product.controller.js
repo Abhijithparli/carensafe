@@ -109,6 +109,24 @@ class AdminProductController {
         }
     }
 
+    async updateProductShipping(req, res) {
+        try {
+            const product = await adminProductService.updateProductShipping(req.params.id, req.body.chargesShipping);
+            res.locals.audit = { targetLabel: product.name, details: { chargesShipping: product.chargesShipping } };
+            return res.status(200).json({
+                success: true,
+                message: product.chargesShipping ? 'Shipping fee turned on for this product' : 'Shipping fee turned off for this product',
+                data: product
+            });
+        } catch (error) {
+            const statusCode = error.statusCode || 500;
+            return res.status(statusCode).json({
+                success: false,
+                message: publicMessage(error)
+            });
+        }
+    }
+
     async updateVariant(req, res) {
         try {
             const { id, variantId } = req.params;

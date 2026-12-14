@@ -83,6 +83,9 @@ export const API_ROUTES = {
         REFRESH: "/admin/auth/refresh",
         LOGOUT: "/admin/auth/logout",
     },
+    ADMIN_SETTINGS: {
+        SHIPPING: "/admin/settings/shipping",
+    },
     ADMIN_AUDIT: {
         LIST: "/admin/audit",
         OPTIONS: "/admin/audit/options",
@@ -100,6 +103,7 @@ export const API_ROUTES = {
         GET_ALL: "/admin/products",
         CREATE: "/admin/products",
         UPDATE_STATUS: (id) => `/admin/products/${id}/status`,
+        UPDATE_SHIPPING: (id) => `/admin/products/${id}/shipping`,
         UPDATE_VARIANT: (id, variantId) => `/admin/products/${id}/variants/${variantId}`,
     },
     ADMIN_ORDERS: {

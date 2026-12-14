@@ -14,12 +14,13 @@ const LoginPage = () => {
       {/* Phones: the form alone, edge to edge (it pads itself); the brand strip shows from md */}
       <main className="flex-1 overflow-x-clip pb-10 pt-2 md:px-6 md:py-12 lg:py-14">
         <div className="mx-auto grid w-full max-w-[1320px] grid-cols-1 items-center gap-6 xl:items-stretch xl:grid-cols-[minmax(0,1fr)_460px] xl:gap-12">
-          {/* Brand panel with the photo (wide screens), short strip above the form (phones, tablets, small laptops) */}
+          {/* Brand panel with the photo (wide screens), short strip below the form (tablets, small laptops) */}
           <AuthShowcase variant="login" />
 
-          <div className="flex flex-col items-center gap-5 xl:items-end xl:justify-center">
-            <AuthShowcaseCompact variant="login" />
+          {/* The form comes first: at the top of the column beside the panel, and above the strip on smaller screens */}
+          <div className="flex flex-col items-center gap-5 xl:items-end xl:justify-start">
             <LoginForm />
+            <AuthShowcaseCompact variant="login" />
           </div>
         </div>
       </main>

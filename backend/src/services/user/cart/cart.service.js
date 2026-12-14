@@ -4,7 +4,8 @@ const wishlistRepository = require('../../../repositories/user/wishlist.reposito
 const productsService = require('../products/products.service');
 const wishlistService = require('../wishlist/wishlist.service');
 const { MAX_ITEM_QUANTITY, MAX_CART_ITEMS } = require('../../../config/cart');
-const { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } = require('../../../config/shipping');
+const settingsRepository = require('../../../repositories/system/settings.repository');
+const { DEFAULT_SHIPPING, shippingFor } = require('../../../utils/shipping');
 const { isUniqueViolation } = require('../../../db');
 
 const RECOMMENDATION_LIMIT = 8;
@@ -69,6 +70,7 @@ const buildLine = (item) => {
         mrp,
         quantity,
         lineTotal: price === null ? 0 : price * quantity,
+        chargesShipping: product.chargesShipping !== false,
         stock,
         maxQuantity: Math.min(MAX_ITEM_QUANTITY, stock),
         isAvailable,
@@ -77,13 +79,13 @@ const buildLine = (item) => {
     };
 };
 
-// Computed here from live data, never taken from the client
-const buildSummary = (lines, cart) => {
+// Computed here from live data, never taken from the client. Shipping follows Admin › Settings (utils/shipping.js);
+// checkout charges exactly summary.shipping.
+const buildSummary = (lines, cart, shippingSettings) => {
     const available = lines.filter((line) => line.isAvailable);
     const subtotal = sum(available.map((line) => line.lineTotal));
     const mrpTotal = sum(available.map((line) => line.mrp * line.quantity));
-    const chargesShipping = SHIPPING_FEE > 0 && subtotal > 0 && subtotal < FREE_SHIPPING_THRESHOLD;
-    const shipping = chargesShipping ? SHIPPING_FEE : 0;
+    const shipping = shippingFor(available, shippingSettings);
 
     return {
         itemCount: sum(available.map((line) => line.quantity)),
@@ -91,20 +93,18 @@ const buildSummary = (lines, cart) => {
         subtotal,
         mrpTotal,
         savings: mrpTotal - subtotal,
-        shipping,
-        shippingFee: SHIPPING_FEE,
-        freeShippingThreshold: FREE_SHIPPING_THRESHOLD,
-        amountForFreeShipping: SHIPPING_FEE > 0 ? Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal) : 0,
-        total: subtotal + shipping
+        ...shipping,
+        total: subtotal + shipping.shipping
     };
 };
 
 // { items (newest first), summary } for a cart populated with its products (or null)
-const toCartResponse = (cart) => {
+const toCartResponse = async (cart) => {
     const items = [...(cart?.items || [])]
         .sort((a, b) => new Date(b.addedAt) - new Date(a.addedAt))
         .map(buildLine);
-    return { items, summary: buildSummary(items, cart) };
+    const shippingSettings = (await settingsRepository.getShipping()) || DEFAULT_SHIPPING;
+    return { items, summary: buildSummary(items, cart, shippingSettings) };
 };
 
 // Recommendation card for one specific variant: its own price and size, not the product's range

@@ -12,10 +12,29 @@ export const checkoutTotals = (summary) => {
     discount,
     shipping,
     shippingFee: summary?.shippingFee || 0,
-    freeShippingThreshold: summary?.freeShippingThreshold || 0,
-    amountForFreeShipping: summary?.amountForFreeShipping || 0,
+    freeShippingMinQty: summary?.freeShippingMinQty ?? null,
+    freeShippingMinAmount: summary?.freeShippingMinAmount ?? null,
+    unitsForFreeShipping: summary?.unitsForFreeShipping ?? null,
+    amountForFreeShipping: summary?.amountForFreeShipping ?? null,
     total: Math.max(0, subtotal - discount + shipping)
   };
+};
+
+/**
+ * The free-delivery hint for a cart summary (or checkoutTotals), following Admin › Settings: null when the order ships
+ * free; otherwise { unitsLeft, amountLeft } (null for a rule that's off) and the progress of the rule that's closest
+ * ({ value, max }, null when no free-shipping rule is on).
+ */
+export const freeShippingHint = (summary) => {
+  if (!summary || !(summary.shipping > 0)) return null;
+  const unitsLeft = summary.unitsForFreeShipping ?? null;
+  const amountLeft = summary.amountForFreeShipping ?? null;
+  const progressOptions = [
+    summary.freeShippingMinQty ? { value: summary.itemCount || 0, max: summary.freeShippingMinQty } : null,
+    summary.freeShippingMinAmount ? { value: summary.subtotal || 0, max: summary.freeShippingMinAmount } : null,
+  ].filter(Boolean);
+  const progress = progressOptions.sort((a, b) => b.value / b.max - a.value / a.max)[0] || null;
+  return { unitsLeft, amountLeft, progress };
 };
 
 // Payment options at checkout (ids match the API's paymentMethod)

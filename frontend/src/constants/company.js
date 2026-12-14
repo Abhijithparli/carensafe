@@ -1,12 +1,12 @@
 // Company details shown on the Contact page (same as the footer)
 export const COMPANY = {
-  legalName: "UNISAFE ENTERPRISES",
-  address: "SIDCO Industrial Estate, Ambattur, Chennai, Tamil Nadu 600058",
-  phoneDisplay: "1800-CARE-SAFE",
-  phoneHref: "tel:180022737233", // 1800-CARE-SAFE on a phone keypad
-  email: "care@caren-safe.com",
+  legalName: "Care N Safe",
+  address: "Ward 12, Building No. 267, Aiswaria, Pazhaveedu, Alappuzha, Kerala 688009",
+  phoneDisplay: "+91 85908 44639",
+  phoneHref: "tel:+918590844639",
+  email: "carensafeclubindia@gmail.com",
   hours: "Mon – Sat, 9 AM – 7 PM IST",
-  mapsUrl: "https://www.google.com/maps/search/?api=1&query=SIDCO+Industrial+Estate+Ambattur+Chennai+600058",
+  mapsUrl: "https://www.google.com/maps/search/?api=1&query=Pazhaveedu+Alappuzha+Kerala+688009",
 };
 
 // Same keys as the API's config/contact.js

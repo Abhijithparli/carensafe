@@ -13,7 +13,7 @@ import { usePageTitle } from "../../hooks/common/usePageTitle";
 const CARD = "rounded-2xl border border-slate-100 bg-white shadow-[0_10px_30px_-20px_rgba(59,42,138,0.35)]";
 
 const CONTACT_ITEMS = [
-  { icon: Phone, label: "Call us (toll-free)", value: COMPANY.phoneDisplay, href: COMPANY.phoneHref },
+  { icon: Phone, label: "Call us", value: COMPANY.phoneDisplay, href: COMPANY.phoneHref },
   { icon: Mail, label: "Email", value: COMPANY.email, href: `mailto:${COMPANY.email}` },
   { icon: MapPin, label: COMPANY.legalName, value: COMPANY.address, href: COMPANY.mapsUrl, external: true },
   { icon: Clock, label: "Support hours", value: `${COMPANY.hours} · replies within 1 working day` },
@@ -52,7 +52,7 @@ const ContactPage = () => {
                   </h1>
                   <p className="mt-3 text-[15px] leading-relaxed text-slate-600">
                     Questions about an order, the right size or bulk orders for your workplace or school? Write to us — a real
-                    person from our Chennai team will get back to you.
+                    person from our team will get back to you.
                   </p>
                 </div>
 
