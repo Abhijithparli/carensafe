@@ -7,8 +7,13 @@ import { ADMIN_ERRORS, USER_ERRORS } from "../constants/errorMessages";
 import { API_ROUTES } from "../constants/apiRoutes";
 import { FRONTEND_ROUTES } from "../constants/frontendRoutes";
 
+// The API serves every route under /api. A VITE_API_BASE_URL set without it (https://api.carensafe.life) would send
+// every request to a route that doesn't exist (404), so /api is added when it's missing.
+const rawApiBase = (import.meta.env.VITE_API_BASE_URL || "").trim().replace(/\/+$/, "");
+const apiBase = rawApiBase && !/\/api$/i.test(rawApiBase) ? `${rawApiBase}/api` : rawApiBase;
+
 export const AxiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
+  baseURL: apiBase,
   withCredentials: true,
 });
 
@@ -35,8 +40,6 @@ const refreshOnce = (kind, run) => {
   }
   return refreshing[kind];
 };
-
-const apiBase = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
 
 // Who a session belongs to right now. A refresh only applies its result if this is unchanged when it completes: a
 // refresh that finishes after a logout (or after another account logged in) must not bring the old session back.
