@@ -85,6 +85,7 @@ export const API_ROUTES = {
     },
     ADMIN_SETTINGS: {
         SHIPPING: "/admin/settings/shipping",
+        NETWORK: "/admin/settings/network",
     },
     ADMIN_AUDIT: {
         LIST: "/admin/audit",
@@ -129,6 +130,7 @@ export const API_ROUTES = {
         MEMBER_ROLE: (userId) => `/admin/network/members/${userId}/role`,
         MEMBER_TAGS: (userId) => `/admin/network/members/${userId}/tags`,
         MEMBER_PARENT: (userId) => `/admin/network/members/${userId}/parent`,
+        PLACE_CUSTOMER: (userId) => `/admin/network/customers/${userId}/place`,
     },
     ADMIN_BONUS: {
         RULES: "/admin/bonus/rules",

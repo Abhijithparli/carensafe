@@ -39,6 +39,7 @@ const ROUTES = {
     'POST /api/admin/network/members': { action: 'member.create', label: 'Added a network member', target: 'member' },
     'PATCH /api/admin/network/members/:userId/role': { action: 'member.role', label: "Changed a member's role", target: 'member', param: 'userId' },
     'PATCH /api/admin/network/members/:userId/tags': { action: 'member.tags', label: "Changed a member's tags", target: 'member', param: 'userId' },
+    'POST /api/admin/network/customers/:userId/place': { action: 'member.assign_customer', label: 'Assigned a customer to a sponsor', target: 'user', param: 'userId' },
     'PATCH /api/admin/network/members/:userId/parent': { action: 'member.move', label: 'Moved a member to a new sponsor', target: 'member', param: 'userId' },
     'DELETE /api/admin/network/members/:userId': { action: 'member.remove', label: 'Removed a member from the network', target: 'member', param: 'userId' },
     'GET /api/admin/network/members/export': { action: 'member.export', label: 'Exported network members', target: 'report' },
@@ -51,6 +52,7 @@ const ROUTES = {
 
     // Settings
     'PUT /api/admin/settings/shipping': { action: 'settings.shipping', label: 'Changed shipping settings', target: 'system' },
+    'PUT /api/admin/settings/network': { action: 'settings.default_sponsor', label: 'Changed the default sponsor', target: 'system' },
 
     // Reports / system
     'GET /api/admin/reports/sales/export': { action: 'report.sales_export', label: 'Exported the sales report', target: 'report' },

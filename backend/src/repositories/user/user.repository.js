@@ -108,24 +108,36 @@ class UserRepository {
         return toUser(rows[0]);
     }
 
-    // Customers (never admins) for the admin panel, newest first; search: first / last name or email (literal text)
+    // Customers (never admins) for the admin panel, newest first; search: first / last name or email (literal text).
+    // Each row also carries its network placement: inNetwork + sponsor { _id, firstName, lastName } (null at the top / outside).
     async findCustomers({ search = '' } = {}, page = 1, limit = 10) {
         const params = [];
-        let where = 'NOT is_admin';
+        let where = 'NOT u.is_admin';
         const text = search.trim();
         if (text) {
             params.push(containsPattern(text));
-            where += ` AND (first_name ILIKE $1 OR last_name ILIKE $1 OR email ILIKE $1)`;
+            where += ` AND (u.first_name ILIKE $1 OR u.last_name ILIKE $1 OR u.email ILIKE $1)`;
         }
+        const columns = SAFE_COLUMNS.split(', ').map((column) => `u.${column}`).join(', ');
         const [list, count] = await Promise.all([
             query(
-                `SELECT ${SAFE_COLUMNS} FROM users WHERE ${where} ORDER BY created_at DESC, id DESC
+                `SELECT ${columns}, (m.user_id IS NOT NULL) AS in_network,
+                        s.id AS sponsor_id, s.first_name AS sponsor_first_name, s.last_name AS sponsor_last_name
+                 FROM users u
+                 LEFT JOIN network_members m ON m.user_id = u.id
+                 LEFT JOIN users s ON s.id = m.parent_user_id
+                 WHERE ${where} ORDER BY u.created_at DESC, u.id DESC
                  LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
                 [...params, limit, offsetOf(page, limit)]
             ),
-            query(`SELECT count(*) AS total FROM users WHERE ${where}`, params)
+            query(`SELECT count(*) AS total FROM users u WHERE ${where}`, params)
         ]);
-        return paginated(list.rows.map(toSafeUser), count.rows[0].total, page, limit);
+        const rows = list.rows.map((row) => ({
+            ...toSafeUser(row),
+            inNetwork: row.in_network,
+            sponsor: row.sponsor_id ? { _id: row.sponsor_id, firstName: row.sponsor_first_name, lastName: row.sponsor_last_name } : null
+        }));
+        return paginated(rows, count.rows[0].total, page, limit);
     }
 
     async updateById(userId, updateData) {

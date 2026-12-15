@@ -8,6 +8,7 @@ import { useGetShippingSettings, useUpdateShippingSettings } from "../../../hook
 import { usePageTitle } from "../../../hooks/common/usePageTitle";
 import { getErrorMessage } from "../../../utils/errorMessage";
 import { ADMIN_INPUT, ADMIN_LABEL, ADMIN_PRIMARY_BUTTON } from "../../../components/Admin/Orders/adminOrderStyles";
+import DefaultSponsorCard from "../../../components/Admin/Settings/DefaultSponsorCard";
 
 // Inputs are text; empty optional fields turn that free-shipping rule off. Same limits as admin.settings.validation.js.
 const money = /^\d+(\.\d{1,2})?$/;
@@ -153,7 +154,7 @@ const AdminSettingsPage = () => {
         <Settings size={24} className="text-indigo-600" aria-hidden="true" />
         <div>
           <h1 className="text-[22px] font-extrabold text-slate-800">Settings</h1>
-          <p className="text-[13px] text-slate-500">Store-wide settings. Changes apply to carts right away and are recorded in the audit log.</p>
+          <p className="text-[13px] text-slate-500">Store-wide settings. Changes apply right away and are recorded in the audit log.</p>
         </div>
       </div>
 
@@ -171,6 +172,10 @@ const AdminSettingsPage = () => {
       ) : (
         <ShippingSettingsCard settings={data?.data} />
       )}
+
+      <div className="mt-6">
+        <DefaultSponsorCard />
+      </div>
     </div>
   );
 };

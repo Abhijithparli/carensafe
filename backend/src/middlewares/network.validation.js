@@ -62,6 +62,8 @@ const createMemberSchema = Joi.object({
 const changeRoleSchema = Joi.object({ roleId: objectId('role').required() });
 const setTagsSchema = Joi.object({ tagIds: tagIdsRule.required() });
 const moveSchema = Joi.object({ parentId: objectId('sponsor').allow(null, '').required() });
+// Assigning a customer outside the network to a sponsor (always a member: no top level)
+const placeCustomerSchema = Joi.object({ sponsorId: objectId('sponsor').required() });
 
 const MEMBER_SORT_KEYS = ['name', 'joined_desc', 'joined_asc', 'team_desc', 'tree'];
 // A real calendar day as YYYY-MM-DD (2026-02-30 is refused here, not by the database)
@@ -134,6 +136,7 @@ module.exports = {
     validateChangeRole: validate(changeRoleSchema, 'body'),
     validateSetTags: validate(setTagsSchema, 'body'),
     validateMove: validate(moveSchema, 'body'),
+    validatePlaceCustomer: validate(placeCustomerSchema, 'body'),
     validateMembersQuery: validate(membersQuerySchema, 'query'),
     validateMembersExportQuery: validate(membersExportQuerySchema, 'query'),
     validateTreeQuery: validate(treeQuerySchema, 'query'),

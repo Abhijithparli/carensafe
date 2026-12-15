@@ -13,6 +13,7 @@ import {
     getNetworkRoles,
     getNetworkTags,
     moveMember,
+    placeCustomer,
     removeMember,
     searchNetworkMembers,
     setMemberTags,
@@ -83,4 +84,6 @@ const useAccountMutation = (mutationFn) => {
     });
 };
 export const useBlockMember = () => useAccountMutation(blockUser);
+// Assign a customer outside the network to a sponsor (also refreshes the user list's Network column)
+export const usePlaceCustomer = () => useAccountMutation(placeCustomer);
 export const useUnblockMember = () => useAccountMutation(unblockUser);

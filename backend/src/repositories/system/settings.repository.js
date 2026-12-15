@@ -28,6 +28,21 @@ class SettingsRepository {
         );
         return toShippingSettings(rows[0]);
     }
+
+    // The default sponsor's user id, or null (migration 009)
+    async getDefaultSponsorId(session) {
+        const { rows } = await query('SELECT default_sponsor_user_id FROM store_settings WHERE id', [], session);
+        return rows[0]?.default_sponsor_user_id || null;
+    }
+
+    async setDefaultSponsorId(userId, session) {
+        await query(
+            `INSERT INTO store_settings (id, default_sponsor_user_id) VALUES (true, $1)
+             ON CONFLICT (id) DO UPDATE SET default_sponsor_user_id = EXCLUDED.default_sponsor_user_id`,
+            [userId ? String(userId) : null],
+            session
+        );
+    }
 }
 
 module.exports = new SettingsRepository();

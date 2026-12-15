@@ -5,6 +5,7 @@ const { withTransaction } = require('../../utils/transaction');
 const { isUniqueViolation } = require('../../db');
 const referralService = require('./referral.service');
 const bonusRepository = require('../../repositories/network/bonus.repository');
+const settingsRepository = require('../../repositories/system/settings.repository');
 
 // How much of a downline the tree endpoints return at once
 const MY_NETWORK_MAX_DEPTH = 10;
@@ -232,6 +233,77 @@ class NetworkService {
             return user._id;
         });
         return this.getMember(userId);
+    }
+
+    // ── Customers outside the network (sponsor assignment) ────────────────────────────────────────────────
+
+    /**
+     * Places an existing customer account (not a network account, not yet in the tree) under `sponsorId` with the
+     * referral role, like a referred signup but without recording a referral (users.referred_by stays empty).
+     * Bonuses start from the customer's next confirmed order. Admin "Assign sponsor" (User Management).
+     */
+    async placeCustomer(userId, sponsorId, adminId) {
+        await inTreeTransaction(async (session) => {
+            const customer = await userRepository.findStatusById(userId, session);
+            if (!customer || customer.isAdmin) throw httpError('Customer not found.', 404);
+            if (customer.accountType === 'network') throw httpError('Network accounts are placed from the Network page.', 400);
+            if (await networkRepository.findPosition(userId, session)) throw httpError('This customer already has a sponsor. Change it from the Network page.', 409);
+            const referralRole = await this.assertDefaultSponsorUsable(sponsorId, session);
+            if (String(sponsorId) === String(userId)) throw httpError("A customer can't sponsor themselves.", 400);
+            await networkRepository.insertMember({ userId, roleId: referralRole._id, parentId: sponsorId, createdBy: adminId || null }, session);
+        });
+        return this.getMember(userId);
+    }
+
+    /**
+     * The referral role, if `sponsorId` can take customers right now (in the network, not blocked, ranked above the
+     * referral role, the same rule as referring); otherwise an HTTP error explaining why.
+     */
+    async assertDefaultSponsorUsable(sponsorId, session) {
+        const [sponsor, position] = await Promise.all([
+            userRepository.findStatusById(sponsorId, session),
+            networkRepository.findPosition(sponsorId, session)
+        ]);
+        if (!sponsor || !position) throw httpError('Sponsor not found in the network.', 404);
+        if (sponsor.isBlocked) throw httpError("A blocked member can't take customers.", 400);
+        const { canRefer, reason, referralRole } = await referralService.eligibility(position, session);
+        if (!canRefer) {
+            throw httpError(
+                reason === 'no_referral_role'
+                    ? 'Set a referral role first (Roles & Tags): assigned customers get that role.'
+                    : `The sponsor must rank above the referral role${referralRole ? ` (${referralRole.name})` : ''}.`,
+                400
+            );
+        }
+        return referralRole;
+    }
+
+    /**
+     * After a signup without a working referral: places the new customer under the default sponsor (Admin › Settings).
+     * Best effort, never fails the signup: does nothing when no default sponsor is set or it can't take customers now.
+     */
+    async placeUnderDefaultSponsor(newUserId) {
+        try {
+            return await inTreeTransaction(async (session) => {
+                const sponsorId = await settingsRepository.getDefaultSponsorId(session);
+                if (!sponsorId || String(sponsorId) === String(newUserId)) return false;
+                if (await networkRepository.findPosition(newUserId, session)) return false;
+                const customer = await userRepository.findStatusById(newUserId, session);
+                if (!customer || customer.isAdmin || customer.accountType === 'network') return false;
+                let referralRole;
+                try {
+                    referralRole = await this.assertDefaultSponsorUsable(sponsorId, session);
+                } catch (error) {
+                    console.warn('[Network] default sponsor can\'t take customers right now:', error.message);
+                    return false;
+                }
+                await networkRepository.insertMember({ userId: newUserId, roleId: referralRole._id, parentId: sponsorId, createdBy: null }, session);
+                return true;
+            });
+        } catch (error) {
+            console.error('[Network] placing a new customer under the default sponsor failed for user', String(newUserId), error.message);
+            return false;
+        }
     }
 
     // A new role must still rank below the sponsor and above every direct member
