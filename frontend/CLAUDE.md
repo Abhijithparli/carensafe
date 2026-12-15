@@ -466,6 +466,14 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
   the account is created, `applyReferral` sets `users.referred_by` and places the customer under the referrer with the
   referral role, in the same tree lock as every other tree edit; it never fails the signup. Referred customers stay
   `account_type 'customer'` (they can shop). Customers can't refer (nothing may rank below the referral role).
+  **Default sponsor** (migration 009 `store_settings.default_sponsor_user_id`, Admin › Settings › Network,
+  `GET`/`PUT /api/admin/settings/network`): signups without a working referral (email and new Google accounts) are placed
+  under it with the referral role by `networkService.placeUnderDefaultSponsor` (best effort, never fails the signup; skipped
+  while the sponsor is blocked / out of the network / not ranked above the referral role, which the settings response reports
+  as `problem`). Admins assign a single customer who is outside the network with `POST /api/admin/network/customers/:userId/place`
+  `{ sponsorId }` (`placeCustomer`; User Management › Network column › Assign sponsor, `components/Admin/Users/AssignSponsorModal.jsx`).
+  Neither records a referral (`referred_by` stays null); bonuses start with the customer's next confirmed order.
+  The admin user list returns `inNetwork` + `sponsor` per row.
 - **Level bonus** (`migrations/005_level_bonus.sql`, pure rule in `utils/levelBonus.js`, `services/network/bonus.service.js`,
   `/api/admin/bonus/*`, `/api/user/network/earnings`; admin pages Level Bonus + Bonus Payouts): ₹ per unit per product × role
   (`product_bonus_rules`, paise). `bonusService.awardForOrder` runs inside the order's transaction (in a SAVEPOINT, so a bonus
@@ -477,7 +485,7 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
   (block uses `/api/admin/users/:id/block|unblock`). Each award is credited to the earner's wallet
   at once (`level_bonus` source, key `bonus:<itemId>:<earnerId>`, idempotent); "Mark as paid" (`payOut`) settles the
   member's whole unpaid amount, debits the wallet (`bonus_payout`) and marks the rows `paid`. Bonuses are NOT reversed on
-  cancellation / return (business decision). Only buyers in the network (referred customers) generate bonuses.
+  cancellation / return (business decision). Only buyers in the network (referred customers, customers under the default sponsor or assigned by an admin) generate bonuses.
   Bonus Payouts filters (`buildEarnerFilters` in `bonus.repository.js`, shared by `/earners`, `/earners/export`,
   `/entries/export`): search, earner's CURRENT role, login status, downline of a member (+ levels, `withAnchor`), and
   `from`/`to` India-time days on the earned (`created_at`) or paid (`paid_at`) date. Amounts in the list are for the

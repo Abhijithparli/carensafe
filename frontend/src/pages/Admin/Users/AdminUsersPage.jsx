@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
 import toast from "react-hot-toast";
 import { useGetAllUsers, useBlockUser, useUnblockUser } from "../../../hooks/Admin/AdminHooks";
-import { Search, Lock, Unlock, Pencil, User as UserIcon } from "lucide-react";
+import { Search, Lock, Unlock, Pencil, User as UserIcon, Network } from "lucide-react";
 import Pagination from "../../../components/common/Pagination";
 import ConfirmDialog from "../../../components/common/ConfirmDialog";
 import ViewAsCustomerButton from "../../../components/Admin/Users/ViewAsCustomerButton";
 import EditUserModal from "../../../components/Admin/Users/EditUserModal";
+import AssignSponsorModal from "../../../components/Admin/Users/AssignSponsorModal";
 import { FRONTEND_ROUTES } from "../../../constants/frontendRoutes";
 import { getErrorMessage } from "../../../utils/errorMessage";
 import { usePageTitle } from "../../../hooks/common/usePageTitle";
@@ -40,6 +41,8 @@ const AdminUsersPage = () => {
   const [confirm, setConfirm] = useState({ open: false, user: null });
   // Edit details / set password. `user` is kept after closing so the dialog's content doesn't change while it animates out
   const [editing, setEditing] = useState({ open: false, user: null });
+  // Assign sponsor (customers outside the network); `key` gives each opening a fresh form
+  const [assigning, setAssigning] = useState({ open: false, user: null, key: 0 });
   const confirmUser = confirm.user;
   const isBlocking = Boolean(confirmUser && !confirmUser.isBlocked);
   const isConfirming = blockMutation.isPending || unblockMutation.isPending;
@@ -86,6 +89,7 @@ const AdminUsersPage = () => {
               <tr>
                 <th className="px-6 py-4">User</th>
                 <th className="px-6 py-4">Status</th>
+                <th className="px-6 py-4">Network</th>
                 <th className="px-6 py-4">Joined</th>
                 <th className="px-6 py-4 text-right">Actions</th>
               </tr>
@@ -93,7 +97,7 @@ const AdminUsersPage = () => {
             <tbody className="divide-y divide-slate-50">
               {isLoading ? (
                 <tr>
-                  <td colSpan="4" className="px-6 py-12 text-center text-slate-500">
+                  <td colSpan="5" className="px-6 py-12 text-center text-slate-500">
                     <div className="flex justify-center">
                       <div className="animate-spin w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full"></div>
                     </div>
@@ -101,13 +105,13 @@ const AdminUsersPage = () => {
                 </tr>
               ) : isError ? (
                 <tr>
-                  <td colSpan="4" className="px-6 py-8 text-center text-rose-500 font-bold">
+                  <td colSpan="5" className="px-6 py-8 text-center text-rose-500 font-bold">
                     Failed to load users.
                   </td>
                 </tr>
               ) : users.length === 0 ? (
                 <tr>
-                  <td colSpan="4" className="px-6 py-12 text-center text-slate-500">
+                  <td colSpan="5" className="px-6 py-12 text-center text-slate-500">
                     No users found matching "{debouncedSearch}".
                   </td>
                 </tr>
@@ -142,6 +146,29 @@ const AdminUsersPage = () => {
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                           ACTIVE
                         </span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 text-[13px]">
+                      {user.accountType === "network" ? (
+                        <span className="font-semibold text-indigo-600">Network member</span>
+                      ) : user.inNetwork ? (
+                        <span className="text-slate-600">
+                          Under <span className="font-semibold text-slate-800">{user.sponsor ? displayName(user.sponsor) : "—"}</span>
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setAssigning((current) => ({
+                              open: true,
+                              key: current.key + 1,
+                              user: { userId: user._id, firstName: user.firstName, lastName: user.lastName, email: user.email },
+                            }))
+                          }
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 px-3 py-1.5 text-[12px] font-bold text-indigo-600 hover:bg-indigo-100 transition-colors"
+                        >
+                          <Network size={14} strokeWidth={2.5} aria-hidden="true" /> Assign sponsor
+                        </button>
                       )}
                     </td>
                     <td className="px-6 py-4 text-[13px] font-medium text-slate-600">
@@ -216,6 +243,13 @@ const AdminUsersPage = () => {
         isPending={isConfirming}
         onConfirm={handleConfirm}
         onCancel={closeConfirm}
+      />
+
+      <AssignSponsorModal
+        open={assigning.open}
+        user={assigning.user}
+        formKey={assigning.key}
+        onClose={() => setAssigning((current) => ({ ...current, open: false }))}
       />
 
       <EditUserModal open={editing.open} user={editing.user} onClose={() => setEditing((current) => ({ ...current, open: false }))} />

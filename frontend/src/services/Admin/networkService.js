@@ -44,4 +44,7 @@ export const setMemberTags = async ({ userId, tagIds }) => (await AxiosInstance.
 export const moveMember = async ({ userId, parentId }) =>
     (await AxiosInstance.patch(ROUTES.MEMBER_PARENT(userId), { parentId: parentId || null })).data;
 
+// A customer outside the network, placed under `sponsorId` with the referral role (User Management › Assign sponsor)
+export const placeCustomer = async ({ userId, sponsorId }) => (await AxiosInstance.post(ROUTES.PLACE_CUSTOMER(userId), { sponsorId })).data;
+
 export const removeMember = async (userId) => (await AxiosInstance.delete(ROUTES.MEMBER(userId))).data;

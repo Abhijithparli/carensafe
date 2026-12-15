@@ -12,6 +12,7 @@ const {
     validateChangeRole,
     validateSetTags,
     validateMove,
+    validatePlaceCustomer,
     validateMembersQuery,
     validateMembersExportQuery,
     validateTreeQuery
@@ -43,6 +44,8 @@ router.get('/members/:userId', validateIdParams, (req, res) => adminNetworkContr
 router.patch('/members/:userId/role', validateIdParams, validateChangeRole, (req, res) => adminNetworkController.changeRole(req, res));
 router.patch('/members/:userId/tags', validateIdParams, validateSetTags, (req, res) => adminNetworkController.setTags(req, res));
 router.patch('/members/:userId/parent', validateIdParams, validateMove, (req, res) => adminNetworkController.moveMember(req, res));
+// A customer outside the network (User Management › Assign sponsor), placed with the referral role
+router.post('/customers/:userId/place', validateIdParams, validatePlaceCustomer, (req, res) => adminNetworkController.placeCustomer(req, res));
 router.delete('/members/:userId', validateIdParams, (req, res) => adminNetworkController.removeMember(req, res));
 
 module.exports = router;

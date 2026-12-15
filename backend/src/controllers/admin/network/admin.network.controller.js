@@ -6,7 +6,7 @@ const fail = (res, error) => res.status(error.statusCode || 500).json({ success:
 // Runs `work(req)` and answers { success, message, data } (status 200, or `status`)
 const handle = (message, work, status = 200) => async (req, res) => {
     try {
-        const data = await work(req);
+        const data = await work(req, res);
         return res.status(status).json({ success: true, message, ...(data !== undefined && { data }) });
     } catch (error) {
         return fail(res, error);
@@ -68,6 +68,15 @@ class AdminNetworkController {
     createMember = handle('Member created', (req) => networkService.createMember(req.body, req.user.userId), 201);
     changeRole = handle('Role changed', (req) => networkService.changeRole(req.params.userId, req.body.roleId));
     setTags = handle('Tags updated', (req) => networkService.setTags(req.params.userId, req.body.tagIds));
+    placeCustomer = handle('Customer assigned to the sponsor', async (req, res) => {
+        const member = await networkService.placeCustomer(req.params.userId, req.body.sponsorId, req.user.userId);
+        const sponsor = (member.upline || []).find((person) => String(person.userId) === String(req.body.sponsorId));
+        res.locals.audit = {
+            targetLabel: [member.firstName, member.lastName].filter(Boolean).join(' ') || member.email,
+            details: { sponsorId: req.body.sponsorId, sponsor: sponsor ? [sponsor.firstName, sponsor.lastName].filter(Boolean).join(' ') : null }
+        };
+        return member;
+    }, 201);
     moveMember = handle('Member moved', (req) => networkService.moveMember(req.params.userId, req.body.parentId || null));
     removeMember = handle('Member removed from the network', async (req) => {
         await networkService.removeMember(req.params.userId);

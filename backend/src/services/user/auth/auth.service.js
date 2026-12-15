@@ -7,6 +7,7 @@ const jwtUtil = require('../../../utils/jwt');
 const googleUtil = require('../../../utils/google');
 const emailService = require('./email.service');
 const referralService = require('../../network/referral.service');
+const networkService = require('../../network/network.service');
 const { isUniqueViolation } = require('../../../db');
 
 const RESET_OTP_TTL = 300; // seconds, same as the signup OTP
@@ -165,6 +166,8 @@ class AuthService {
 
         // Referred signup: recorded and placed under the referrer (best effort, never fails the signup)
         const referral = signupData.referralCode ? await referralService.applyReferral(newUser._id, signupData.referralCode) : null;
+        // No working referral: placed under the default sponsor (Admin › Settings), if one is set (best effort too)
+        if (!referral?.placed) await networkService.placeUnderDefaultSponsor(newUser._id);
 
         const { password, tokensValidAfter, googleId, referralCode, ...userResponse } = newUser;
         if (referral?.referred) userResponse.referredBy = referral.referrerId;
@@ -284,7 +287,8 @@ class AuthService {
                 avatarUrl: payload.picture,
                 isAdmin: false
             });
-            if (referralCode) await referralService.applyReferral(user._id, referralCode);
+            const referral = referralCode ? await referralService.applyReferral(user._id, referralCode) : null;
+            if (!referral?.placed) await networkService.placeUnderDefaultSponsor(user._id);
         }
 
         const accessToken = jwtUtil.generateAccessToken(user);

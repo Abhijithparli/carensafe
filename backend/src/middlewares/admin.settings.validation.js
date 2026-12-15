@@ -1,5 +1,5 @@
 const Joi = require('joi');
-const { validateWith } = require('./order.validation');
+const { objectId, validateWith } = require('./order.validation');
 
 // null / empty turns a free-shipping rule off
 const updateShippingSchema = Joi.object({
@@ -29,7 +29,13 @@ const updateProductShippingSchema = Joi.object({
     })
 });
 
+// null / empty turns the default sponsor off
+const updateNetworkSchema = Joi.object({
+    defaultSponsorId: objectId('sponsor').allow(null, '').required()
+});
+
 module.exports = {
+    validateUpdateNetwork: validateWith(updateNetworkSchema),
     validateUpdateShipping: validateWith(updateShippingSchema),
     validateUpdateProductShipping: validateWith(updateProductShippingSchema)
 };

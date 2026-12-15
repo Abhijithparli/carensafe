@@ -29,6 +29,26 @@ class AdminSettingsController {
             return fail(res, error);
         }
     }
+
+    async getNetwork(req, res) {
+        try {
+            const data = await adminSettingsService.getNetwork();
+            return res.status(200).json({ success: true, message: 'Network settings retrieved successfully', data });
+        } catch (error) {
+            return fail(res, error);
+        }
+    }
+
+    async updateNetwork(req, res) {
+        try {
+            const { settings, changes } = await adminSettingsService.updateNetwork({ defaultSponsorId: req.body.defaultSponsorId || null });
+            res.locals.audit = { targetLabel: 'Default sponsor', details: { changes } };
+            const message = settings.defaultSponsor ? 'Default sponsor saved' : 'Default sponsor turned off';
+            return res.status(200).json({ success: true, message, data: settings });
+        } catch (error) {
+            return fail(res, error);
+        }
+    }
 }
 
 module.exports = new AdminSettingsController();
