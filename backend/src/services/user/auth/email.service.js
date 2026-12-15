@@ -122,7 +122,7 @@ const sendContactAcknowledgement = async ({ name, email, topicLabel }) => {
             <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; border: 1px solid #f3d6e7; border-radius: 12px; color: #1e1a3a;">
                 <h2 style="margin: 0 0 12px;">Thanks, ${escapeHtml(name)}!</h2>
                 <p style="font-size: 15px; line-height: 1.6;">We received your message about <strong>${escapeHtml(topicLabel)}</strong>. Our team will reply within <strong>1 working day</strong>.</p>
-                <p style="font-size: 14px; line-height: 1.6; color: #6b7280;">Need us sooner? Call 1800-CARE-SAFE (toll-free).</p>
+                <p style="font-size: 14px; line-height: 1.6; color: #6b7280;">Need us sooner? Call +91 85908 44639.</p>
                 <p style="margin-top: 20px; font-size: 14px;">With care,<br/>Team Care N Safe</p>
             </div>`
     });

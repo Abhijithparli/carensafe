@@ -5,6 +5,7 @@ import { useGetAllProducts } from '../../../hooks/Admin/AdminHooks';
 import Pagination from '../../../components/common/Pagination';
 import ProductModal from '../../../components/Modal/ProductModal';
 import { usePageTitle } from "../../../hooks/common/usePageTitle";
+import ShippingFeeToggle from '../../../components/Admin/Products/ShippingFeeToggle';
 
 const AdminProductsPage = () => {
     usePageTitle("Admin · Products");
@@ -99,13 +100,14 @@ const AdminProductsPage = () => {
                                 <th className="py-4 px-6 text-[12px] font-bold text-slate-500 uppercase tracking-wider">Price Range</th>
                                 <th className="py-4 px-6 text-[12px] font-bold text-slate-500 uppercase tracking-wider">Total Stock</th>
                                 <th className="py-4 px-6 text-[12px] font-bold text-slate-500 uppercase tracking-wider">Status</th>
+                                <th className="py-4 px-6 text-[12px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">Shipping fee</th>
                                 <th className="py-4 px-6 text-[12px] font-bold text-slate-500 uppercase tracking-wider text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-50">
                             {isLoading ? (
                                 <tr>
-                                    <td colSpan="6" className="py-12 text-center text-slate-500">
+                                    <td colSpan="7" className="py-12 text-center text-slate-500">
                                         <div className="flex justify-center">
                                             <Loader2 className="animate-spin text-indigo-600" size={32} />
                                         </div>
@@ -113,7 +115,7 @@ const AdminProductsPage = () => {
                                 </tr>
                             ) : isError ? (
                                 <tr>
-                                    <td colSpan="6" className="py-8 text-center text-rose-500 font-bold">
+                                    <td colSpan="7" className="py-8 text-center text-rose-500 font-bold">
                                         Failed to load products.
                                     </td>
                                 </tr>
@@ -172,6 +174,9 @@ const AdminProductsPage = () => {
                                                 )}
                                             </td>
                                             <td className="py-4 px-6">
+                                                <ShippingFeeToggle product={product} />
+                                            </td>
+                                            <td className="py-4 px-6">
                                                 <div className="flex items-center justify-end gap-2">
                                                     <button 
                                                         onClick={() => openModal(product)}
@@ -188,7 +193,7 @@ const AdminProductsPage = () => {
                                 })
                             ) : (
                                 <tr>
-                                    <td colSpan="6" className="py-12 text-center">
+                                    <td colSpan="7" className="py-12 text-center">
                                         <div className="flex flex-col items-center justify-center">
                                             <div className="w-16 h-16 rounded-full bg-slate-50 flex items-center justify-center mb-4">
                                                 <Search className="text-slate-400" size={24} />

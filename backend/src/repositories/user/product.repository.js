@@ -27,6 +27,8 @@ const toProduct = (row, variants = []) => ({
     name: row.name,
     description: row.description,
     isActive: row.is_active,
+    // Off: this product never makes an order pay the shipping fee (migration 008)
+    chargesShipping: row.charges_shipping !== false,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     variants
@@ -182,6 +184,12 @@ class ProductRepository {
 
     async findActiveById(productId) {
         const { rows } = await query('SELECT * FROM products WHERE id = $1 AND is_active', [String(productId)]);
+        const [product] = await withVariants(rows);
+        return product || null;
+    }
+
+    async updateChargesShipping(productId, chargesShipping) {
+        const { rows } = await query('UPDATE products SET charges_shipping = $2 WHERE id = $1 RETURNING *', [String(productId), Boolean(chargesShipping)]);
         const [product] = await withVariants(rows);
         return product || null;
     }

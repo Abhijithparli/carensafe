@@ -54,6 +54,16 @@ class AdminProductService {
         // Matched literally (ILIKE), never as a pattern
         return productRepository.findAll({ search: String(search || '') }, page, limit);
     }
+    async updateProductShipping(productId, chargesShipping) {
+        const product = await productRepository.updateChargesShipping(productId, chargesShipping);
+        if (!product) {
+            const error = new Error('Product not found');
+            error.statusCode = 404;
+            throw error;
+        }
+        return product;
+    }
+
     async updateProductStatus(productId, isActive) {
         const product = await productRepository.updateStatus(productId, isActive);
         if (!product) {

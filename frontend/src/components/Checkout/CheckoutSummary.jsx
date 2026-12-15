@@ -6,6 +6,8 @@ import { FRONTEND_ROUTES } from "../../constants/frontendRoutes";
 import { BRAND_GRADIENT, FOCUS_RING } from "../../constants/customerTheme";
 import { formatPrice, productTitle } from "../../utils/product";
 import { formatPaise } from "../../utils/wallet";
+import { freeShippingHint } from "../../utils/checkout";
+import { FreeShippingText } from "../Cart/FreeShippingBar";
 
 const TRUST_POINTS = [
   { icon: ShieldCheck, label: "Secure Checkout" },
@@ -54,6 +56,7 @@ const CheckoutSummary = ({ items, totals, split, canPlaceOrder, isPlacing, onPla
   const headingId = useId();
   const couponId = useId();
   const [coupon, setCoupon] = useState("");
+  const shippingHint = freeShippingHint(totals);
 
   const handleCoupon = (event) => {
     event.preventDefault();
@@ -83,19 +86,15 @@ const CheckoutSummary = ({ items, totals, split, canPlaceOrder, isPlacing, onPla
         ))}
       </ul>
 
-      {totals.amountForFreeShipping > 0 ? (
+      {shippingHint ? (
         <p className="mt-4 flex items-start gap-2 rounded-xl border border-pink-100 bg-[#fff5fa] px-3.5 py-3 text-[12.5px] font-medium leading-relaxed text-[#1e1a3a]">
           <Truck size={17} aria-hidden="true" className="mt-0.5 flex-shrink-0 text-[#d6008a]" />
-          <span>
-            Delivery is <strong>{formatPrice(totals.shippingFee)}</strong> on orders below{" "}
-            <strong>{formatPrice(totals.freeShippingThreshold)}</strong>. Add{" "}
-            <strong className="text-[#d6008a]">{formatPrice(totals.amountForFreeShipping)}</strong> more for free delivery.
-          </span>
+          <FreeShippingText shippingFee={totals.shippingFee} hint={shippingHint} />
         </p>
       ) : (
         <p className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50 px-3.5 py-3 text-[12.5px] font-semibold text-emerald-700">
           <Truck size={17} aria-hidden="true" className="flex-shrink-0" />
-          You&apos;ve unlocked free delivery.
+          This order ships free.
         </p>
       )}
 

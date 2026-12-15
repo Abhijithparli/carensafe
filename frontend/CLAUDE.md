@@ -500,6 +500,14 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
   orders (`isPrepaid`: online and/or wallet) refund received returns and cancelled lines (`refundForItemPaise`, item `refund`,
   `pricing.refundedAmount`, payment status `partially_refunded`/`refunded`); COD orders never do. Top-ups go through
   Razorpay (`POST /api/user/wallet/topup`, credited only after verification).
+- **Shipping** (migration 008): admin-set in Admin › Settings (`/admin/settings`, `GET`/`PUT /api/admin/settings/shipping`,
+  one-row `store_settings` via `repositories/system/settings.repository.js`): a flat `shippingFee` per order (default ₹50) and two
+  optional free-shipping rules, `freeShippingMinQty` (all units in the cart count) and `freeShippingMinAmount` (subtotal);
+  null turns a rule off, either one met makes the order free. Each product has `charges_shipping` (Products list › Shipping fee
+  switch, `PATCH /api/admin/products/:id/shipping`); the fee applies only when at least one available cart line's product has it
+  on. The rule is the pure `shippingFor` in `utils/shipping.js`, used by the cart summary (`shipping`, `unitsForFreeShipping`,
+  `amountForFreeShipping`); checkout charges exactly `cart.summary.shipping` and orders keep it in `pricing.shipping`.
+  Frontend hint text: `freeShippingHint` (`utils/checkout.js`) + `FreeShippingText` (`components/Cart/FreeShippingBar.jsx`).
 - Some products share variant `_id`s (duplicated product documents). Orders, stock and the wishlist use product + variant
   together; the cart's one-line-per-variant check does not.
 - The wishlist is per VARIANT (unique `(user_id, product_id, variant_id)`). `/ids` returns `[{ itemId, productId, variantId }]`; remove / move-to-cart use

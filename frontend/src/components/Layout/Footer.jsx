@@ -2,6 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { INFO_LINKS, showsBottomNav } from "./HeaderParts/navConfig";
 import { ShieldCheck } from "lucide-react";
 import { FRONTEND_ROUTES } from "../../constants/frontendRoutes";
+import { COMPANY } from "../../constants/company";
 
 // Pages that don't exist yet stay "#" until they do
 const QUICK_LINKS = [
@@ -81,11 +82,15 @@ export const Footer = () => {
         <div>
           <h4 className="text-white font-bold mb-3 text-xs tracking-wide">Corporate Office</h4>
           <div className="space-y-2 text-[11px] text-slate-400">
-            <p className="text-white font-semibold text-[11px]">UNISAFE ENTERPRISES</p>
-            <p>📍 SIDCO Industrial Estate, Ambattur, Chennai, TN 600058</p>
-            <p>📞 1800-CARE-SAFE (Toll-Free)</p>
-            <p>✉️ care@caren-safe.com</p>
-            <p className="text-white/40 italic text-[10px]">Mon - Sat: 9 AM - 7 PM IST</p>
+            <p className="text-white font-semibold text-[11px]">{COMPANY.legalName}</p>
+            <p>📍 {COMPANY.address}</p>
+            <p>
+              📞 <a href={COMPANY.phoneHref} className="hover:text-white transition-colors">{COMPANY.phoneDisplay}</a>
+            </p>
+            <p className="break-all">
+              ✉️ <a href={`mailto:${COMPANY.email}`} className="hover:text-white transition-colors">{COMPANY.email}</a>
+            </p>
+            <p className="text-white/40 italic text-[10px]">{COMPANY.hours}</p>
           </div>
         </div>
 
