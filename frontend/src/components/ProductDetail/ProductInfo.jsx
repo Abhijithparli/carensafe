@@ -11,8 +11,10 @@ import {
   CATEGORY_LABELS,
   FREE_DELIVERY_MIN,
   LOW_STOCK_LIMIT,
+  categoryOf,
   formatPrice,
   getProductBadges,
+  isPadProduct,
   productTitle,
 } from "../../utils/product";
 
@@ -24,8 +26,8 @@ const BADGE_STYLES = {
 
 const TRUST_ITEMS = [
   { icon: Truck, label: `Free delivery above ${formatPrice(FREE_DELIVERY_MIN)}` },
-  { icon: Leaf, label: "100% Organic Cotton" },
-  { icon: Sparkles, label: "Rash-Free Comfort" },
+  { icon: Leaf, label: "100% Organic Cotton", padsOnly: true },
+  { icon: Sparkles, label: "Rash-Free Comfort", padsOnly: true },
   { icon: ShieldCheck, label: "Secure Payment" },
 ];
 
@@ -99,6 +101,8 @@ const ProductInfo = ({
   actionsRef,
 }) => {
   const inStock = variant.stock > 0;
+  const isPad = isPadProduct(product);
+  const trustItems = TRUST_ITEMS.filter((item) => isPad || !item.padsOnly);
   const badges = getProductBadges({ ...product, price: variant.price });
 
   return (
@@ -106,7 +110,7 @@ const ProductInfo = ({
       <div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center rounded-full border border-pink-100 bg-white px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#d6008a]">
-            {CATEGORY_LABELS[product.category]}
+            {CATEGORY_LABELS[categoryOf(product)]}
           </span>
           {badges.map((label) => (
             <span
@@ -133,7 +137,7 @@ const ProductInfo = ({
             className="border border-pink-100 sm:mt-1"
           />
         </div>
-        <RatingSummaryLink average={DUMMY_RATING_SUMMARY.average} total={DUMMY_RATING_SUMMARY.total} />
+        {isPad && <RatingSummaryLink average={DUMMY_RATING_SUMMARY.average} total={DUMMY_RATING_SUMMARY.total} />}
       </div>
 
       <div className="rounded-2xl border border-pink-100 bg-white p-5">
@@ -147,7 +151,10 @@ const ProductInfo = ({
         </div>
       </div>
 
-      <VariantSelector variants={product.variants} selectedId={variant._id} onSelect={onSelectVariant} />
+      {/* A razor has no size to choose, unless it's sold in several packs */}
+      {(isPad || product.variants.length > 1) && (
+        <VariantSelector variants={product.variants} selectedId={variant._id} onSelect={onSelectVariant} />
+      )}
       <SavedSizesHint product={product} selectedId={variant._id} />
 
       {inStock && (
@@ -167,7 +174,7 @@ const ProductInfo = ({
       </div>
 
       <ul className="grid grid-cols-2 gap-2.5">
-        {TRUST_ITEMS.map(({ icon: Icon, label }) => (
+        {trustItems.map(({ icon: Icon, label }) => (
           <li
             key={label}
             className="flex items-center gap-2.5 rounded-2xl border border-slate-100 bg-white px-3 py-3 shadow-[0_4px_16px_-10px_rgba(59,42,138,0.15)]"

@@ -1,8 +1,11 @@
 const productRepository = require('../../../repositories/user/product.repository');
 
-// TODO: replace name matching and the single category with real `category` / `isCombo` fields on the product model
+// TODO: replace name matching with real `category` / `isCombo` fields on the product model
 const COMBO_PATTERN = /combo/i;
-const DEFAULT_CATEGORY = { value: 'sanitary_pads', label: 'Sanitary Pads' };
+const RAZOR_PATTERN = /razor/i;
+const PADS_CATEGORY = { value: 'sanitary_pads', label: 'Sanitary Pads' };
+const RAZORS_CATEGORY = { value: 'razors', label: 'Razors' };
+const CATEGORIES = [PADS_CATEGORY, RAZORS_CATEGORY];
 const NEW_PRODUCT_MS = 30 * 24 * 60 * 60 * 1000;
 const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
 
@@ -10,6 +13,9 @@ const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
 const SORT_OPTIONS = ['newest', 'name_asc', 'name_desc', 'price_asc', 'price_desc'];
 
 const isComboName = (name) => COMBO_PATTERN.test(name);
+
+// A combo that includes a razor is still a pad pack. Keep in step with `filters.razor` in the product repository.
+const categoryOf = (name) => (RAZOR_PATTERN.test(name) && !isComboName(name) ? RAZORS_CATEGORY : PADS_CATEGORY);
 
 const isNewProduct = (createdAt) => Date.now() - new Date(createdAt).getTime() < NEW_PRODUCT_MS;
 
@@ -27,7 +33,7 @@ const sortSizes = (sizes) => [...sizes].sort((a, b) => sizeRank(a) - sizeRank(b)
 const toCardItem = (item) => ({
     ...item,
     sizes: [...new Set(item.sizes)],
-    category: DEFAULT_CATEGORY.value,
+    category: categoryOf(item.name).value,
     isCombo: isComboName(item.name),
     isNew: isNewProduct(item.createdAt)
 });
@@ -40,14 +46,14 @@ const notFoundError = () => {
 
 class ProductsService {
     async getProducts({ page, limit, search, category, combo, sizes = [], minPrice, maxPrice, inStock, sort }) {
-        // Every product is in the default category until the model has a real one
-        if (category && category !== DEFAULT_CATEGORY.value) {
+        if (category && !CATEGORIES.some(({ value }) => value === category)) {
             return { data: [], total: 0, page, limit, totalPages: 0 };
         }
 
         const result = await productRepository.findActiveProductsPaginated({
             filters: {
                 combo,
+                razor: category ? category === RAZORS_CATEGORY.value : undefined,
                 search: search || undefined,
                 sizes: sizes.map((size) => size.trim().toUpperCase()).filter(Boolean),
                 minPrice,
@@ -70,6 +76,7 @@ class ProductsService {
         let minPrice = Infinity;
         let maxPrice = -Infinity;
         let productCount = 0;
+        const categoryCounts = {};
         let comboCount = 0;
 
         products.forEach((product) => {
@@ -78,6 +85,8 @@ class ProductsService {
 
             // The shop lists every variant as its own card, so counts are per variant
             productCount += variants.length;
+            const category = categoryOf(product.name).value;
+            categoryCounts[category] = (categoryCounts[category] || 0) + variants.length;
             if (isComboName(product.name)) comboCount += variants.length;
             variants.forEach((variant) => {
                 splitSize(variant.size).forEach((size) => sizes.add(size));
@@ -87,7 +96,10 @@ class ProductsService {
         });
 
         return {
-            categories: productCount > 0 ? [{ ...DEFAULT_CATEGORY, count: productCount }] : [],
+            categories: CATEGORIES.filter(({ value }) => categoryCounts[value] > 0).map((category) => ({
+                ...category,
+                count: categoryCounts[category.value]
+            })),
             sizes: sortSizes(sizes),
             priceRange: productCount > 0 ? { min: minPrice, max: maxPrice } : { min: 0, max: 0 },
             comboCount
@@ -106,7 +118,7 @@ class ProductsService {
             _id: product._id,
             name: product.name,
             description: product.description,
-            category: DEFAULT_CATEGORY.value,
+            category: categoryOf(product.name).value,
             isCombo: isComboName(product.name),
             isNew: isNewProduct(product.createdAt),
             createdAt: product.createdAt,

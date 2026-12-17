@@ -2,34 +2,64 @@ import { useId, useRef, useState } from "react";
 import Reveal from "../Home/Reveal";
 import { PRODUCT_FEATURES, PRODUCT_HIGHLIGHTS } from "../../constants/productHighlights";
 import { BRAND_GRADIENT, CONTAINER, FOCUS_RING } from "../../constants/customerTheme";
-import { CATEGORY_LABELS, cleanName, formatPrice } from "../../utils/product";
+import { CATEGORY_LABELS, categoryOf, cleanName, formatPrice, isPadProduct } from "../../utils/product";
 
+// Features and the size table describe pads, so other products (razors) only get the other two
 const TABS = [
   { id: "description", label: "Description" },
-  { id: "features", label: "Features" },
-  { id: "specs", label: "Size & Specifications" },
+  { id: "features", label: "Features", padsOnly: true },
+  { id: "specs", label: "Size & Specifications", padsOnly: true },
   { id: "care", label: "How to Use" },
 ];
 
-const HOW_TO_USE = [
-  "Wash your hands, then take the pad out of its wrapper.",
-  "Peel off the backing strip and press the pad onto the centre of your underwear. Fold the wings around the sides.",
-  "Change every 4 to 6 hours, or sooner on heavy-flow days.",
-  "Wrap the used pad in its wrapper or some paper and put it in a bin. Never flush pads.",
+const PAD_STEPS = [
+  {
+    title: "Prepare",
+    text: "Wash your hands thoroughly and remove the Care N Safe sanitary pad from its individual wrapper.",
+  },
+  {
+    title: "Position",
+    text: "Peel off the protective backing strip and firmly place the adhesive side onto the centre of your underwear. Secure the wings around the sides for a comfortable fit.",
+  },
+  {
+    title: "Extended Protection",
+    text: "Enjoy up to 12 hours of protection with Care N Safe's high-absorption technology, depending on your menstrual flow. Change sooner if the pad becomes saturated or uncomfortable.",
+  },
+  {
+    title: "Easy Disposal",
+    text: "Tear open the used pad and separate the absorbent gel. Dispose of each component according to its approved disposal method.",
+  },
 ];
 
-const CARE_TIPS = ["Store in a cool, dry place away from direct sunlight.", "Keep the pack closed between uses."];
+const PAD_CARE_TIPS = ["Store in a cool, dry place away from direct sunlight.", "Keep the pack closed between uses."];
+
+const RAZOR_STEPS = [
+  { text: "Wash the area with warm water to soften the hair, then apply soap or shaving gel." },
+  { text: "Shave with light, gentle strokes in the direction of hair growth. Don't press hard." },
+  { text: "Rinse the blade with water after every few strokes." },
+  { text: "Wash and pat your skin dry, and feel the softness." },
+  { text: "Wash the razor, let it dry and use it again. Replace it when the blade feels dull or pulls." },
+];
+
+const RAZOR_CARE_TIPS = [
+  "Rinse well and dry after every use.",
+  "Keep it in a dry place, away from children.",
+  "For one person only. Don't share your razor.",
+  "Don't use on cut or irritated skin.",
+];
 
 const Description = ({ product }) => (
   <div className="max-w-[760px]">
     <p className="whitespace-pre-line text-[14.5px] leading-relaxed text-slate-600">{product.description}</p>
-    <ul className="mt-5 flex flex-wrap gap-2">
-      {PRODUCT_HIGHLIGHTS.map((label) => (
-        <li key={label} className="rounded-full bg-[#fff5fa] px-3 py-1 text-[12px] font-semibold text-[#d6008a]">
-          {label}
-        </li>
-      ))}
-    </ul>
+    {isPadProduct(product) && (
+      <ul className="mt-5 flex flex-wrap gap-2">
+        {PRODUCT_HIGHLIGHTS.map((label) => (
+          <li key={label} className="rounded-full bg-[#fff5fa] px-3 py-1 text-[12px] font-semibold text-[#d6008a]">
+            {label}
+          </li>
+        ))}
+      </ul>
+    )}
   </div>
 );
 
@@ -54,7 +84,7 @@ const Specifications = ({ product, selectedId }) => (
     <dl className="grid gap-3 sm:grid-cols-2 lg:max-w-[560px]">
       <div className="rounded-xl bg-[#fdfbff] px-4 py-3">
         <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Category</dt>
-        <dd className="mt-0.5 text-[14px] font-semibold text-[#1e1a3a]">{CATEGORY_LABELS[product.category]}</dd>
+        <dd className="mt-0.5 text-[14px] font-semibold text-[#1e1a3a]">{CATEGORY_LABELS[categoryOf(product)]}</dd>
       </div>
       <div className="rounded-xl bg-[#fdfbff] px-4 py-3">
         <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Available sizes</dt>
@@ -106,22 +136,28 @@ const Specifications = ({ product, selectedId }) => (
   </div>
 );
 
-const HowToUse = () => (
+const HowToUse = ({ heading, steps, tips }) => (
   <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-    <ol className="space-y-3">
-      {HOW_TO_USE.map((step, i) => (
-        <li key={step} className="flex gap-3">
-          <span className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[12px] font-bold text-white ${BRAND_GRADIENT}`}>
-            {i + 1}
-          </span>
-          <p className="pt-0.5 text-[14px] leading-relaxed text-slate-600">{step}</p>
-        </li>
-      ))}
-    </ol>
+    <div>
+      <h2 className="mb-4 text-[16px] font-bold text-[#1e1a3a]">{heading}</h2>
+      <ol className="space-y-4">
+        {steps.map(({ title, text }, i) => (
+          <li key={text} className="flex gap-3">
+            <span className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[12px] font-bold text-white ${BRAND_GRADIENT}`}>
+              {i + 1}
+            </span>
+            <div className="pt-0.5 text-[14px] leading-relaxed text-slate-600">
+              {title && <h3 className="font-bold text-[#1e1a3a]">{title}</h3>}
+              <p>{text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
     <div className="rounded-2xl bg-[#fff5fa] p-5">
       <h3 className="text-[14px] font-bold text-[#1e1a3a]">Storage & care</h3>
       <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[13.5px] leading-relaxed text-slate-600 marker:text-[#d6008a]">
-        {CARE_TIPS.map((tip) => (
+        {tips.map((tip) => (
           <li key={tip}>{tip}</li>
         ))}
       </ul>
@@ -132,15 +168,19 @@ const HowToUse = () => (
 // ARIA tabs: arrow keys / Home / End move between tabs
 const ProductDetailTabs = ({ product, selectedId }) => {
   const baseId = useId();
-  const [activeTab, setActiveTab] = useState(TABS[0].id);
+  const isPad = isPadProduct(product);
+  const tabs = TABS.filter((tab) => isPad || !tab.padsOnly);
+  const [selectedTab, setActiveTab] = useState(TABS[0].id);
+  // Going from a pad to a razor can leave a tab selected that the razor doesn't have
+  const activeTab = tabs.some((tab) => tab.id === selectedTab) ? selectedTab : tabs[0].id;
   const tabRefs = useRef([]);
 
   const handleKeyDown = (e, i) => {
-    const targets = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 };
+    const targets = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
     if (!(e.key in targets)) return;
     e.preventDefault();
-    const next = (targets[e.key] + TABS.length) % TABS.length;
-    setActiveTab(TABS[next].id);
+    const next = (targets[e.key] + tabs.length) % tabs.length;
+    setActiveTab(tabs[next].id);
     tabRefs.current[next]?.focus();
   };
 
@@ -148,7 +188,11 @@ const ProductDetailTabs = ({ product, selectedId }) => {
     description: <Description product={product} />,
     features: <Features />,
     specs: <Specifications product={product} selectedId={selectedId} />,
-    care: <HowToUse />,
+    care: isPad ? (
+      <HowToUse heading="How to Use Care N Safe" steps={PAD_STEPS} tips={PAD_CARE_TIPS} />
+    ) : (
+      <HowToUse heading="How to Use Care N Safe Razor" steps={RAZOR_STEPS} tips={RAZOR_CARE_TIPS} />
+    ),
   };
 
   return (
@@ -159,7 +203,7 @@ const ProductDetailTabs = ({ product, selectedId }) => {
           aria-label="Product details"
           className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden"
         >
-          {TABS.map(({ id, label }, i) => {
+          {tabs.map(({ id, label }, i) => {
             const isActive = id === activeTab;
             return (
               <button

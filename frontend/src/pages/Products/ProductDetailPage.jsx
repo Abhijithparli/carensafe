@@ -16,7 +16,7 @@ import ProductNotFound from "../../components/ProductDetail/ProductNotFound";
 import { useGetProductById } from "../../hooks/Products/ProductHooks";
 import { useCartActions } from "../../hooks/Cart/CartHooks";
 import { CONTAINER, PAGE_BACKGROUND } from "../../constants/customerTheme";
-import { MAX_ORDER_QUANTITY, cleanName } from "../../utils/product";
+import { MAX_ORDER_QUANTITY, categoryOf, cleanName, isPadProduct } from "../../utils/product";
 import { usePageTitle } from "../../hooks/common/usePageTitle";
 
 const NOT_FOUND_STATUSES = [400, 404];
@@ -97,7 +97,7 @@ const ProductDetailPage = () => {
     content = (
       <>
         <div className={`${CONTAINER} pt-6 pb-12 md:pb-16`}>
-          <ProductBreadcrumb category={product.category} isCombo={product.isCombo} name={product.name} />
+          <ProductBreadcrumb category={categoryOf(product)} isCombo={product.isCombo} name={product.name} />
           <m.section
             aria-labelledby={titleId}
             initial={{ opacity: 0, y: 12 }}
@@ -130,7 +130,7 @@ const ProductDetailPage = () => {
         </div>
 
         <ProductDetailTabs product={product} selectedId={variant._id} />
-        <ProductReviews />
+        {isPadProduct(product) && <ProductReviews />}
         <SimilarProducts productId={product._id} />
       </>
     );
@@ -160,6 +160,7 @@ const ProductDetailPage = () => {
             <StickyPurchaseBar
               isVisible={showStickyBar}
               variant={variant}
+              showSize={isPadProduct(product) || variants.length > 1}
               quantity={safeQuantity}
               isPending={isPending}
               onAddToCart={handleAddToCart}

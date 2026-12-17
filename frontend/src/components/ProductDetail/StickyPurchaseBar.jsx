@@ -3,7 +3,7 @@ import PurchaseButtons from "./PurchaseButtons";
 import { formatPrice } from "../../utils/product";
 
 // Mobile-only bottom bar, shown once the main purchase buttons have scrolled out of view
-const StickyPurchaseBar = ({ isVisible, variant, quantity, isPending, onAddToCart, onBuyNow }) => (
+const StickyPurchaseBar = ({ isVisible, variant, showSize, quantity, isPending, onAddToCart, onBuyNow }) => (
   <AnimatePresence>
     {isVisible && (
       <m.div
@@ -19,8 +19,7 @@ const StickyPurchaseBar = ({ isVisible, variant, quantity, isPending, onAddToCar
           <div className="min-w-0 flex-shrink-0">
             <p className="text-[18px] font-extrabold leading-none text-[#1e1a3a]">{formatPrice(variant.price)}</p>
             <p className="mt-1 truncate text-[11px] font-semibold text-slate-500">
-              Size {variant.size}
-              {quantity > 1 && ` · Qty ${quantity}`}
+              {[showSize && `Size ${variant.size}`, (quantity > 1 || !showSize) && `Qty ${quantity}`].filter(Boolean).join(" · ")}
             </p>
           </div>
           <div className="min-w-0 flex-1">

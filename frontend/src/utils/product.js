@@ -5,7 +5,15 @@ export const MAX_ORDER_QUANTITY = 10;
 // Keys match the API's `category` values
 export const CATEGORY_LABELS = {
     sanitary_pads: "Sanitary Pads",
+    razors: "Razors",
 };
+
+// The API's category, except a razor is always a razor (an API without the `razors` category calls it a pad).
+// Same rule as categoryOf in the backend's products.service.js: a combo that includes a razor is still a pad pack.
+export const categoryOf = ({ name = "", category }) => (/razor/i.test(name) && !/combo/i.test(name) ? "razors" : category);
+
+// Pad-only content (features, how to use, cotton / rash-free claims, placeholder reviews) is shown for pads only
+export const isPadProduct = (product) => Boolean(product) && categoryOf(product) === "sanitary_pads";
 
 export const formatPrice = (value) => `₹${Number(value || 0).toLocaleString("en-IN")}`;
 

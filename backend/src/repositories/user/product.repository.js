@@ -111,7 +111,7 @@ class ProductRepository {
     /**
      * One card per active variant of an active product, so every size / pack is listed on its own with its own price,
      * stock and images. Variant-level filters (sizes, price, stock) must all hold for the same variant.
-     * filters: { combo: true | false | undefined, search, sizes: ['XL'], minPrice, maxPrice, inStock, excludeProductId }
+     * filters: { combo: true | false | undefined, razor: true | false | undefined, search, sizes: ['XL'], minPrice, maxPrice, inStock, excludeProductId }
      * sort: a key of SORTS
      */
     async findActiveProductsPaginated({ filters = {}, sort = 'newest', page = 1, limit = 12 } = {}) {
@@ -124,6 +124,8 @@ class ProductRepository {
 
         if (filters.combo === true) where.push(`p.name ILIKE '%combo%'`);
         if (filters.combo === false) where.push(`p.name NOT ILIKE '%combo%'`);
+        if (filters.razor === true) where.push(`(p.name ILIKE '%razor%' AND p.name NOT ILIKE '%combo%')`);
+        if (filters.razor === false) where.push(`(p.name NOT ILIKE '%razor%' OR p.name ILIKE '%combo%')`);
         if (filters.excludeProductId) where.push(`p.id <> ${add(String(filters.excludeProductId))}`);
         if (filters.search) {
             const pattern = add(containsPattern(filters.search));
