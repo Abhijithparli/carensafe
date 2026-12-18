@@ -9,7 +9,6 @@ import { FOCUS_RING } from "../../constants/customerTheme";
 import { DUMMY_RATING_SUMMARY } from "../../constants/dummyReviews";
 import {
   CATEGORY_LABELS,
-  FREE_DELIVERY_MIN,
   LOW_STOCK_LIMIT,
   categoryOf,
   formatPrice,
@@ -27,7 +26,7 @@ const BADGE_STYLES = {
 const deliveryLabel = (product) => {
   if (product.isCombo) return "Free delivery";
   if (categoryOf(product) === "razors") return "₹50 delivery charge";
-  return `Free delivery on pads ${formatPrice(FREE_DELIVERY_MIN)}+`;
+  return "Free delivery on any 3 packs";
 };
 
 const TRUST_ITEMS = [

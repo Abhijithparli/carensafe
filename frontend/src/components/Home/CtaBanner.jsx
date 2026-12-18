@@ -19,7 +19,7 @@ const CtaBanner = () => {
           Ready for your <span className="font-accent font-medium italic text-pink-200">next pack</span>?
         </h2>
         <p className="relative mx-auto mt-3 max-w-[460px] text-[14.5px] leading-relaxed text-white/80">
-          Stock up on breathable, organic protection. Free delivery on pads above ₹550 and on every combo pack.
+          Stock up on breathable, organic protection. Free delivery on any 3 packs, and always on our combo packs.
         </p>
         <Link
           to={FRONTEND_ROUTES.SHOP}
