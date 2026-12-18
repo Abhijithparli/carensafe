@@ -299,7 +299,7 @@ const ProductCard = ({ item, layout = "grid", mode = "shop", onRemove }) => {
             Stock up once and stay covered all cycle long.
           </p>
           <SizeChips sizes={item.sizes} />
-          {variant.price >= FREE_DELIVERY_MIN && (
+          {(isComboItem(item) || variant.price >= FREE_DELIVERY_MIN) && (
             <p className="flex items-center gap-1.5 text-[13px] font-semibold text-emerald-700">
               <Truck size={15} aria-hidden="true" /> Free delivery on this pack
             </p>

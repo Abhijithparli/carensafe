@@ -8,7 +8,7 @@ export const FOCUS_RING =
 export const BRAND_GRADIENT = "bg-gradient-to-r from-[#3b2a8a] via-[#231043] to-[#d6008a]";
 
 export const TRUST_POINTS = [
-  { icon: Truck, label: "Free Delivery Above ₹399" },
+  { icon: Truck, label: "Free Delivery on Pads ₹550+" },
   { icon: ShieldCheck, label: "NABL Certified" },
   { icon: Heart, label: "25 Lakh+ Happy Women" },
   { icon: Leaf, label: "100% Organic Cotton" },

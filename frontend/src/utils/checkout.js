@@ -14,6 +14,8 @@ export const checkoutTotals = (summary) => {
     shippingFee: summary?.shippingFee || 0,
     freeShippingMinQty: summary?.freeShippingMinQty ?? null,
     freeShippingMinAmount: summary?.freeShippingMinAmount ?? null,
+    padUnits: summary?.padUnits ?? null,
+    padSubtotal: summary?.padSubtotal ?? null,
     unitsForFreeShipping: summary?.unitsForFreeShipping ?? null,
     amountForFreeShipping: summary?.amountForFreeShipping ?? null,
     total: Math.max(0, subtotal - discount + shipping)
@@ -30,8 +32,8 @@ export const freeShippingHint = (summary) => {
   const unitsLeft = summary.unitsForFreeShipping ?? null;
   const amountLeft = summary.amountForFreeShipping ?? null;
   const progressOptions = [
-    summary.freeShippingMinQty ? { value: summary.itemCount || 0, max: summary.freeShippingMinQty } : null,
-    summary.freeShippingMinAmount ? { value: summary.subtotal || 0, max: summary.freeShippingMinAmount } : null,
+    summary.freeShippingMinQty ? { value: summary.padUnits ?? summary.itemCount ?? 0, max: summary.freeShippingMinQty } : null,
+    summary.freeShippingMinAmount ? { value: summary.padSubtotal ?? summary.subtotal ?? 0, max: summary.freeShippingMinAmount } : null,
   ].filter(Boolean);
   const progress = progressOptions.sort((a, b) => b.value / b.max - a.value / a.max)[0] || null;
   return { unitsLeft, amountLeft, progress };

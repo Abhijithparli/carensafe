@@ -1,4 +1,6 @@
-export const FREE_DELIVERY_MIN = 399;
+// Free delivery on pads from this amount, and on every combo pack. Razors alone pay the fee. Same as the API's
+// Admin › Settings value (utils/shipping.js).
+export const FREE_DELIVERY_MIN = 550;
 export const LOW_STOCK_LIMIT = 5;
 export const MAX_ORDER_QUANTITY = 10;
 
@@ -46,7 +48,7 @@ export const getProductBadges = (item) =>
         item?.inStock === false && "Out of stock",
         isComboItem(item) && "Combo",
         item?.isNew && "New",
-        item?.price >= FREE_DELIVERY_MIN && "Free Delivery",
+        (isComboItem(item) || (categoryOf(item) !== "razors" && item?.price >= FREE_DELIVERY_MIN)) && "Free Delivery",
     ].filter(Boolean);
 
 // One badge per card; null when the data supports none

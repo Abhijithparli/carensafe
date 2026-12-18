@@ -24,8 +24,14 @@ const BADGE_STYLES = {
   "Free Delivery": "border border-emerald-100 bg-emerald-50 text-emerald-700",
 };
 
+const deliveryLabel = (product) => {
+  if (product.isCombo) return "Free delivery";
+  if (categoryOf(product) === "razors") return "₹50 delivery charge";
+  return `Free delivery on pads ${formatPrice(FREE_DELIVERY_MIN)}+`;
+};
+
 const TRUST_ITEMS = [
-  { icon: Truck, label: `Free delivery above ${formatPrice(FREE_DELIVERY_MIN)}` },
+  { icon: Truck, label: deliveryLabel },
   { icon: Leaf, label: "100% Organic Cotton", padsOnly: true },
   { icon: Sparkles, label: "Rash-Free Comfort", padsOnly: true },
   { icon: ShieldCheck, label: "Secure Payment" },
@@ -102,7 +108,10 @@ const ProductInfo = ({
 }) => {
   const inStock = variant.stock > 0;
   const isPad = isPadProduct(product);
-  const trustItems = TRUST_ITEMS.filter((item) => isPad || !item.padsOnly);
+  const trustItems = TRUST_ITEMS.filter((item) => isPad || !item.padsOnly).map((item) => ({
+    ...item,
+    label: typeof item.label === "function" ? item.label(product) : item.label,
+  }));
   const badges = getProductBadges({ ...product, price: variant.price });
 
   return (

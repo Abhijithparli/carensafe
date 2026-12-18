@@ -9,14 +9,14 @@ const PROGRESS =
 const Highlight = ({ children }) => <span className="font-extrabold text-[#d6008a]">{children}</span>;
 
 /**
- * "Delivery is ₹50. Add 2 more items or ₹120 more for FREE delivery." for a hint from freeShippingHint (the rules come
+ * "Delivery is ₹50. Add ₹120 more of pads, or a combo pack, for FREE delivery." (razors don't count) for a hint from freeShippingHint (the rules come
  * from Admin › Settings; a rule that's off isn't mentioned). Shared with the checkout summary.
  */
 export const FreeShippingText = ({ shippingFee, hint }) => {
   const { unitsLeft, amountLeft } = hint;
   const parts = [];
-  if (unitsLeft) parts.push(<Highlight key="units">{unitsLeft} more {unitsLeft === 1 ? "item" : "items"}</Highlight>);
-  if (amountLeft) parts.push(<Highlight key="amount">{formatPrice(amountLeft)} more</Highlight>);
+  if (unitsLeft) parts.push(<Highlight key="units">{unitsLeft} more {unitsLeft === 1 ? "pad pack" : "pad packs"}</Highlight>);
+  if (amountLeft) parts.push(<Highlight key="amount">{formatPrice(amountLeft)} more of pads</Highlight>);
 
   return (
     <span>
@@ -24,7 +24,7 @@ export const FreeShippingText = ({ shippingFee, hint }) => {
       {parts.length > 0 && (
         <>
           {" "}Add {parts[0]}
-          {parts[1] && <> or {parts[1]}</>} for FREE delivery.
+          {parts[1] && <> or {parts[1]}</>}, or a combo pack, for FREE delivery.
         </>
       )}
     </span>

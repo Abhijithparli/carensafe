@@ -99,7 +99,8 @@ const ShippingSettingsCard = ({ settings }) => {
           <h2 className="text-[16px] font-bold text-slate-800">Shipping</h2>
           <p className="mt-0.5 text-[13px] text-slate-500">
             One flat fee per order, charged when at least one item has its shipping fee on (Products › Shipping fee). The order ships free once
-            either rule below is met. Leave a rule empty to turn it off. Orders already placed keep their charge.
+            either rule below is met. Only pads count toward the rules: a razor-only order always pays the fee, and any combo pack ships
+            free. Leave a rule empty to turn it off. Orders already placed keep their charge.
           </p>
         </div>
       </div>
@@ -112,7 +113,7 @@ const ShippingSettingsCard = ({ settings }) => {
           id="freeShippingMinQty"
           label="Free from quantity"
           error={errors.freeShippingMinQty?.message}
-          hint="Units in the cart (all products count). Empty: off."
+          hint="Pad packs in the cart (razors don't count). Empty: off."
         >
           <input {...inputProps("freeShippingMinQty", false)} inputMode="numeric" />
         </Field>
@@ -121,7 +122,7 @@ const ShippingSettingsCard = ({ settings }) => {
           label="Free from order value"
           prefix="₹"
           error={errors.freeShippingMinAmount?.message}
-          hint="Cart subtotal. Empty: off."
+          hint="Value of the pads in the cart. Empty: off."
         >
           <input {...inputProps("freeShippingMinAmount", true)} />
         </Field>
