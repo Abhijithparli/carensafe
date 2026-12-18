@@ -13,6 +13,7 @@ import CartRecommendations from "../../components/Cart/CartRecommendations";
 import CartSkeleton from "../../components/Cart/CartSkeleton";
 import EmptyCart from "../../components/Cart/EmptyCart";
 import FreeShippingBar from "../../components/Cart/FreeShippingBar";
+import DeliveryOfferStrip from "../../components/common/DeliveryOfferStrip";
 import MobileCheckoutBar from "../../components/Cart/MobileCheckoutBar";
 import OrderSummary from "../../components/Cart/OrderSummary";
 import {
@@ -154,6 +155,7 @@ const CartPage = () => {
       <LazyMotion features={domAnimation} strict>
         <MotionConfig reducedMotion="user">
           <main className="flex-1 overflow-x-clip">
+            <DeliveryOfferStrip />
             <section aria-labelledby={headingId} className={`${CONTAINER} pt-8 pb-12`}>
               <div className="mx-auto max-w-[1240px]">
                 <m.div

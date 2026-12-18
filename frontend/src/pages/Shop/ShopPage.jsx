@@ -14,6 +14,7 @@ import FilterPanel from "../../components/Shop/FilterPanel";
 import FilterDrawer from "../../components/Shop/FilterDrawer";
 import ActiveFilters from "../../components/Shop/ActiveFilters";
 import ShopPagination from "../../components/Shop/ShopPagination";
+import DeliveryOfferStrip from "../../components/common/DeliveryOfferStrip";
 import { useGetProductFilters, useGetProducts, usePrefetchProducts } from "../../hooks/Products/ProductHooks";
 import { useShopParams } from "../../hooks/Shop/ShopHooks";
 import { FRONTEND_ROUTES } from "../../constants/frontendRoutes";
@@ -161,6 +162,7 @@ const ShopPage = () => {
       <LazyMotion features={domAnimation} strict>
         <MotionConfig reducedMotion="user">
           <main className="flex-1 overflow-x-clip">
+            <DeliveryOfferStrip />
             <section aria-labelledby={headingId} className={`${CONTAINER} pt-6 pb-16`}>
               <ShopBreadcrumb />
 
