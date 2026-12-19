@@ -282,3 +282,75 @@ body {
   .snowfall { display: none; }
   .xmas-bulb { animation: none; }
 }
+
+/* Falling stars and sparkles, alongside the snow (Seasonal/Snowfall.jsx) */
+.xmas-star {
+  position: absolute;
+  top: -14px;
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  animation-name: snow-fall, star-twinkle;
+  animation-timing-function: linear, ease-in-out;
+  animation-iteration-count: infinite, infinite;
+  will-change: transform;
+}
+.xmas-star-gold { background: radial-gradient(circle, #fff6c8 0%, #f5c542 55%, #d4a017 100%); filter: drop-shadow(0 0 4px rgba(245, 197, 66, 0.9)); }
+.xmas-star-white { background: radial-gradient(circle, #ffffff 0%, #fff8e7 60%, #f1e3ff 100%); filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.95)); }
+@keyframes star-twinkle {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.45; }
+}
+.xmas-sparkle {
+  position: absolute;
+  border-radius: 9999px;
+  background: #fff6c8;
+  box-shadow: 0 0 6px 2px rgba(245, 197, 66, 0.8);
+  opacity: 0;
+  animation: sparkle-pop 7s ease-out infinite;
+}
+@keyframes sparkle-pop {
+  0%, 84%, 100% { opacity: 0; transform: scale(0.2); }
+  88%           { opacity: 1; transform: scale(1.4); }
+  94%           { opacity: 0.6; transform: scale(0.8); }
+}
+
+/* Santa sleigh (Seasonal/SantaSleigh.jsx): crosses in the first half of each 20 s cycle */
+.santa-flight { animation: santa-fly 20s linear infinite; will-change: transform; }
+@keyframes santa-fly {
+  0%   { transform: translate3d(-300px, 14px, 0); }
+  12%  { transform: translate3d(calc(24vw - 300px), 2px, 0); }
+  25%  { transform: translate3d(calc(50vw - 150px), 12px, 0); }
+  38%  { transform: translate3d(calc(76vw - 60px), 0, 0); }
+  50%  { transform: translate3d(calc(100vw + 40px), 8px, 0); }
+  100% { transform: translate3d(calc(100vw + 40px), 8px, 0); }
+}
+.santa-bob { animation: santa-bob 1.6s ease-in-out infinite alternate; }
+@keyframes santa-bob { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+.santa-leg { transform-box: fill-box; transform-origin: 50% 0%; animation: santa-gallop 0.5s ease-in-out infinite alternate; }
+.santa-leg-b { animation-delay: -0.25s; }
+@keyframes santa-gallop { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+.santa-wave { transform-box: fill-box; transform-origin: 0% 100%; animation: santa-wave 0.9s ease-in-out infinite alternate; }
+@keyframes santa-wave { from { transform: rotate(-10deg); } to { transform: rotate(14deg); } }
+.santa-nose { animation: santa-nose 1.2s ease-in-out infinite alternate; }
+@keyframes santa-nose { from { filter: drop-shadow(0 0 1px #ff4d6d); } to { filter: drop-shadow(0 0 6px #ff4d6d); } }
+.santa-sparkle { transform-box: fill-box; transform-origin: center; animation: santa-sparkle 0.9s ease-in-out infinite alternate; }
+@keyframes santa-sparkle { from { opacity: 0.25; transform: scale(0.6); } to { opacity: 1; transform: scale(1.2); } }
+.santa-greeting { opacity: 0; animation: santa-greet 20s ease-in-out infinite; }
+@keyframes santa-greet {
+  0%, 8%   { opacity: 0; transform: translateY(6px) scale(0.9); }
+  12%, 40% { opacity: 1; transform: translateY(0) scale(1); }
+  46%, 100% { opacity: 0; transform: translateY(-4px) scale(0.95); }
+}
+/* Gifts slip out one after another while Santa is over the page, fall a little and fade out */
+.santa-gift { --gift-fall: 30px; opacity: 0; animation: santa-gift-drop 20s ease-in infinite; }
+@media (min-width: 768px) { .santa-gift { --gift-fall: 64px; } }
+.santa-gift-2 { animation-delay: 1.4s; }
+.santa-gift-3 { animation-delay: 2.8s; }
+@keyframes santa-gift-drop {
+  0%, 14%  { opacity: 0; transform: translate(0, 0) rotate(0deg); }
+  15%      { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+  24%      { opacity: 0.9; transform: translate(-26px, calc(var(--gift-fall) * 0.8)) rotate(-28deg); }
+  27%, 100% { opacity: 0; transform: translate(-34px, var(--gift-fall)) rotate(-40deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .santa-layer { display: none; }
+}

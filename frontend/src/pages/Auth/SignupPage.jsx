@@ -4,12 +4,15 @@ import Header from "../../components/Layout/Header";
 import Footer from "../../components/Layout/Footer";
 import { PAGE_BACKGROUND } from "../../constants/customerTheme";
 import { usePageTitle } from "../../hooks/common/usePageTitle";
+import { CHRISTMAS } from "../../utils/season";
+import SantaSleigh from "../../components/Seasonal/SantaSleigh";
 
 const SignupPage = () => {
   usePageTitle("Sign Up");
   return (
     <div className={`min-h-screen flex flex-col font-sans ${PAGE_BACKGROUND}`}>
       <Header />
+      {CHRISTMAS && <SantaSleigh />}
 
       {/* Phones: the form alone, edge to edge (it pads itself); the brand strip shows from md */}
       <main className="flex-1 overflow-x-clip pb-10 pt-2 md:px-6 md:py-12 lg:py-14">
