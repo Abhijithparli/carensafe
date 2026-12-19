@@ -1,9 +1,17 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import { TRUST_POINTS, BRAND_GRADIENT } from "./navConfig";
+import { Gift } from "lucide-react";
+import { TRUST_POINTS as YEAR_ROUND_POINTS, BRAND_GRADIENT } from "./navConfig";
+import { CHRISTMAS } from "../../../utils/season";
 import { CONTAINER } from "../../../constants/customerTheme";
 
 const ROTATE_MS = 3000;
+
+// Christmas: a greeting first (in place of "25 Lakh+ Happy Women", to keep one line on laptops), festive red bar
+const TRUST_POINTS = CHRISTMAS
+  ? [{ icon: Gift, label: "Merry Christmas & Happy New Year!" }, ...YEAR_ROUND_POINTS.filter(({ label }) => !label.includes("Happy Women"))]
+  : YEAR_ROUND_POINTS;
+const BAR_GRADIENT = CHRISTMAS ? "bg-gradient-to-r from-[#7a0c1e] via-[#b3132f] to-[#d6008a]" : BRAND_GRADIENT;
 
 // className: extra classes on the root (e.g. hide it on phones)
 const AnnouncementBar = ({ className = "" }) => {
@@ -20,7 +28,7 @@ const AnnouncementBar = ({ className = "" }) => {
   const { icon: ActiveIcon, label: activeLabel } = TRUST_POINTS[index];
 
   return (
-    <div className={`${BRAND_GRADIENT} text-white/90 text-[11px] font-medium tracking-wide ${className}`}>
+    <div className={`${BAR_GRADIENT} text-white/90 text-[11px] font-medium tracking-wide ${className}`}>
       <div className={`${CONTAINER} h-8 flex items-center justify-center`}>
         <div className="md:hidden flex items-center justify-center overflow-hidden">
           <AnimatePresence mode="wait" initial={false}>

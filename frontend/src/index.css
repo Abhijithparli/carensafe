@@ -252,3 +252,33 @@ body {
 .Toastify__toast--error   { background: linear-gradient(135deg,#7c3aed,#d6008a) !important; color:#fff !important; }
 .Toastify__progress-bar   { background: rgba(255,255,255,0.45) !important; }
 .Toastify__close-button   { color: rgba(255,255,255,0.7) !important; }
+
+/* ── Christmas theme (components/Seasonal) ── */
+.snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #ffffff 0%, #ffffff 45%, rgba(255, 255, 255, 0.6) 70%, transparent 100%);
+  box-shadow: 0 0 3px rgba(124, 58, 237, 0.35), 0 0 8px rgba(214, 0, 138, 0.2);
+  animation-name: snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+@keyframes snow-fall {
+  0%   { transform: translate3d(0, -12px, 0); }
+  50%  { transform: translate3d(var(--drift, 0px), 50vh, 0); }
+  100% { transform: translate3d(0, 105vh, 0); }
+}
+.xmas-bulb {
+  box-shadow: 0 0 6px currentColor;
+  animation: xmas-twinkle 2.1s ease-in-out infinite;
+}
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: 1; filter: brightness(1.15); }
+  50%      { opacity: 0.45; filter: brightness(0.8); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snowfall { display: none; }
+  .xmas-bulb { animation: none; }
+}

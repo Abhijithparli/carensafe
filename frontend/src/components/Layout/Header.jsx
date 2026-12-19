@@ -15,6 +15,10 @@ import MobileBottomNav from "./MobileBottomNav";
 import { FOCUS_RING, isAuthPage } from "./HeaderParts/navConfig";
 import { usePrefetchShop } from "../../hooks/Shop/ShopHooks";
 import { runWhenIdle } from "../../utils/idle";
+import { CHRISTMAS } from "../../utils/season";
+import Snowfall from "../Seasonal/Snowfall";
+import ChristmasLights from "../Seasonal/ChristmasLights";
+import SantaHat from "../Seasonal/SantaHat";
 
 const SEARCH_ID = "header-search";
 const DRAWER_ID = "header-mobile-drawer";
@@ -94,6 +98,12 @@ export const Header = () => {
     <LazyMotion features={domAnimation} strict>
       {onAuthPage && <AuthMobileBar />}
       <AnnouncementBar className={desktopOnly} />
+      {CHRISTMAS && (
+        <>
+          <ChristmasLights className={onAuthPage ? "hidden md:block" : ""} />
+          <Snowfall />
+        </>
+      )}
 
       {/* Floating capsule: 1px gradient border wrapper around a frosted white body */}
       <header className={`sticky top-3 z-[100] mt-3 ${desktopOnly}`}>
@@ -114,9 +124,10 @@ export const Header = () => {
                 <Link
                   to={isLoggedIn ? FRONTEND_ROUTES.HOME : FRONTEND_ROUTES.LANDING}
                   aria-label="Care N Safe home"
-                  className={`flex-shrink-0 rounded-lg ${FOCUS_RING}`}
+                  className={`relative flex-shrink-0 rounded-lg ${FOCUS_RING}`}
                 >
                   <img src="/logo.webp" alt="Care N Safe" width={62} height={40} className="h-10 w-[62px] object-contain" />
+                  {CHRISTMAS && <SantaHat className="absolute -left-2.5 -top-3 h-6 w-7 -rotate-[18deg]" />}
                 </Link>
 
                 <NavLinks isLoggedIn={isLoggedIn} />

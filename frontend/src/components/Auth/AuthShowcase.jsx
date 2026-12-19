@@ -1,10 +1,11 @@
 import { Droplets, Feather, Leaf, ShieldCheck, Star } from "lucide-react";
+import { CHRISTMAS } from "../../utils/season";
 
 // Half-body cut-out (transparent WebP cropped from public/girl1.png): 1080px for the panel, 560px for phones
 const GIRL_SRC_SET = "/auth/girl-half-body-560.webp 560w, /auth/girl-half-body-1080.webp 1080w";
 const GIRL_ALT = "Smiling young woman pointing at a pack of Care N Safe sanitary napkins";
 
-const CONTENT = {
+const YEAR_ROUND_CONTENT = {
   login: {
     eyebrow: "Welcome back",
     title: (
@@ -30,6 +31,66 @@ const BENEFITS = [
   { icon: Droplets, label: "Leak Protection" },
   { icon: Feather, label: "Soft & Comfortable" },
   { icon: Leaf, label: "Skin Friendly" },
+];
+
+// Christmas (1 Dec to 6 Jan): festive greeting, same promises
+const CHRISTMAS_CONTENT = {
+  login: {
+    eyebrow: "Merry Christmas",
+    title: (
+      <>
+        Merry <span className="font-accent font-medium italic text-[#c8102e]">Christmas</span>, beautiful{" "}
+        <span aria-hidden="true">🎄</span>
+      </>
+    ),
+    text: "Wishing you a cosy, comfortable season. Log in to reorder your favourites and track your orders.",
+  },
+  signup: {
+    eyebrow: "Merry Christmas",
+    title: (
+      <>
+        This Christmas, join <span className="font-accent font-medium italic text-[#c8102e]">25 Lakh+</span> women who feel safe every day{" "}
+        <span aria-hidden="true">🎄</span>
+      </>
+    ),
+    text: "Create your account for faster checkout, order tracking and member-only offers.",
+  },
+};
+
+const CONTENT = CHRISTMAS ? CHRISTMAS_CONTENT : YEAR_ROUND_CONTENT;
+
+// Christmas: hanging baubles at the top of the panel (decorative)
+const BAUBLES = [
+  { left: "left-[58%]", line: "h-10", color: "fill-[#c8102e]" },
+  { left: "left-[70%]", line: "h-16", color: "fill-[#f5b301]" },
+  { left: "left-[80%]", line: "h-8", color: "fill-[#16a34a]" },
+  { left: "left-[90%]", line: "h-14", color: "fill-[#d6008a]" },
+];
+
+const Baubles = () => (
+  <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-0">
+    {BAUBLES.map(({ left, line, color }) => (
+      <span key={left} className={`absolute top-0 flex flex-col items-center ${left}`}>
+        <span className={`w-px bg-[#3f3a52]/40 ${line}`} />
+        <svg viewBox="0 0 24 28" className="h-7 w-6 drop-shadow-[0_6px_10px_rgba(59,42,138,0.25)]">
+          <rect x="9" y="0" width="6" height="5" rx="1" className="fill-[#c9a227]" />
+          <circle cx="12" cy="16" r="11" className={color} />
+          <path d="M5 13 Q12 9 19 13" fill="none" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="1.5" />
+          <circle cx="8" cy="12" r="2" fill="#ffffff" fillOpacity="0.6" />
+        </svg>
+      </span>
+    ))}
+  </div>
+);
+
+// Christmas: soft snow dots in place of the petals
+const SNOW = [
+  "left-[6%] top-[58%] h-2.5 w-2.5",
+  "right-[8%] top-[34%] h-2 w-2",
+  "right-[14%] top-[56%] h-3 w-3",
+  "left-[30%] bottom-[6%] h-2 w-2",
+  "left-[44%] top-[30%] h-1.5 w-1.5",
+  "left-[16%] top-[40%] h-2 w-2",
 ];
 
 // Floating petals (pure CSS shapes, decorative)
@@ -63,9 +124,18 @@ const AuthShowcase = ({ variant = "login" }) => {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(520px_380px_at_50%_100%,rgba(214,0,138,0.16),transparent_70%),radial-gradient(380px_260px_at_0%_0%,rgba(124,58,237,0.14),transparent_70%)]"
       />
-      {PETALS.map((petal) => (
-        <span key={petal} aria-hidden="true" className={`pointer-events-none absolute rounded-[60%_0] ${petal}`} />
-      ))}
+      {CHRISTMAS ? (
+        <>
+          <Baubles />
+          {SNOW.map((flake) => (
+            <span key={flake} aria-hidden="true" className={`pointer-events-none absolute rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.9)] ${flake}`} />
+          ))}
+        </>
+      ) : (
+        PETALS.map((petal) => (
+          <span key={petal} aria-hidden="true" className={`pointer-events-none absolute rounded-[60%_0] ${petal}`} />
+        ))
+      )}
 
       <div className="relative z-10 px-10 pt-10">
         <span className="inline-flex items-center gap-2 rounded-full border border-pink-200 bg-white/80 px-3.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#d6008a]">
