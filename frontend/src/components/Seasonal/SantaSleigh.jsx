@@ -229,18 +229,33 @@ const SleighArt = () => (
   </svg>
 );
 
-// Real 3D artwork: put a transparent PNG / WebP of Santa in his sleigh (reindeer in front, flying LEFT, about 3:1 wide) at
-// src/assets/christmas/santa-sleigh.webp (or .png) and it is used instead of the drawing. Only use an image you have
-// the rights to (bought / licensed or made for Care N Safe).
-const SANTA_IMAGE = Object.values(
-  import.meta.glob("../../assets/christmas/santa-sleigh.{webp,png}", { eager: true, query: "?url", import: "default" })
-)[0];
+// Real artwork: Santa, sleigh and reindeer as one transparent WebP (reindeer in front, flying LEFT), with the lead
+// reindeer's four legs cut out as separate images that swing in a gallop. If the body image is missing, the drawing
+// below is used instead. Only use artwork you have the rights to.
+const IMAGES = import.meta.glob("../../assets/christmas/{santa-sleigh-body,santa-leg-*}.webp", { eager: true, query: "?url", import: "default" });
+const SANTA_IMAGE = IMAGES["../../assets/christmas/santa-sleigh-body.webp"];
+
+// The lead reindeer's legs (percent of the body image; originX: the hip, where the leg swings from)
+const LEGS = [
+  { id: "a", left: 4.38, top: 69.05, width: 12.34, height: 30.42, originX: 72.2, swing: "santa-leg-swing" },
+  { id: "b", left: 17.97, top: 70.11, width: 6.56, height: 29.89, originX: 47.6, swing: "santa-leg-swing santa-leg-swing-alt" },
+  { id: "c", left: 27.34, top: 74.87, width: 6.72, height: 23.54, originX: 30.2, swing: "santa-leg-swing santa-leg-swing-alt" },
+  { id: "d", left: 35.16, top: 71.16, width: 9.84, height: 24.34, originX: 31.7, swing: "santa-leg-swing" },
+].map((leg) => ({ ...leg, src: IMAGES[`../../assets/christmas/santa-leg-${leg.id}.webp`] })).filter((leg) => leg.src);
 
 // Gifts that slip out of the sack: they fall a little and fade inside Santa's sky band, never onto the page content
 const FALLING_GIFTS = [
   { left: "left-[70%]", color: "#16a34a", ribbon: "#f5c542", delay: "santa-gift-1" },
   { left: "left-[64%]", color: "#d6008a", ribbon: "#ffffff", delay: "santa-gift-2" },
   { left: "left-[74%]", color: "#2563eb", ribbon: "#f5c542", delay: "santa-gift-3" },
+];
+
+// Snow kicked up by the hooves (positions match the reindeer's feet in santa-sleigh.webp, which flies left)
+const HOOF_PUFFS = [
+  { left: "left-[4%]", delay: "santa-puff-1" },
+  { left: "left-[20%]", delay: "santa-puff-2" },
+  { left: "left-[38%]", delay: "santa-puff-3" },
+  { left: "left-[46%]", delay: "santa-puff-4" },
 ];
 
 /**
@@ -256,9 +271,27 @@ const SantaSleigh = () => (
         SANTA_IMAGE ? "h-[60px] w-[102px] md:top-1 md:h-[120px] md:w-[204px]" : "h-[52px] w-[160px] md:top-4 md:h-[100px] md:w-[310px]"
       }`}
     >
-      <div className="santa-bob relative h-full w-full">
+      <div className={`relative h-full w-full ${SANTA_IMAGE ? "" : "santa-bob"}`}>
         {SANTA_IMAGE ? (
-          <img src={SANTA_IMAGE} alt="" width={640} height={378} decoding="async" className="h-full w-full object-contain drop-shadow-[0_10px_14px_rgba(59,10,20,0.3)]" />
+          // Galloping: a quick rise and lean on every stride, with snow kicked up behind the hooves
+          <div className="santa-gallop relative h-full w-full">
+            <div className="relative h-full w-full drop-shadow-[0_10px_14px_rgba(59,10,20,0.3)]">
+              <img src={SANTA_IMAGE} alt="" width={640} height={378} decoding="async" className="h-full w-full object-contain" />
+              {LEGS.map(({ id, src, left, top, width, height, originX, swing }) => (
+                <img
+                  key={id}
+                  src={src}
+                  alt=""
+                  decoding="async"
+                  className={`absolute max-w-none ${swing}`}
+                  style={{ left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%`, transformOrigin: `${originX}% 0%` }}
+                />
+              ))}
+            </div>
+            {HOOF_PUFFS.map(({ left, delay }) => (
+              <span key={left} className={`santa-puff absolute bottom-[2%] h-2 w-3 rounded-full bg-white md:h-3 md:w-5 ${left} ${delay}`} />
+            ))}
+          </div>
         ) : (
           // The drawing faces right: mirrored so the reindeer lead the way to the left
           <div className="h-full w-full -scale-x-100">
