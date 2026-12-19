@@ -251,10 +251,14 @@ export const SANTA_BAND_SPACE = "pt-[76px] md:pt-[150px]";
 
 const SantaSleigh = () => (
   <div aria-hidden="true" className="santa-layer pointer-events-none absolute inset-x-0 top-0 z-[5] h-[70px] overflow-hidden md:h-[136px]">
-    <div className="santa-flight absolute left-0 top-1 h-[52px] w-[160px] md:top-4 md:h-[100px] md:w-[310px]">
+    <div
+      className={`santa-flight absolute left-0 top-1 ${
+        SANTA_IMAGE ? "h-[60px] w-[102px] md:top-1 md:h-[120px] md:w-[204px]" : "h-[52px] w-[160px] md:top-4 md:h-[100px] md:w-[310px]"
+      }`}
+    >
       <div className="santa-bob relative h-full w-full">
         {SANTA_IMAGE ? (
-          <img src={SANTA_IMAGE} alt="" className="h-full w-full object-contain drop-shadow-[0_8px_16px_rgba(59,10,20,0.35)]" />
+          <img src={SANTA_IMAGE} alt="" width={640} height={378} decoding="async" className="h-full w-full object-contain drop-shadow-[0_10px_14px_rgba(59,10,20,0.3)]" />
         ) : (
           // The drawing faces right: mirrored so the reindeer lead the way to the left
           <div className="h-full w-full -scale-x-100">
