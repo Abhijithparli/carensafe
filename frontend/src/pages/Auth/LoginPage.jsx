@@ -5,17 +5,20 @@ import Footer from "../../components/Layout/Footer";
 import { PAGE_BACKGROUND } from "../../constants/customerTheme";
 import { usePageTitle } from "../../hooks/common/usePageTitle";
 import { CHRISTMAS } from "../../utils/season";
-import SantaSleigh from "../../components/Seasonal/SantaSleigh";
+import SantaSleigh, { SANTA_BAND_SPACE } from "../../components/Seasonal/SantaSleigh";
 
 const LoginPage = () => {
   usePageTitle("Login");
   return (
     <div className={`min-h-screen flex flex-col font-sans ${PAGE_BACKGROUND}`}>
       <Header />
-      {CHRISTMAS && <SantaSleigh />}
 
       {/* Phones: the form alone, edge to edge (it pads itself); the brand strip shows from md */}
-      <main className="flex-1 overflow-x-clip pb-10 pt-2 md:px-6 md:py-12 lg:py-14">
+      {/* Christmas: extra room at the top for Santa's sky band */}
+      <main
+        className={`relative flex-1 overflow-x-clip pb-10 md:px-6 md:pb-12 lg:pb-14 ${CHRISTMAS ? SANTA_BAND_SPACE : "pt-2 md:pt-12 lg:pt-14"}`}
+      >
+        {CHRISTMAS && <SantaSleigh />}
         <div className="mx-auto grid w-full max-w-[1320px] grid-cols-1 items-center gap-6 xl:items-stretch xl:grid-cols-[minmax(0,1fr)_460px] xl:gap-12">
           {/* Brand panel with the photo (wide screens), short strip below the form (tablets, small laptops) */}
           <AuthShowcase variant="login" />

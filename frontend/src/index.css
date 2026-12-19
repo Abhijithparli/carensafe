@@ -316,12 +316,12 @@ body {
 /* Santa sleigh (Seasonal/SantaSleigh.jsx): crosses in the first half of each 20 s cycle */
 .santa-flight { animation: santa-fly 20s linear infinite; will-change: transform; }
 @keyframes santa-fly {
-  0%   { transform: translate3d(-300px, 14px, 0); }
-  12%  { transform: translate3d(calc(24vw - 300px), 2px, 0); }
-  25%  { transform: translate3d(calc(50vw - 150px), 12px, 0); }
-  38%  { transform: translate3d(calc(76vw - 60px), 0, 0); }
-  50%  { transform: translate3d(calc(100vw + 40px), 8px, 0); }
-  100% { transform: translate3d(calc(100vw + 40px), 8px, 0); }
+  0%   { transform: translate3d(calc(100vw + 40px), 10px, 0); }
+  12%  { transform: translate3d(76vw, 2px, 0); }
+  25%  { transform: translate3d(calc(50vw - 150px), 10px, 0); }
+  38%  { transform: translate3d(calc(24vw - 260px), 0, 0); }
+  50%  { transform: translate3d(-340px, 6px, 0); }
+  100% { transform: translate3d(-340px, 6px, 0); }
 }
 .santa-bob { animation: santa-bob 1.6s ease-in-out infinite alternate; }
 @keyframes santa-bob { from { transform: translateY(0); } to { transform: translateY(-6px); } }
@@ -341,16 +341,36 @@ body {
   46%, 100% { opacity: 0; transform: translateY(-4px) scale(0.95); }
 }
 /* Gifts slip out one after another while Santa is over the page, fall a little and fade out */
-.santa-gift { --gift-fall: 30px; opacity: 0; animation: santa-gift-drop 20s ease-in infinite; }
-@media (min-width: 768px) { .santa-gift { --gift-fall: 64px; } }
+.santa-gift { --gift-fall: 14px; opacity: 0; animation: santa-gift-drop 20s ease-in infinite; }
+@media (min-width: 768px) { .santa-gift { --gift-fall: 36px; } }
 .santa-gift-2 { animation-delay: 1.4s; }
 .santa-gift-3 { animation-delay: 2.8s; }
 @keyframes santa-gift-drop {
   0%, 14%  { opacity: 0; transform: translate(0, 0) rotate(0deg); }
   15%      { opacity: 1; transform: translate(0, 0) rotate(0deg); }
-  24%      { opacity: 0.9; transform: translate(-26px, calc(var(--gift-fall) * 0.8)) rotate(-28deg); }
-  27%, 100% { opacity: 0; transform: translate(-34px, var(--gift-fall)) rotate(-40deg); }
+  24%      { opacity: 0.9; transform: translate(26px, calc(var(--gift-fall) * 0.8)) rotate(28deg); }
+  27%, 100% { opacity: 0; transform: translate(34px, var(--gift-fall)) rotate(40deg); }
 }
 @media (prefers-reduced-motion: reduce) {
   .santa-layer { display: none; }
+}
+.santa-lamp { animation: santa-lamp 1.4s ease-in-out infinite alternate; }
+@keyframes santa-lamp { from { opacity: 0.65; } to { opacity: 1; } }
+
+/* Falling glossy Christmas baubles (Seasonal/Snowfall.jsx): slow, swaying, a few at a time */
+.xmas-bauble {
+  position: absolute;
+  top: -40px;
+  animation-name: bauble-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+  filter: drop-shadow(0 6px 8px rgba(59, 42, 138, 0.18));
+}
+@keyframes bauble-fall {
+  0%   { transform: translate3d(0, -40px, 0) rotate(-14deg); }
+  25%  { transform: translate3d(calc(var(--drift, 0px) * 0.6), 26vh, 0) rotate(12deg); }
+  50%  { transform: translate3d(var(--drift, 0px), 52vh, 0) rotate(-10deg); }
+  75%  { transform: translate3d(calc(var(--drift, 0px) * 0.4), 78vh, 0) rotate(10deg); }
+  100% { transform: translate3d(0, 108vh, 0) rotate(-6deg); }
 }
