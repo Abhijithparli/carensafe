@@ -6,7 +6,9 @@ import { useCartActions } from "../../hooks/Cart/CartHooks";
 import { usePrefetchProduct } from "../../hooks/Products/ProductHooks";
 import { productDetailPath } from "../../constants/frontendRoutes";
 import { cloudinaryUrl, cloudinarySrcSet } from "../../utils/cloudinary";
-import { formatPrice, getProductBadge, isComboItem, productTitle, FREE_DELIVERY_MIN, LOW_STOCK_LIMIT } from "../../utils/product";
+import { formatPrice, getProductBadge, isComboItem, productTitle, LOW_STOCK_LIMIT } from "../../utils/product";
+import { shipsFreeAlone } from "../../utils/shippingOffer";
+import { useShippingOfferData } from "../../hooks/Store/StoreHooks";
 import { BRAND_GRADIENT, FOCUS_RING, PINK_BUTTON } from "../../constants/customerTheme";
 
 const BADGE_STYLES = {
@@ -215,7 +217,9 @@ const ProductCard = ({ item, layout = "grid", mode = "shop", onRemove }) => {
   // Product + variant name; a product deleted from the catalogue has no name left
   const name = productTitle(item.name, variant.name) || "Unavailable product";
   const inStock = item.inStock;
-  const badge = isAvailable ? getProductBadge({ ...item, price: variant.price }) : null;
+  const shippingOffer = useShippingOfferData();
+  const shipsFree = shipsFreeAlone(item, variant.price, shippingOffer);
+  const badge = isAvailable ? getProductBadge({ ...item, price: variant.price }, { shipsFree }) : null;
   const detailPath = productDetailPath(item._id, variant._id);
   const lineItem = { productId: item._id, variantId: variant._id, quantity: 1 };
 
@@ -299,7 +303,7 @@ const ProductCard = ({ item, layout = "grid", mode = "shop", onRemove }) => {
             Stock up once and stay covered all cycle long.
           </p>
           <SizeChips sizes={item.sizes} />
-          {(isComboItem(item) || variant.price >= FREE_DELIVERY_MIN) && (
+          {shipsFree && (
             <p className="flex items-center gap-1.5 text-[13px] font-semibold text-emerald-700">
               <Truck size={15} aria-hidden="true" /> Free delivery on this pack
             </p>

@@ -16,6 +16,8 @@ import {
   isPadProduct,
   productTitle,
 } from "../../utils/product";
+import { shipsFreeAlone } from "../../utils/shippingOffer";
+import { useShippingOfferData } from "../../hooks/Store/StoreHooks";
 
 const BADGE_STYLES = {
   Combo: "bg-[#3b2a8a] text-white",
@@ -23,10 +25,15 @@ const BADGE_STYLES = {
   "Free Delivery": "border border-emerald-100 bg-emerald-50 text-emerald-700",
 };
 
-const deliveryLabel = (product) => {
-  if (product.isCombo) return "Free delivery";
-  if (categoryOf(product) === "razors") return "₹50 delivery charge";
-  return "Free delivery on any 3 packs";
+// From the live shipping settings (offer is undefined while it loads)
+const deliveryLabel = (product, price, offer) => {
+  if (shipsFreeAlone(product, price, offer)) return "Free delivery";
+  if (!offer) return "Delivery charge shown at checkout";
+  const fee = `${formatPrice(offer.shippingFee)} delivery charge`;
+  if (categoryOf(product) === "razors") return fee;
+  if (offer.freeShippingMinAmount) return `Free delivery on pad orders of ${formatPrice(offer.freeShippingMinAmount)}+`;
+  if (offer.freeShippingMinQty) return `Free delivery on ${offer.freeShippingMinQty}+ packs of pads`;
+  return fee;
 };
 
 const TRUST_ITEMS = [
@@ -107,11 +114,12 @@ const ProductInfo = ({
 }) => {
   const inStock = variant.stock > 0;
   const isPad = isPadProduct(product);
+  const shippingOffer = useShippingOfferData();
   const trustItems = TRUST_ITEMS.filter((item) => isPad || !item.padsOnly).map((item) => ({
     ...item,
-    label: typeof item.label === "function" ? item.label(product) : item.label,
+    label: typeof item.label === "function" ? item.label(product, variant.price, shippingOffer) : item.label,
   }));
-  const badges = getProductBadges({ ...product, price: variant.price });
+  const badges = getProductBadges({ ...product, price: variant.price }, { shipsFree: shipsFreeAlone(product, variant.price, shippingOffer) });
 
   return (
     <div className="flex flex-col gap-6">

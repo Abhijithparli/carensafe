@@ -4,9 +4,12 @@ import { ArrowRight } from "lucide-react";
 import Reveal from "./Reveal";
 import { FRONTEND_ROUTES } from "../../constants/frontendRoutes";
 import { BRAND_GRADIENT, CONTAINER, FOCUS_RING } from "../../constants/customerTheme";
+import { useShippingOfferData } from "../../hooks/Store/StoreHooks";
+import { offerSentence } from "../../utils/shippingOffer";
 
 const CtaBanner = () => {
   const headingId = useId();
+  const shippingOffer = useShippingOfferData();
 
   return (
     <Reveal aria-labelledby={headingId} className={`${CONTAINER} py-12 md:py-16`}>
@@ -19,7 +22,7 @@ const CtaBanner = () => {
           Ready for your <span className="font-accent font-medium italic text-pink-200">next pack</span>?
         </h2>
         <p className="relative mx-auto mt-3 max-w-[460px] text-[14.5px] leading-relaxed text-white/80">
-          Stock up on breathable, organic protection. Free delivery on any 3 packs, and always on our combo packs.
+          Stock up on breathable, organic protection. {offerSentence(shippingOffer)}
         </p>
         <Link
           to={FRONTEND_ROUTES.SHOP}

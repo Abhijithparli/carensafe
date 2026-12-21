@@ -1,12 +1,11 @@
 import { useId } from "react";
-import { ArrowRight, Leaf, RotateCcw, ShieldCheck } from "lucide-react";
+import { ArrowRight, Leaf, ShieldCheck } from "lucide-react";
 import { BRAND_GRADIENT, FOCUS_RING } from "../../constants/customerTheme";
 import { formatPrice } from "../../utils/product";
 
 const TRUST_POINTS = [
   { icon: ShieldCheck, label: "Secure Payment" },
   { icon: Leaf, label: "100% Organic Cotton" },
-  { icon: RotateCcw, label: "Easy Returns" },
 ];
 
 const itemsLabel = (count) => `${count} ${count === 1 ? "item" : "items"}`;
@@ -71,7 +70,7 @@ const OrderSummary = ({ summary, canCheckout, onCheckout, isUpdating = false }) 
         <p className="mt-2 text-center text-[12px] text-slate-500">None of these items can be ordered right now.</p>
       )}
 
-      <ul className="mt-5 grid grid-cols-3 gap-2 border-t border-slate-100 pt-4">
+      <ul className="mt-5 grid grid-cols-2 gap-2 border-t border-slate-100 pt-4">
         {TRUST_POINTS.map(({ icon: Icon, label }) => (
           <li key={label} className="flex flex-col items-center gap-1.5 text-center text-[11px] font-semibold leading-tight text-slate-500">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#fff5fa] text-[#d6008a]">

@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { Link } from "react-router-dom";
-import { Leaf, Loader2, Lock, RotateCcw, ShieldCheck, Truck } from "lucide-react";
+import { Leaf, Loader2, Lock, ShieldCheck, Truck } from "lucide-react";
 import { FRONTEND_ROUTES } from "../../constants/frontendRoutes";
 import { BRAND_GRADIENT, FOCUS_RING } from "../../constants/customerTheme";
 import { formatPrice, productTitle } from "../../utils/product";
@@ -12,7 +12,6 @@ import ReferralCodeBox from "./ReferralCodeBox";
 const TRUST_POINTS = [
   { icon: ShieldCheck, label: "Secure Checkout" },
   { icon: Leaf, label: "100% Organic Cotton" },
-  { icon: RotateCcw, label: "Easy Returns" },
 ];
 
 const Row = ({ label, valueClassName = "text-[#1e1a3a]", children }) => (
@@ -131,7 +130,7 @@ const CheckoutSummary = ({ items, totals, split, canPlaceOrder, isPlacing, onPla
         {blockedReason && <p className="mt-2 text-center text-[12px] text-slate-500">{blockedReason}</p>}
       </div>
 
-      <ul className="mt-5 grid grid-cols-3 gap-2 border-t border-slate-100 pt-4">
+      <ul className="mt-5 grid grid-cols-2 gap-2 border-t border-slate-100 pt-4">
         {TRUST_POINTS.map(({ icon: Icon, label }) => (
           <li key={label} className="flex flex-col items-center gap-1.5 text-center text-[11px] font-semibold leading-tight text-slate-500">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#fff5fa] text-[#d6008a]">

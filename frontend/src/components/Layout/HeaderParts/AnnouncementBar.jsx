@@ -4,11 +4,13 @@ import { Gift } from "lucide-react";
 import { TRUST_POINTS as YEAR_ROUND_POINTS, BRAND_GRADIENT } from "./navConfig";
 import { CHRISTMAS } from "../../../utils/season";
 import { CONTAINER } from "../../../constants/customerTheme";
+import { useShippingOfferData } from "../../../hooks/Store/StoreHooks";
+import { offerBarLabel } from "../../../utils/shippingOffer";
 
 const ROTATE_MS = 3000;
 
 // Christmas: a greeting first (in place of "25 Lakh+ Happy Women", to keep one line on laptops), festive red bar
-const TRUST_POINTS = CHRISTMAS
+const SEASON_POINTS = CHRISTMAS
   ? [{ icon: Gift, label: "Merry Christmas & Happy New Year!" }, ...YEAR_ROUND_POINTS.filter(({ label }) => !label.includes("Happy Women"))]
   : YEAR_ROUND_POINTS;
 const BAR_GRADIENT = CHRISTMAS ? "bg-gradient-to-r from-[#7a0c1e] via-[#b3132f] to-[#d6008a]" : BRAND_GRADIENT;
@@ -17,11 +19,13 @@ const BAR_GRADIENT = CHRISTMAS ? "bg-gradient-to-r from-[#7a0c1e] via-[#b3132f] 
 const AnnouncementBar = ({ className = "" }) => {
   const [index, setIndex] = useState(0);
   const reduceMotion = useReducedMotion();
+  const shippingOffer = useShippingOfferData();
+  const TRUST_POINTS = SEASON_POINTS.map((point) => (point.isDeliveryOffer ? { ...point, label: offerBarLabel(shippingOffer) } : point));
 
   // Mobile shows one trust point at a time
   useEffect(() => {
     if (reduceMotion) return;
-    const id = setInterval(() => setIndex((i) => (i + 1) % TRUST_POINTS.length), ROTATE_MS);
+    const id = setInterval(() => setIndex((i) => (i + 1) % SEASON_POINTS.length), ROTATE_MS);
     return () => clearInterval(id);
   }, [reduceMotion]);
 

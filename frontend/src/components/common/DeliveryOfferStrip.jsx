@@ -1,20 +1,7 @@
 import { Truck } from "lucide-react";
 import { CONTAINER } from "../../constants/customerTheme";
 import { useShippingOffer } from "../../hooks/Store/StoreHooks";
-import { formatPrice } from "../../utils/product";
-
-const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
-
-// The headline for Admin › Settings › Shipping (same rules as utils/shipping.js in the API: only pads count, either rule
-// met is enough); null when there's no free-delivery rule to advertise
-const headlineFor = ({ shippingFee, freeShippingMinQty, freeShippingMinAmount }) => {
-  if (!(shippingFee > 0)) return "Free delivery on every order!";
-  const rules = [
-    freeShippingMinQty && `${plural(freeShippingMinQty, "pack")} of pads or more`,
-    freeShippingMinAmount && `pad orders of ${formatPrice(freeShippingMinAmount)} or more`,
-  ].filter(Boolean);
-  return rules.length ? `Free delivery on ${rules.join(" or ")}!` : null;
-};
+import { offerHeadline } from "../../utils/shippingOffer";
 
 /**
  * The free-delivery offer on the Shop and Cart pages, built from the live shipping settings so it always matches what
@@ -23,7 +10,7 @@ const headlineFor = ({ shippingFee, freeShippingMinQty, freeShippingMinAmount })
 const DeliveryOfferStrip = () => {
   const { data, isLoading } = useShippingOffer();
   const offer = data?.data;
-  const headline = offer ? headlineFor(offer) : null;
+  const headline = offer ? offerHeadline(offer) : null;
   const everyOrderFree = offer && !(offer.shippingFee > 0);
 
   return (

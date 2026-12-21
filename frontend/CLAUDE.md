@@ -528,8 +528,10 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
   on. The rule is the pure `shippingFor` in `utils/shipping.js`, used by the cart summary (`shipping`, `unitsForFreeShipping`,
   `amountForFreeShipping`); checkout charges exactly `cart.summary.shipping` and orders keep it in `pricing.shipping`.
   Frontend hint text: `freeShippingHint` (`utils/checkout.js`) + `FreeShippingText` (`components/Cart/FreeShippingBar.jsx`).
-  The Shop / Cart offer banner (`components/common/DeliveryOfferStrip.jsx`) builds its text from the public
-  `GET /api/user/store/shipping` (`services/user/store/store.service.js`: fee + free-shipping rules only), never hardcode it.
+  Every free-delivery claim on the storefront comes from the public `GET /api/user/store/shipping`
+  (`services/user/store/store.service.js`: fee + free-shipping rules only; hook `useShippingOffer` / `useShippingOfferData`)
+  through the wording helpers in `utils/shippingOffer.js`: Shop / Cart banner, home trust card and CTA, the top announcement
+  bar, the product page delivery line, and the "Free Delivery" badges (`shipsFreeAlone`). Never hardcode an amount or rule.
 - Some products share variant `_id`s (duplicated product documents). Orders, stock and the wishlist use product + variant
   together; the cart's one-line-per-variant check does not.
 - The wishlist is per VARIANT (unique `(user_id, product_id, variant_id)`). `/ids` returns `[{ itemId, productId, variantId }]`; remove / move-to-cart use

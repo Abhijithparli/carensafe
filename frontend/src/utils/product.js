@@ -1,6 +1,3 @@
-// Free delivery on pads from this amount, and on every combo pack. Razors alone pay the fee. Same as the API's
-// Admin › Settings value (utils/shipping.js).
-export const FREE_DELIVERY_MIN = 550;
 export const LOW_STOCK_LIMIT = 5;
 export const MAX_ORDER_QUANTITY = 10;
 
@@ -42,14 +39,15 @@ export const productTitle = (productName = "", variantName = "") => {
 export const isComboItem = (item) => Boolean(item?.isCombo);
 
 // Every badge the data supports, highest priority first. `price` is the price on show (card default variant
-// or the selected variant on the detail page); `inStock` is only set on list cards.
-export const getProductBadges = (item) =>
+// or the selected variant on the detail page); `inStock` is only set on list cards. `shipsFree`: from the live shipping
+// settings (shipsFreeAlone in utils/shippingOffer.js).
+export const getProductBadges = (item, { shipsFree = false } = {}) =>
     [
         item?.inStock === false && "Out of stock",
         isComboItem(item) && "Combo",
         item?.isNew && "New",
-        (isComboItem(item) || (categoryOf(item) !== "razors" && item?.price >= FREE_DELIVERY_MIN)) && "Free Delivery",
+        (isComboItem(item) || shipsFree) && "Free Delivery",
     ].filter(Boolean);
 
 // One badge per card; null when the data supports none
-export const getProductBadge = (item) => getProductBadges(item)[0] || null;
+export const getProductBadge = (item, options) => getProductBadges(item, options)[0] || null;
