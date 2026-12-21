@@ -2,6 +2,7 @@ const crypto = require('node:crypto');
 const userRepository = require('../../repositories/user/user.repository');
 const networkRepository = require('../../repositories/network/network.repository');
 const settingsRepository = require('../../repositories/system/settings.repository');
+const orderRepository = require('../../repositories/user/order.repository');
 const { withTransaction } = require('../../utils/transaction');
 const { isUniqueViolation } = require('../../db');
 
@@ -97,14 +98,16 @@ class ReferralService {
 
     /**
      * Whether a signed-in customer can still add a referral code (checkout): { canApply, referrerFirstName }.
-     * Only customers who were never referred and whose sponsor (if any) is the default sponsor can; network accounts and
-     * customers an admin placed under someone else can't.
+     * Only before their first order (see orderRepository.hasPlacedOrder), and only customers who were never referred
+     * and whose sponsor (if any) is the default sponsor; network accounts and customers an admin placed under someone
+     * else can't. `reason: 'has_orders'` when it's too late.
      */
     async getMyReferralStatus(userId, session) {
         const user = await userRepository.findReferralState(userId, session);
         if (!user || user.isAdmin) throw httpError('Account not found.', 404);
         if (user.referredBy) return { canApply: false, referred: true, referrerFirstName: user.referrerFirstName };
         if (user.accountType === 'network') return { canApply: false, referred: false, referrerFirstName: null };
+        if (await orderRepository.hasPlacedOrder(userId, session)) return { canApply: false, referred: false, reason: 'has_orders', referrerFirstName: null };
         const position = await networkRepository.findPosition(userId, session);
         if (position) {
             const defaultSponsorId = await settingsRepository.getDefaultSponsorId(session);
@@ -125,6 +128,7 @@ class ReferralService {
                 await networkRepository.lockTree(session);
                 const status = await this.getMyReferralStatus(userId, session);
                 if (status.referred) throw httpError("You've already added a referral code.", 409);
+                if (status.reason === 'has_orders') throw httpError('Referral codes can only be added before your first order.', 400);
                 if (!status.canApply) throw httpError("A referral code can't be added to this account.", 400);
 
                 const referrer = await this.findActiveReferrer(code, session);

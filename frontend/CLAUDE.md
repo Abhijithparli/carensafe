@@ -477,7 +477,9 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
   **Referral code after signup** (checkout's `components/Checkout/ReferralCodeBox.jsx`, which replaced the dummy coupon box):
   `GET /api/user/referrals/me/status` → `{ canApply, referred, referrerFirstName }`; `POST /api/user/referrals/apply { code }`
   (auth, 10 / 15 min) records `referred_by` once and places the customer under the referrer (moving them from the default
-  sponsor). Only never-referred customer accounts that are outside the network or under the default sponsor can apply.
+  sponsor). Only never-referred customer accounts that are outside the network or under the default sponsor can apply, and
+  only before their first placed order (`orderRepository.hasPlacedOrder`: unpaid online attempts don't count; status
+  `reason: 'has_orders'` once it's too late). A downline member's dashboard leaves out payout notes and the paying admin.
   Members' referral card has a downloadable QR card (`components/Network/ReferralQrModal.jsx`, drawn on a canvas by
   `utils/referralQr.js` with the `qrcode` package).
 - **Level bonus** (`migrations/005_level_bonus.sql`, pure rule in `utils/levelBonus.js`, `services/network/bonus.service.js`,

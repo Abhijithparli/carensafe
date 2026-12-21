@@ -49,7 +49,9 @@ class MemberDashboardService {
         const path = ancestors
             .filter((member) => member.depth > mine.depth)
             .map((member) => ({ userId: member.userId, firstName: member.firstName, lastName: member.lastName }));
-        return { ...dashboard, viewer: { level: theirs.depth - mine.depth, path } };
+        // Payout notes are the admin's free text to this member (may hold payment references) and name the admin: theirs only
+        const payouts = dashboard.earnings.payouts.map(({ _id, amountPaise, bonusCount, createdAt }) => ({ _id, amountPaise, bonusCount, createdAt }));
+        return { ...dashboard, earnings: { ...dashboard.earnings, payouts }, viewer: { level: theirs.depth - mine.depth, path } };
     }
 
     async #build(userId, position, period, { withReferral }) {

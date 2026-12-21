@@ -432,6 +432,24 @@ class OrderRepository {
     }
 
     // [{ _id: status, count }]
+    /**
+     * Whether a customer has placed an order: anything but unpaid online attempts (waiting for payment, failed,
+     * expired, or cancelled before payment). COD / wallet orders count even when cancelled later.
+     */
+    async hasPlacedOrder(userId, session) {
+        const { rows } = await query(
+            `SELECT 1 FROM orders
+             WHERE user_id = $1
+               AND order_status NOT IN ('pending_payment', 'payment_failed', 'payment_expired')
+               -- Cancelled online orders that were never paid online (a returned wallet part makes them 'refunded', so not payment_status)
+               AND NOT (order_status = 'cancelled' AND payment_method = 'razorpay' AND razorpay_payment_id IS NULL)
+             LIMIT 1`,
+            [String(userId)],
+            session
+        );
+        return rows.length > 0;
+    }
+
     async countByStatus() {
         const { rows } = await query('SELECT order_status, count(*) AS count FROM orders GROUP BY order_status');
         return rows.map((row) => ({ _id: row.order_status, count: row.count }));
