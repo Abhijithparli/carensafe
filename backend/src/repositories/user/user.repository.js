@@ -207,6 +207,20 @@ class UserRepository {
         return rowCount > 0;
     }
 
+    // What the checkout's referral box needs to know about an account (inside a transaction when `session` is given)
+    async findReferralState(userId, session) {
+        const { rows } = await query(
+            `SELECT u.id, u.is_admin, u.account_type, u.referred_by, r.first_name AS referrer_first_name
+             FROM users u LEFT JOIN users r ON r.id = u.referred_by WHERE u.id = $1`,
+            [String(userId)],
+            session
+        );
+        const row = rows[0];
+        return row
+            ? { _id: row.id, isAdmin: row.is_admin, accountType: row.account_type, referredBy: row.referred_by, referrerFirstName: row.referrer_first_name || null }
+            : null;
+    }
+
     async countReferrals(userId) {
         const { rows } = await query('SELECT count(*) AS total FROM users WHERE referred_by = $1', [String(userId)]);
         return rows[0].total;

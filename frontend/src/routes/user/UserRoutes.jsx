@@ -27,6 +27,7 @@ const OrderDetailPage = lazy(() => import("../../pages/Orders/OrderDetailPage"))
 const ProfileLayout = lazy(() => import("../../pages/Profile/ProfileLayout"));
 const ProfileDashboardPage = lazy(() => import("../../pages/Profile/ProfileDashboardPage"));
 const MemberDashboardPage = lazy(() => import("../../pages/Profile/MemberDashboardPage"));
+const DownlineDashboardPage = lazy(() => import("../../pages/Profile/DownlineDashboardPage"));
 const ProfileEditPage = lazy(() => import("../../pages/Profile/ProfileEditPage"));
 const ProfileOrdersPage = lazy(() => import("../../pages/Profile/ProfileOrdersPage"));
 const ProfileAddressesPage = lazy(() => import("../../pages/Profile/ProfileAddressesPage"));
@@ -103,6 +104,7 @@ const UserRoutes = () => {
                         <Route path={FRONTEND_ROUTES.PROFILE_ADDRESSES} element={<ProfileAddressesPage />} />
                         <Route path={FRONTEND_ROUTES.WALLET} element={<ProfileWalletPage />} />
                         <Route path={FRONTEND_ROUTES.MY_NETWORK} element={<ProfileNetworkPage />} />
+                        <Route path={FRONTEND_ROUTES.MEMBER_DASHBOARD} element={<DownlineDashboardPage />} />
                     </Route>
                 </Route>
 

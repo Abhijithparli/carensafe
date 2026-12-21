@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Check, Copy, Gift, Share2 } from "lucide-react";
+import { Check, Copy, Gift, QrCode, Share2 } from "lucide-react";
 import { FOCUS_RING } from "../../constants/customerTheme";
 import { referralLink } from "../../utils/referral";
+import ReferralQrModal from "./ReferralQrModal";
 
 const CARD = "rounded-2xl border border-slate-100 bg-white shadow-[0_4px_18px_-12px_rgba(59,42,138,0.18)]";
 
@@ -13,10 +14,11 @@ const REASONS = {
 
 /**
  * A member's affiliate link: customers who sign up through it join their team. Copy uses the clipboard API, Share the
- * device share sheet when the browser has one.
+ * device share sheet when the browser has one, QR code opens a downloadable QR card of the link.
  */
 const ReferralCard = ({ referral }) => {
   const [copied, setCopied] = useState(null);
+  const [qrOpen, setQrOpen] = useState(false);
 
   if (!referral.canRefer) {
     return (
@@ -72,6 +74,14 @@ const ReferralCard = ({ referral }) => {
           {copied === "link" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
           {copied === "link" ? "Copied" : "Copy link"}
         </button>
+        <button
+          type="button"
+          onClick={() => setQrOpen(true)}
+          aria-haspopup="dialog"
+          className={`inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-pink-200 bg-white px-5 text-[13.5px] font-bold text-[#d6008a] hover:bg-[#fff5fa] ${FOCUS_RING}`}
+        >
+          <QrCode size={16} aria-hidden="true" /> QR code
+        </button>
         {canShare && (
           <button
             type="button"
@@ -97,6 +107,8 @@ const ReferralCard = ({ referral }) => {
         {copied === "failed" && <span className="font-semibold text-rose-500">Couldn't copy; select it instead.</span>}
         — they can enter it when signing up.
       </p>
+
+      <ReferralQrModal open={qrOpen} onClose={() => setQrOpen(false)} link={link} code={referral.code} />
     </div>
   );
 };

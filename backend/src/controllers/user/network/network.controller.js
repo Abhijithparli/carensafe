@@ -37,6 +37,17 @@ class NetworkController {
             return res.status(statusCode).json({ success: false, message: publicMessage(error) });
         }
     }
+
+    // GET /api/user/network/members/:userId/dashboard?period=: a downline member's dashboard (network accounts only)
+    async getMemberDashboard(req, res) {
+        try {
+            const data = await memberDashboardService.getDownlineDashboard(req.user, req.params.userId, req.query.period || '30d');
+            return res.status(200).json({ success: true, message: 'Dashboard retrieved', data });
+        } catch (error) {
+            const statusCode = error.statusCode || 500;
+            return res.status(statusCode).json({ success: false, message: publicMessage(error) });
+        }
+    }
 }
 
 module.exports = new NetworkController();

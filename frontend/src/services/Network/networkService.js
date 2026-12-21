@@ -18,3 +18,9 @@ export const getMyDashboard = async (period) => {
     const response = await AxiosInstance.get(API_ROUTES.NETWORK.DASHBOARD, { params: { period } });
     return response.data;
 };
+
+// A member of the caller's downline: the same dashboard (no referral link) + viewer: { level, path }. 404 outside it.
+export const getMemberDashboard = async (userId, period) => {
+    const response = await AxiosInstance.get(API_ROUTES.NETWORK.MEMBER_DASHBOARD(userId), { params: { period } });
+    return response.data;
+};

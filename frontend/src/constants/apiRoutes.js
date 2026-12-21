@@ -63,6 +63,9 @@ export const API_ROUTES = {
         TRANSACTIONS: "/user/wallet/transactions",
         TOPUP: "/user/wallet/topup",
     },
+    STORE: {
+        SHIPPING: "/user/store/shipping",
+    },
     CONTACT: {
         SEND: "/user/contact",
     },
@@ -70,9 +73,12 @@ export const API_ROUTES = {
         MINE: "/user/network",
         EARNINGS: "/user/network/earnings",
         DASHBOARD: "/user/network/dashboard",
+        MEMBER_DASHBOARD: (userId) => `/user/network/members/${encodeURIComponent(userId)}/dashboard`,
     },
     REFERRALS: {
         LOOKUP: (code) => `/user/referrals/${encodeURIComponent(code)}`,
+        MY_STATUS: "/user/referrals/me/status",
+        APPLY: "/user/referrals/apply",
     },
     PAYMENTS: {
         VERIFY: "/user/payments/verify",

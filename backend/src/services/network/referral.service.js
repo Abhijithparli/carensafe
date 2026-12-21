@@ -1,6 +1,7 @@
 const crypto = require('node:crypto');
 const userRepository = require('../../repositories/user/user.repository');
 const networkRepository = require('../../repositories/network/network.repository');
+const settingsRepository = require('../../repositories/system/settings.repository');
 const { withTransaction } = require('../../utils/transaction');
 const { isUniqueViolation } = require('../../db');
 
@@ -92,6 +93,65 @@ class ReferralService {
         if (!code) return null;
         if (!(await this.findActiveReferrer(code))) throw httpError("That referral code isn't valid.", 400);
         return normalizeCode(code);
+    }
+
+    /**
+     * Whether a signed-in customer can still add a referral code (checkout): { canApply, referrerFirstName }.
+     * Only customers who were never referred and whose sponsor (if any) is the default sponsor can; network accounts and
+     * customers an admin placed under someone else can't.
+     */
+    async getMyReferralStatus(userId, session) {
+        const user = await userRepository.findReferralState(userId, session);
+        if (!user || user.isAdmin) throw httpError('Account not found.', 404);
+        if (user.referredBy) return { canApply: false, referred: true, referrerFirstName: user.referrerFirstName };
+        if (user.accountType === 'network') return { canApply: false, referred: false, referrerFirstName: null };
+        const position = await networkRepository.findPosition(userId, session);
+        if (position) {
+            const defaultSponsorId = await settingsRepository.getDefaultSponsorId(session);
+            const underDefault = defaultSponsorId && String(position.parent_user_id) === String(defaultSponsorId);
+            if (!underDefault) return { canApply: false, referred: false, referrerFirstName: null };
+        }
+        return { canApply: true, referred: false, referrerFirstName: null };
+    }
+
+    /**
+     * A signed-in customer adds a referral code after signing up (checkout): records the referral and places them under
+     * the referrer with the referral role, moving them from the default sponsor if they were placed there. Only once.
+     * Bonuses follow the new sponsor from the next confirmed order. Returns { referrerFirstName }.
+     */
+    async applyToExistingAccount(userId, code) {
+        return withTransaction(
+            async (session) => {
+                await networkRepository.lockTree(session);
+                const status = await this.getMyReferralStatus(userId, session);
+                if (status.referred) throw httpError("You've already added a referral code.", 409);
+                if (!status.canApply) throw httpError("A referral code can't be added to this account.", 400);
+
+                const referrer = await this.findActiveReferrer(code, session);
+                if (!referrer) throw httpError("That referral code isn't valid.", 400);
+                if (String(referrer._id) === String(userId)) throw httpError("You can't use your own referral code.", 400);
+
+                const position = await networkRepository.findPosition(userId, session);
+                if (position && (await networkRepository.findBestChildRank(userId, session)) !== null) {
+                    throw httpError("A referral code can't be added to this account.", 400);
+                }
+                if (!(await userRepository.setReferredBy(userId, referrer._id, session))) {
+                    throw httpError("You've already added a referral code.", 409);
+                }
+
+                if (!position) {
+                    const referralRole = await networkRepository.findReferralRole(session);
+                    await networkRepository.insertMember({ userId, roleId: referralRole._id, parentId: referrer._id, createdBy: null }, session);
+                } else if (String(position.parent_user_id) !== String(referrer._id)) {
+                    // findActiveReferrer checked the referrer ranks above the referral role; the member may have another role
+                    const referrerPosition = await networkRepository.findPosition(referrer._id, session);
+                    if (referrerPosition.role_rank >= position.role_rank) throw httpError("That referral code can't be used for this account.", 400);
+                    await networkRepository.moveSubtree(userId, referrer._id, session);
+                }
+                return { referrerFirstName: referrer.firstName };
+            },
+            { isolation: 'READ COMMITTED' }
+        );
     }
 
     /**

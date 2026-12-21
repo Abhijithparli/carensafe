@@ -85,6 +85,7 @@ const adminSettingsRoutes = require('./routes/admin/admin.settings.routes');
 const adminAuditMiddleware = require('./middlewares/adminAudit.middleware');
 const networkRoutes = require('./routes/user/network/network.routes');
 const referralRoutes = require('./routes/user/referral/referral.routes');
+const storeRoutes = require('./routes/user/store/store.routes');
 
 app.use('/api/user/auth', authRoutes);
 app.use('/api/user/products', productsRoutes);
@@ -110,6 +111,7 @@ app.use('/api/admin/audit', adminAuditRoutes);
 app.use('/api/admin/settings', adminSettingsRoutes);
 app.use('/api/user/network', networkRoutes);
 app.use('/api/user/referrals', referralRoutes);
+app.use('/api/user/store', storeRoutes);
 
 app.use(globalErrorHandler);
 

@@ -474,6 +474,12 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
   `{ sponsorId }` (`placeCustomer`; User Management › Network column › Assign sponsor, `components/Admin/Users/AssignSponsorModal.jsx`).
   Neither records a referral (`referred_by` stays null); bonuses start with the customer's next confirmed order.
   The admin user list returns `inNetwork` + `sponsor` per row.
+  **Referral code after signup** (checkout's `components/Checkout/ReferralCodeBox.jsx`, which replaced the dummy coupon box):
+  `GET /api/user/referrals/me/status` → `{ canApply, referred, referrerFirstName }`; `POST /api/user/referrals/apply { code }`
+  (auth, 10 / 15 min) records `referred_by` once and places the customer under the referrer (moving them from the default
+  sponsor). Only never-referred customer accounts that are outside the network or under the default sponsor can apply.
+  Members' referral card has a downloadable QR card (`components/Network/ReferralQrModal.jsx`, drawn on a canvas by
+  `utils/referralQr.js` with the `qrcode` package).
 - **Level bonus** (`migrations/005_level_bonus.sql`, pure rule in `utils/levelBonus.js`, `services/network/bonus.service.js`,
   `/api/admin/bonus/*`, `/api/user/network/earnings`; admin pages Level Bonus + Bonus Payouts): ₹ per unit per product × role
   (`product_bonus_rules`, paise). `bonusService.awardForOrder` runs inside the order's transaction (in a SAVEPOINT, so a bonus
@@ -502,6 +508,10 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
   customer accounts). It shares only what My Network shows (team names / roles, buyers' first names). Network
   accounts land there after login (`postLoginPath(state, user)`) and also get My Orders / My Addresses / Wishlist
   (`customerOnly` in `ProfileNav` / `ACCOUNT_LINKS` would hide a link from them; nothing uses it now).
+  Members can open the dashboard of anyone in their downline (any depth): `/profile/network/members/:userId`
+  (`pages/Profile/DownlineDashboardPage.jsx`) ← `GET /api/user/network/members/:userId/dashboard` (`getDownlineDashboard`:
+  same data minus the referral link, plus `viewer: { level, path }`; 404 for anyone outside the caller's downline). Both pages
+  render `components/Network/MemberDashboardView.jsx`; the member lists there and the My Network tree link to it.
 - Wallet (`services/user/wallet/wallet.service.js`): money in integer **paise** (orders stay in rupees; convert with
   `toPaise`). Read-only API (`GET /api/user/wallet`, `/transactions`); only server code credits it. `credit`/`debit` are
   idempotent via a unique `idempotencyKey` (`refund:<orderId>:<itemId>`) and join the caller's transaction. Online-paid
@@ -516,6 +526,8 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
   on. The rule is the pure `shippingFor` in `utils/shipping.js`, used by the cart summary (`shipping`, `unitsForFreeShipping`,
   `amountForFreeShipping`); checkout charges exactly `cart.summary.shipping` and orders keep it in `pricing.shipping`.
   Frontend hint text: `freeShippingHint` (`utils/checkout.js`) + `FreeShippingText` (`components/Cart/FreeShippingBar.jsx`).
+  The Shop / Cart offer banner (`components/common/DeliveryOfferStrip.jsx`) builds its text from the public
+  `GET /api/user/store/shipping` (`services/user/store/store.service.js`: fee + free-shipping rules only), never hardcode it.
 - Some products share variant `_id`s (duplicated product documents). Orders, stock and the wishlist use product + variant
   together; the cart's one-line-per-variant check does not.
 - The wishlist is per VARIANT (unique `(user_id, product_id, variant_id)`). `/ids` returns `[{ itemId, productId, variantId }]`; remove / move-to-cart use

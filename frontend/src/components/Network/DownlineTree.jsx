@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ChevronRight, LayoutDashboard } from "lucide-react";
 import { FOCUS_RING } from "../../constants/customerTheme";
+import { memberDashboardPath } from "../../constants/frontendRoutes";
 import { roleStyle } from "../Admin/Network/networkStyles";
 
 const name = (member) => [member.firstName, member.lastName].filter(Boolean).join(" ") || "Member";
@@ -44,7 +46,12 @@ const Node = ({ member, level }) => {
           </span>
         )}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[14px] font-bold text-[#1e1a3a]">{name(member)}</p>
+          <Link
+            to={memberDashboardPath(member.userId)}
+            className={`block w-fit max-w-full truncate rounded-md text-[14px] font-bold text-[#1e1a3a] hover:text-[#d6008a] hover:underline underline-offset-2 ${FOCUS_RING}`}
+          >
+            {name(member)}
+          </Link>
           <p className="flex flex-wrap items-center gap-x-2 text-[12px] text-slate-500">
             <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700">
               <span aria-hidden="true" className={`h-2 w-2 rounded-full ${roleStyle(member.role).dot}`} />
@@ -58,6 +65,14 @@ const Node = ({ member, level }) => {
             ))}
           </p>
         </div>
+        <Link
+          to={memberDashboardPath(member.userId)}
+          aria-label={`Open ${name(member)}'s dashboard`}
+          title="Open dashboard"
+          className={`inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-slate-400 hover:bg-white hover:text-[#d6008a] ${FOCUS_RING}`}
+        >
+          <LayoutDashboard size={16} aria-hidden="true" />
+        </Link>
       </div>
       {open && hasChildren && (
         <ul role="group" className="ml-6 border-l-2 border-pink-100 pl-2 sm:ml-8">
@@ -70,7 +85,7 @@ const Node = ({ member, level }) => {
   );
 };
 
-// A member's downline as a collapsible tree (read-only)
+// A member's downline as a collapsible tree (read-only); names open that member's dashboard
 const DownlineTree = ({ members, rootId }) => {
   const tree = useMemo(() => buildTree(members, rootId), [members, rootId]);
   return (

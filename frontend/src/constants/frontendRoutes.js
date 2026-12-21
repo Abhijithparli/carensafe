@@ -26,6 +26,7 @@ export const FRONTEND_ROUTES = {
   PROFILE_ADDRESSES: "/profile/addresses",
   WALLET: "/profile/wallet",
   MY_NETWORK: "/profile/network", // network (MLM) accounts only
+  MEMBER_DASHBOARD: "/profile/network/members/:userId", // a downline member's dashboard
   REFERRAL: "/r/:code", // affiliate links: remembers the code, then signup
 
   // Admin Routes
@@ -78,6 +79,7 @@ export const productDetailPath = (id, variantId) => {
   return variantId ? `${path}?variant=${variantId}` : path;
 };
 
+export const memberDashboardPath = (userId) => generatePath(FRONTEND_ROUTES.MEMBER_DASHBOARD, { userId });
 export const orderDetailPath = (id) => generatePath(FRONTEND_ROUTES.ORDER_DETAIL, { id });
 export const orderSuccessPath = (id) => generatePath(FRONTEND_ROUTES.ORDER_SUCCESS, { id });
 export const adminOrderDetailPath = (id) => generatePath(FRONTEND_ROUTES.ADMIN_ORDER_DETAIL, { id });

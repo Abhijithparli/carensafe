@@ -1,13 +1,13 @@
-import { useId, useState } from "react";
+import { useId } from "react";
 import { Link } from "react-router-dom";
-import toast from "react-hot-toast";
-import { Leaf, Loader2, Lock, RotateCcw, ShieldCheck, Tag, Truck } from "lucide-react";
+import { Leaf, Loader2, Lock, RotateCcw, ShieldCheck, Truck } from "lucide-react";
 import { FRONTEND_ROUTES } from "../../constants/frontendRoutes";
 import { BRAND_GRADIENT, FOCUS_RING } from "../../constants/customerTheme";
 import { formatPrice, productTitle } from "../../utils/product";
 import { formatPaise } from "../../utils/wallet";
 import { freeShippingHint } from "../../utils/checkout";
 import { FreeShippingText } from "../Cart/FreeShippingBar";
+import ReferralCodeBox from "./ReferralCodeBox";
 
 const TRUST_POINTS = [
   { icon: ShieldCheck, label: "Secure Checkout" },
@@ -49,19 +49,12 @@ const ItemRow = ({ item }) => {
 };
 
 /**
- * Right column: items, coupon (dummy), totals (from checkoutTotals) and Place Order.
+ * Right column: items, referral code (for customers never referred), totals (from checkoutTotals) and Place Order.
  * The button shows from lg up; on phones the sticky bottom bar has it. `blockedReason` says what's still missing.
  */
 const CheckoutSummary = ({ items, totals, split, canPlaceOrder, isPlacing, onPlaceOrder, blockedReason, buttonLabel, busyLabel }) => {
   const headingId = useId();
-  const couponId = useId();
-  const [coupon, setCoupon] = useState("");
   const shippingHint = freeShippingHint(totals);
-
-  const handleCoupon = (event) => {
-    event.preventDefault();
-    toast("Coupons are coming soon", { id: "coupon-soon", icon: <Tag size={18} aria-hidden="true" /> });
-  };
 
   return (
     <section
@@ -98,33 +91,15 @@ const CheckoutSummary = ({ items, totals, split, canPlaceOrder, isPlacing, onPla
         </p>
       )}
 
-      <form onSubmit={handleCoupon} className="mt-5 border-t border-slate-100 pt-4">
-        <label htmlFor={couponId} className="text-[12px] font-bold uppercase tracking-wide text-slate-500">
-          Coupon code
-        </label>
-        <div className="mt-1.5 flex gap-2">
-          <input
-            id={couponId}
-            value={coupon}
-            onChange={(event) => setCoupon(event.target.value.toUpperCase())}
-            placeholder="Enter code"
-            autoComplete="off"
-            className="h-11 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3.5 text-[14px] text-slate-800 placeholder:text-slate-300 outline-none focus:border-[#d6008a] focus:shadow-[0_0_0_3px_rgba(214,0,138,0.12)]"
-          />
-          <button
-            type="submit"
-            className={`inline-flex h-11 flex-shrink-0 items-center rounded-xl border border-[#d6008a] px-4 text-[13.5px] font-bold text-[#d6008a] hover:bg-[#fff5fa] hover:text-[#9d0063] transition-colors ${FOCUS_RING}`}
-          >
-            Apply
-          </button>
-        </div>
-      </form>
+      <ReferralCodeBox />
 
       <dl className="mt-5 flex flex-col gap-3 border-t border-slate-100 pt-4">
         <Row label={`Subtotal (${totals.itemCount} ${totals.itemCount === 1 ? "item" : "items"})`}>{formatPrice(totals.subtotal)}</Row>
-        <Row label="Discount" valueClassName={totals.discount > 0 ? "text-emerald-600" : "text-[#1e1a3a]"}>
-          {totals.discount > 0 ? `− ${formatPrice(totals.discount)}` : formatPrice(0)}
-        </Row>
+        {totals.discount > 0 && (
+          <Row label="Discount" valueClassName="text-emerald-600">
+            − {formatPrice(totals.discount)}
+          </Row>
+        )}
         <Row label="Delivery charge" valueClassName={totals.shipping === 0 ? "text-emerald-600" : "text-[#1e1a3a]"}>
           {totals.shipping === 0 ? "FREE" : formatPrice(totals.shipping)}
         </Row>

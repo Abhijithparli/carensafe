@@ -26,10 +26,33 @@ class MemberDashboardService {
      */
     async getDashboard(user, period = '30d') {
         if (user.accountType !== 'network') throw httpError('The member dashboard is for network accounts.', 403);
-        const userId = user.userId;
-        const position = await networkRepository.findPosition(userId);
+        const position = await networkRepository.findPosition(user.userId);
         if (!position) throw httpError("You're not part of the network yet.", 404);
+        return this.#build(user.userId, position, period, { withReferral: true });
+    }
 
+    /**
+     * A member of the viewer's downline (any depth): the same dashboard, without their referral link, plus
+     * `viewer: { level, path }` (level below the viewer; the members between them, top first). Anyone outside the
+     * viewer's downline answers 404, so the endpoint can't be used to probe the rest of the network.
+     */
+    async getDownlineDashboard(viewer, memberId, period = '30d') {
+        if (viewer.accountType !== 'network') throw httpError('The member dashboard is for network accounts.', 403);
+        const [mine, theirs] = await Promise.all([networkRepository.findPosition(viewer.userId), networkRepository.findPosition(memberId)]);
+        if (!mine) throw httpError("You're not part of the network yet.", 404);
+        if (!theirs || !(theirs.lft > mine.lft && theirs.rgt < mine.rgt)) throw httpError('This member is not in your team.', 404);
+
+        const [dashboard, ancestors] = await Promise.all([
+            this.#build(memberId, theirs, period, { withReferral: false }),
+            networkRepository.findAncestors(memberId)
+        ]);
+        const path = ancestors
+            .filter((member) => member.depth > mine.depth)
+            .map((member) => ({ userId: member.userId, firstName: member.firstName, lastName: member.lastName }));
+        return { ...dashboard, viewer: { level: theirs.depth - mine.depth, path } };
+    }
+
+    async #build(userId, position, period, { withReferral }) {
         const range = dashboardRange(period);
         const previous = previousRange(range);
         const format = BUCKET_FORMATS[range.unit];
@@ -58,7 +81,7 @@ class MemberDashboardService {
             networkRepository.findMember(userId),
             position.parent_user_id ? networkRepository.findMember(position.parent_user_id) : null,
             networkRepository.downlineStats(userId),
-            referralService.getReferralInfo(userId),
+            withReferral ? referralService.getReferralInfo(userId) : null,
             memberDashboardRepository.earnedInWindow(userId, range),
             memberDashboardRepository.earnedInWindow(userId, previous),
             memberDashboardRepository.lifetime(userId),
@@ -83,6 +106,7 @@ class MemberDashboardService {
             range: { from: range.start, to: new Date(range.end.getTime() - 1), unit: range.unit },
             previousRange: { from: previous.start, to: new Date(previous.end.getTime() - 1) },
             me: {
+                userId: me.userId,
                 firstName: me.firstName,
                 lastName: me.lastName,
                 avatarUrl: me.avatarUrl,
