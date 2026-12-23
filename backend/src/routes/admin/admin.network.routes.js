@@ -15,7 +15,8 @@ const {
     validatePlaceCustomer,
     validateMembersQuery,
     validateMembersExportQuery,
-    validateTreeQuery
+    validateTreeQuery,
+    validatePayoutAccount
 } = require('../../middlewares/network.validation');
 
 // Every route here needs an admin login
@@ -47,5 +48,15 @@ router.patch('/members/:userId/parent', validateIdParams, validateMove, (req, re
 // A customer outside the network (User Management › Assign sponsor), placed with the referral role
 router.post('/customers/:userId/place', validateIdParams, validatePlaceCustomer, (req, res) => adminNetworkController.placeCustomer(req, res));
 router.delete('/members/:userId', validateIdParams, (req, res) => adminNetworkController.removeMember(req, res));
+
+// Bank details for level-bonus payouts (admins only; reveal = the full account number, audit-logged)
+router.get('/members/:userId/payout-account', validateIdParams, (req, res) => adminNetworkController.getPayoutAccount(req, res));
+router.put('/members/:userId/payout-account', validateIdParams, validatePayoutAccount, (req, res) =>
+    adminNetworkController.savePayoutAccount(req, res)
+);
+router.delete('/members/:userId/payout-account', validateIdParams, (req, res) => adminNetworkController.deletePayoutAccount(req, res));
+router.post('/members/:userId/payout-account/reveal', validateIdParams, (req, res) =>
+    adminNetworkController.revealPayoutAccount(req, res)
+);
 
 module.exports = router;

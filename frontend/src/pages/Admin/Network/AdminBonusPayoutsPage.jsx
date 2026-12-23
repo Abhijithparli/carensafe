@@ -16,6 +16,7 @@ import { formatPaise } from "../../../utils/wallet";
 import { formatDate } from "../../../utils/date";
 import { FRONTEND_ROUTES } from "../../../constants/frontendRoutes";
 import { initials, memberName, roleStyle } from "../../../components/Admin/Network/networkStyles";
+import PayoutAccountSection from "../../../components/Admin/Network/PayoutAccountSection";
 
 const PAGE_SIZE = 20;
 const CARD = "rounded-2xl border border-slate-200 bg-white";
@@ -208,6 +209,10 @@ const PayoutModal = ({ earner, onClose }) => {
             The full {formatPaise(earner.owedPaise)} is settled at once (every unpaid bonus, whatever dates the list is filtered to) and taken out of
             their wallet. Pay them outside the app (bank transfer, UPI…) before or after marking it here.
           </p>
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[12px] font-semibold uppercase tracking-wide text-slate-500">Pay to</span>
+            <PayoutAccountSection key={earner.userId} userId={earner.userId} memberFirstName={earner.firstName} />
+          </div>
           <label className="flex flex-col gap-1.5">
             <span className="text-[12px] font-semibold uppercase tracking-wide text-slate-500">Note (optional)</span>
             <input

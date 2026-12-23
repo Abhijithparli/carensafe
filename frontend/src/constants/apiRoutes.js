@@ -141,6 +141,8 @@ export const API_ROUTES = {
         MEMBER_TAGS: (userId) => `/admin/network/members/${userId}/tags`,
         MEMBER_PARENT: (userId) => `/admin/network/members/${userId}/parent`,
         PLACE_CUSTOMER: (userId) => `/admin/network/customers/${userId}/place`,
+        PAYOUT_ACCOUNT: (userId) => `/admin/network/members/${userId}/payout-account`,
+        PAYOUT_ACCOUNT_REVEAL: (userId) => `/admin/network/members/${userId}/payout-account/reveal`,
     },
     ADMIN_BONUS: {
         RULES: "/admin/bonus/rules",

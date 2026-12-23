@@ -48,3 +48,14 @@ export const moveMember = async ({ userId, parentId }) =>
 export const placeCustomer = async ({ userId, sponsorId }) => (await AxiosInstance.post(ROUTES.PLACE_CUSTOMER(userId), { sponsorId })).data;
 
 export const removeMember = async (userId) => (await AxiosInstance.delete(ROUTES.MEMBER(userId))).data;
+
+// Bank details for payouts: { account (account number as last 4 digits only, or null), configured }
+export const getPayoutAccount = async (userId) => (await AxiosInstance.get(ROUTES.PAYOUT_ACCOUNT(userId))).data;
+
+// { accountHolderName, accountNumber, confirmAccountNumber, ifsc, bankName, branch }
+export const savePayoutAccount = async ({ userId, ...details }) => (await AxiosInstance.put(ROUTES.PAYOUT_ACCOUNT(userId), details)).data;
+
+export const deletePayoutAccount = async (userId) => (await AxiosInstance.delete(ROUTES.PAYOUT_ACCOUNT(userId))).data;
+
+// The full account number (audit-logged): { accountNumber }
+export const revealPayoutAccountNumber = async (userId) => (await AxiosInstance.post(ROUTES.PAYOUT_ACCOUNT_REVEAL(userId))).data;

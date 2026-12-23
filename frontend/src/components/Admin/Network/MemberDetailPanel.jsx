@@ -2,6 +2,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { Check, ChevronRight, Copy, Gift, Link2, List, Loader2, Mail, MoveRight, Pencil, Phone, ShieldCheck, Trash2, UserPlus, UserX } from "lucide-react";
 import ConfirmDialog from "../../common/ConfirmDialog";
+import PayoutAccountSection from "./PayoutAccountSection";
 import {
   useBlockMember,
   useChangeMemberRole,
@@ -335,6 +336,13 @@ const ManageTab = ({ member, onRemoved }) => {
           user={{ userId: member.userId, firstName: member.firstName, lastName: member.lastName, email: member.email, phone: member.phone }}
           onClose={() => setEditing(false)}
         />
+      </section>
+
+      <section>
+        <h3 className={SECTION_TITLE}>Bank details for payouts</h3>
+        <div className="mt-2">
+          <PayoutAccountSection key={member.userId} userId={member.userId} memberFirstName={member.firstName} editable />
+        </div>
       </section>
 
       <section>

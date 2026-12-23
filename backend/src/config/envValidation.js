@@ -137,6 +137,13 @@ if (WALLET_TOPUP_MIN >= WALLET_TOPUP_MAX) {
 const ALLOW_TEST_RESET = parseBoolean('ALLOW_TEST_RESET', process.env.ALLOW_TEST_RESET, false);
 // Cash on Delivery at checkout (off: the option is hidden and the API refuses new COD orders; existing ones are unaffected)
 const COD_ENABLED = parseBoolean('COD_ENABLED', process.env.COD_ENABLED, false);
+
+// Encrypts members' bank account numbers (AES-256-GCM): 64 hex characters, `openssl rand -hex 32`. Optional: without it
+// the payout-details endpoints answer 503. Never change it once details are saved (they could no longer be read).
+const PAYOUT_DETAILS_KEY = (process.env.PAYOUT_DETAILS_KEY || '').trim();
+if (PAYOUT_DETAILS_KEY && !/^[0-9a-fA-F]{64}$/.test(PAYOUT_DETAILS_KEY)) {
+  throw new Error('Invalid PAYOUT_DETAILS_KEY: use 64 hex characters (openssl rand -hex 32).');
+}
 if (IS_PRODUCTION && ALLOW_TEST_RESET) {
   throw new Error('ALLOW_TEST_RESET=true is refused with NODE_ENV=production: the test reset deletes real customers.');
 }
@@ -200,6 +207,7 @@ const env = {
   WALLET_TOPUP_MIN,
   WALLET_TOPUP_MAX,
   COD_ENABLED,
+  PAYOUT_DETAILS_KEY,
 };
 
 module.exports = env;

@@ -42,6 +42,9 @@ const ROUTES = {
     'POST /api/admin/network/customers/:userId/place': { action: 'member.assign_customer', label: 'Assigned a customer to a sponsor', target: 'user', param: 'userId' },
     'PATCH /api/admin/network/members/:userId/parent': { action: 'member.move', label: 'Moved a member to a new sponsor', target: 'member', param: 'userId' },
     'DELETE /api/admin/network/members/:userId': { action: 'member.remove', label: 'Removed a member from the network', target: 'member', param: 'userId' },
+    'PUT /api/admin/network/members/:userId/payout-account': { action: 'member.payout_account.save', label: "Saved a member's bank details", target: 'member', param: 'userId' },
+    'DELETE /api/admin/network/members/:userId/payout-account': { action: 'member.payout_account.delete', label: "Deleted a member's bank details", target: 'member', param: 'userId' },
+    'POST /api/admin/network/members/:userId/payout-account/reveal': { action: 'member.payout_account.reveal', label: "Viewed a member's full account number", target: 'member', param: 'userId' },
     'GET /api/admin/network/members/export': { action: 'member.export', label: 'Exported network members', target: 'report' },
 
     // Bonus
@@ -65,7 +68,7 @@ const FAILED_ACTIONS = {
 };
 
 // Request fields never written to the log (matched case-insensitively against every key, at any depth)
-const SECRET_FIELD = /pass(word)?|secret|token|otp|confirmation|code$/i;
+const SECRET_FIELD = /pass(word)?|secret|token|otp|confirmation|code$|account_?number/i;
 
 // Largest `details` kept per entry (characters of JSON); bigger request bodies are cut
 const MAX_DETAILS_LENGTH = 4000;

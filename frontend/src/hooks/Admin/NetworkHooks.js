@@ -5,6 +5,7 @@ import {
     createNetworkRole,
     createNetworkTag,
     deleteNetworkRole,
+    deletePayoutAccount,
     deleteNetworkTag,
     exportNetworkMembers,
     getNetworkChildren,
@@ -12,9 +13,12 @@ import {
     getNetworkOverview,
     getNetworkRoles,
     getNetworkTags,
+    getPayoutAccount,
     moveMember,
     placeCustomer,
     removeMember,
+    revealPayoutAccountNumber,
+    savePayoutAccount,
     searchNetworkMembers,
     setMemberTags,
     updateNetworkRole,
@@ -87,3 +91,27 @@ export const useBlockMember = () => useAccountMutation(blockUser);
 // Assign a customer outside the network to a sponsor (also refreshes the user list's Network column)
 export const usePlaceCustomer = () => useAccountMutation(placeCustomer);
 export const useUnblockMember = () => useAccountMutation(unblockUser);
+
+// Bank details for payouts (admins only). The full account number is fetched on demand (reveal), never cached.
+const payoutAccountKey = (userId) => [NETWORK_KEY, "payout_account", userId];
+
+export const useGetPayoutAccount = (userId) =>
+    useQuery({ queryKey: payoutAccountKey(userId), queryFn: () => getPayoutAccount(userId), enabled: Boolean(userId) });
+
+export const useSavePayoutAccount = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: savePayoutAccount,
+        onSuccess: (_, { userId }) => queryClient.invalidateQueries({ queryKey: payoutAccountKey(userId) }),
+    });
+};
+
+export const useDeletePayoutAccount = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: deletePayoutAccount,
+        onSuccess: (_, userId) => queryClient.invalidateQueries({ queryKey: payoutAccountKey(userId) }),
+    });
+};
+
+export const useRevealPayoutAccountNumber = () => useMutation({ mutationFn: revealPayoutAccountNumber });

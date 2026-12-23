@@ -27,7 +27,7 @@ carensafe/
 - Backend env is validated in `src/config/envValidation.js` (required: `DATABASE_URL` or `PGHOST`/`PGUSER`/`PGPASSWORD`/`PGDATABASE`, `JWT_ACCESS_SECRET`,
   `JWT_REFRESH_SECRET`; optional: `PORT`, `NODE_ENV`, `FRONTEND_URL`, `REDIS_URL`, `JWT_*_EXPIRES_IN`,
   `REFRESH_TOKEN_MAX_AGE`, `CLOUDINARY_*`, `REDIS_PASSWORD`, `TRUST_PROXY`, `GLOBAL_RATE_LIMIT`, `DB_*`, `ALLOW_TEST_RESET`,
-  `COD_ENABLED` (default false: checkout hides Cash on Delivery and `createCheckoutOrder` refuses it with 400; existing COD orders are unaffected)).
+  `PAYOUT_DETAILS_KEY` (encrypts members' bank account numbers; see Member bank details), `COD_ENABLED` (default false: checkout hides Cash on Delivery and `createCheckoutOrder` refuses it with 400; existing COD orders are unaffected)).
   Production refuses to start without SMTP, or with JWT secrets that are equal or shorter than 32 characters. Razorpay: `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET` (required),
   `RAZORPAY_WEBHOOK_SECRET`, `PAYMENT_EXPIRY_MINUTES`, `REFUND_DESTINATION`, `WALLET_TOPUP_MIN/MAX` (see `backend/docs/PAYMENTS.md`).
   Optional `CONTACT_EMAIL_TO`: inbox for Contact page messages (defaults to `SMTP_USER`). `utils/email.js` reads `SMTP_*`/`EMAIL_FROM` directly; without
@@ -501,6 +501,14 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
   `from`/`to` India-time days on the earned (`created_at`) or paid (`paid_at`) date. Amounts in the list are for the
   filtered bonuses; `owedPaise` is always the whole unpaid amount, which is what "Mark as paid" settles. Quick date
   presets live in `utils/datePresets.js`; CSV writing (formula-safe cells, BOM) in `utils/csv.js`.
+- **Member bank details** (migration 012 `member_payout_accounts`, `services/network/payoutAccount.service.js`,
+  `GET`/`PUT`/`DELETE /api/admin/network/members/:userId/payout-account` + `POST .../reveal`): admins only (members never see
+  them). Holder name, account number (entered twice, 9–18 digits), IFSC, optional bank / branch. The account number is
+  encrypted with AES-256-GCM (`utils/fieldEncryption.js`, env `PAYOUT_DETAILS_KEY`, 64 hex; without it the endpoints
+  answer 503 / `configured: false`; never change the key once details exist) and only its last 4 digits are returned,
+  except by `reveal`. Save / delete / reveal are audit-logged; `SECRET_FIELD` redacts `accountNumber` fields. UI:
+  `components/Admin/Network/PayoutAccountSection.jsx` in the member panel › Manage (editable) and Bonus payouts'
+  "Mark as paid" (read-only, Show / Copy).
 - Admin › Insights (`/admin/insights`, `GET /api/admin/reports/insights?period=7d|30d|90d|12m`): one read-only call,
   `services/admin/report/admin.insights.service.js` + `repositories/admin/insights.repository.js` (reuses the order
   repository's sales queries). Each period is compared with the same-length period before; rates change in points.

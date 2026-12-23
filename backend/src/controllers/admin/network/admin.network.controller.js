@@ -1,5 +1,8 @@
 const networkService = require('../../../services/network/network.service');
+const payoutAccountService = require('../../../services/network/payoutAccount.service');
 const { publicMessage } = require('../../../utils/publicError');
+
+const fullName = (user) => [user.firstName, user.lastName].filter(Boolean).join(' ') || user.email;
 
 const fail = (res, error) => res.status(error.statusCode || 500).json({ success: false, message: publicMessage(error) });
 
@@ -80,6 +83,27 @@ class AdminNetworkController {
     moveMember = handle('Member moved', (req) => networkService.moveMember(req.params.userId, req.body.parentId || null));
     removeMember = handle('Member removed from the network', async (req) => {
         await networkService.removeMember(req.params.userId);
+    });
+
+    // Bank details for payouts (admins only; the account number is only ever logged as its last 4 digits)
+    getPayoutAccount = handle('Bank details retrieved', (req) => payoutAccountService.get(req.params.userId));
+    savePayoutAccount = handle('Bank details saved', async (req, res) => {
+        const { account, member } = await payoutAccountService.save(req.params.userId, req.body, req.user.userId);
+        res.locals.audit = {
+            targetLabel: fullName(member),
+            details: { accountHolderName: account.accountHolderName, last4: account.accountNumberLast4, ifsc: account.ifsc, bankName: account.bankName }
+        };
+        return { account };
+    });
+    deletePayoutAccount = handle('Bank details deleted', async (req, res) => {
+        const { member } = await payoutAccountService.remove(req.params.userId);
+        res.locals.audit = { targetLabel: fullName(member) };
+    });
+    revealPayoutAccount = handle('Account number retrieved', async (req, res) => {
+        const { accountNumber, member } = await payoutAccountService.reveal(req.params.userId);
+        res.locals.audit = { targetLabel: fullName(member) };
+        res.set('Cache-Control', 'no-store');
+        return { accountNumber };
     });
 }
 

@@ -121,6 +121,35 @@ const referralCodeSchema = Joi.object({
     })
 });
 
+// A member's bank details (admins only). Spaces in the account number are ignored; it's entered twice.
+const ACCOUNT_NUMBER_MESSAGE = 'Account numbers are 9 to 18 digits.';
+const payoutAccountSchema = Joi.object({
+    accountHolderName: Joi.string().trim().min(2).max(100).pattern(/^[A-Za-z][A-Za-z .'&-]*$/).required().messages({
+        'string.empty': "Enter the account holder's name.",
+        'string.min': "Enter the account holder's name.",
+        'string.max': 'The name can be up to 100 characters.',
+        'string.pattern.base': 'Use the name as the bank has it (letters, spaces, . \' & -).',
+        'any.required': "Enter the account holder's name."
+    }),
+    accountNumber: Joi.string().replace(/\s/g, '').pattern(/^\d{9,18}$/).required().messages({
+        'string.empty': 'Enter the account number.',
+        'string.pattern.base': ACCOUNT_NUMBER_MESSAGE,
+        'any.required': 'Enter the account number.'
+    }),
+    confirmAccountNumber: Joi.string().replace(/\s/g, '').valid(Joi.ref('accountNumber')).required().messages({
+        'any.only': "The account numbers don't match.",
+        'string.empty': 'Enter the account number again.',
+        'any.required': 'Enter the account number again.'
+    }),
+    ifsc: Joi.string().trim().uppercase().pattern(/^[A-Z]{4}0[A-Z0-9]{6}$/).required().messages({
+        'string.empty': 'Enter the IFSC.',
+        'string.pattern.base': 'An IFSC is 11 characters, like SBIN0001234.',
+        'any.required': 'Enter the IFSC.'
+    }),
+    bankName: Joi.string().trim().max(100).allow('').messages({ 'string.max': 'The bank name can be up to 100 characters.' }),
+    branch: Joi.string().trim().max(100).allow('').messages({ 'string.max': 'The branch can be up to 100 characters.' })
+});
+
 const idParamsSchema = Joi.object({
     id: objectId('record'),
     userId: objectId('member')
@@ -151,5 +180,6 @@ module.exports = {
     validateMembersExportQuery: validate(membersExportQuerySchema, 'query'),
     validateTreeQuery: validate(treeQuerySchema, 'query'),
     validateMemberDashboardQuery: validate(memberDashboardQuerySchema, 'query'),
+    validatePayoutAccount: validate(payoutAccountSchema, 'body'),
     validateReferralCode: validate(referralCodeSchema, 'body')
 };
