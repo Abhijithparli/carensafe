@@ -9,7 +9,7 @@ import OtpModal from "../Modal/OtpModal";
 import { getErrorMessage } from "../../utils/errorMessage";
 import { FRONTEND_ROUTES } from "../../constants/frontendRoutes";
 import GoogleLoginButton from "./GoogleLoginButton";
-import { clearReferral, getReferral, normalizeReferralCode } from "../../utils/referral";
+import { REFERRAL_CODE_PATTERN, clearReferral, getReferral, normalizeReferralCode } from "../../utils/referral";
 
 // ── Zod schema ──────────────────────────────────────────────
 const signupSchema = z
@@ -34,11 +34,11 @@ const signupSchema = z
             .regex(/[A-Z]/, "Must contain at least one uppercase letter")
             .regex(/[0-9]/, "Must contain at least one number"),
         confirmPassword: z.string().min(1, "Please confirm your password"),
-        // Optional affiliate code: 8 letters / digits (spaces and dashes ignored)
+        // Optional affiliate code: 4–20 letters / digits (spaces and dashes ignored)
         referralCode: z
             .string()
             .trim()
-            .refine((value) => value === "" || /^[A-HJ-NP-Z2-9]{8}$/.test(normalizeReferralCode(value)), "Enter the 8-character code you were given"),
+            .refine((value) => value === "" || REFERRAL_CODE_PATTERN.test(normalizeReferralCode(value)), "Enter the code you were given"),
     })
     .refine((data) => data.password === data.confirmPassword, {
         message: "Passwords do not match",
@@ -167,7 +167,7 @@ const SignupForm = () => {
                 <Field label="Referral Code (optional)" icon={Tag} error={errors.referralCode}>
                     <input
                         type="text"
-                        placeholder="e.g. 7KQ2M9XA"
+                        placeholder="e.g. 7KQ2M9XA or PRIYA2026"
                         autoCapitalize="characters"
                         autoComplete="off"
                         className={`${inputClass} uppercase`}

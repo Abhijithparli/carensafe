@@ -111,6 +111,16 @@ const memberDashboardQuerySchema = Joi.object({
     period: Joi.string().valid('7d', '30d', '90d', '12m').messages({ 'any.only': 'Period must be 7d, 30d, 90d or 12m.' })
 });
 
+// A member's own referral code: letters and digits (spaces / hyphens are dropped by the service), case-insensitive
+const referralCodeSchema = Joi.object({
+    code: Joi.string().trim().max(30).pattern(/^[A-Za-z0-9\s-]+$/).required().messages({
+        'string.pattern.base': 'Use 4 to 20 letters and numbers.',
+        'string.max': 'Use 4 to 20 letters and numbers.',
+        'string.empty': 'Enter a code.',
+        'any.required': 'Enter a code.'
+    })
+});
+
 const idParamsSchema = Joi.object({
     id: objectId('record'),
     userId: objectId('member')
@@ -140,5 +150,6 @@ module.exports = {
     validateMembersQuery: validate(membersQuerySchema, 'query'),
     validateMembersExportQuery: validate(membersExportQuerySchema, 'query'),
     validateTreeQuery: validate(treeQuerySchema, 'query'),
-    validateMemberDashboardQuery: validate(memberDashboardQuerySchema, 'query')
+    validateMemberDashboardQuery: validate(memberDashboardQuerySchema, 'query'),
+    validateReferralCode: validate(referralCodeSchema, 'body')
 };

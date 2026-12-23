@@ -74,6 +74,7 @@ export const API_ROUTES = {
         EARNINGS: "/user/network/earnings",
         DASHBOARD: "/user/network/dashboard",
         MEMBER_DASHBOARD: (userId) => `/user/network/members/${encodeURIComponent(userId)}/dashboard`,
+        REFERRAL_CODE: "/user/network/referral-code",
     },
     REFERRALS: {
         LOOKUP: (code) => `/user/referrals/${encodeURIComponent(code)}`,

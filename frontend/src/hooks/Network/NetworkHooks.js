@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getMemberDashboard, getMyDashboard, getMyEarnings, getMyNetwork } from "../../services/Network/networkService";
+import { getMemberDashboard, getMyDashboard, getMyEarnings, getMyNetwork, setMyReferralCode } from "../../services/Network/networkService";
 import { applyReferralCode, getMyReferralStatus, lookupReferral } from "../../services/Network/referralService";
 
 export const useGetMyNetwork = () =>
@@ -35,3 +35,15 @@ export const useGetMemberDashboard = (userId, period) =>
         placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[1] === userId ? previous : undefined),
         retry: (failures, error) => error?.response?.status !== 404 && failures < 2,
     });
+
+// Choosing a referral code: refreshes the pages that show it (My Network, member dashboard)
+export const useSetMyReferralCode = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: setMyReferralCode,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["my_network"] });
+            queryClient.invalidateQueries({ queryKey: ["my_dashboard"] });
+        },
+    });
+};

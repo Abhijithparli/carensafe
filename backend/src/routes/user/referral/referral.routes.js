@@ -15,7 +15,7 @@ const lookupLimiter = rateLimit({
 });
 
 const validateCode = (req, res, next) => {
-    if (!/^[A-Za-z0-9-]{4,20}$/.test(req.params.code || '')) {
+    if (!/^[A-Za-z0-9-]{4,30}$/.test(req.params.code || '')) {
         return res.status(400).json({ success: false, message: "That referral code isn't valid." });
     }
     next();

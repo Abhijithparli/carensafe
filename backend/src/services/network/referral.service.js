@@ -9,7 +9,8 @@ const { isUniqueViolation } = require('../../db');
 // 32 characters without look-alikes (no I, O, 0, 1): 8 of them = 2^40 codes, enough that guessing one is impractical
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const CODE_LENGTH = 8;
-const CODE_PATTERN = /^[A-HJ-NP-Z2-9]{8}$/;
+// Any code, generated or chosen by the member: 4–20 letters and digits, stored upper-case (codes are case-insensitive)
+const CODE_PATTERN = /^[A-Z0-9]{4,20}$/;
 const CODE_ATTEMPTS = 5;
 
 const httpError = (message, statusCode) => {
@@ -20,7 +21,7 @@ const httpError = (message, statusCode) => {
 
 const newCode = () => Array.from({ length: CODE_LENGTH }, () => CODE_ALPHABET[crypto.randomInt(CODE_ALPHABET.length)]).join('');
 
-// " 7kq2-m9xa " → "7KQ2M9XA"; null when it can't be a code
+// " 7kq2-m9xa " → "7KQ2M9XA", " priya-2026 " → "PRIYA2026"; null when it can't be a code
 const normalizeCode = (value) => {
     const code = String(value || '').toUpperCase().replace(/[\s-]/g, '');
     return CODE_PATTERN.test(code) ? code : null;
@@ -56,6 +57,24 @@ class ReferralService {
             }
         }
         return null;
+    }
+
+    /**
+     * A member chooses their own code (e.g. PRIYA2026). Only members who can refer. Links with the old code stop
+     * working. 400 for an invalid code, 409 when another account has it. Returns getReferralInfo.
+     */
+    async setCustomCode(userId, value) {
+        const code = normalizeCode(value);
+        if (!code) throw httpError('Use 4 to 20 letters and numbers.', 400);
+        const { canRefer } = await this.eligibility(await networkRepository.findPosition(userId));
+        if (!canRefer) throw httpError("Your account can't refer customers.", 403);
+        try {
+            await userRepository.setReferralCode(userId, code);
+        } catch (error) {
+            if (isUniqueViolation(error, 'users_referral_code_key')) throw httpError('That code is taken. Try another one.', 409);
+            throw error;
+        }
+        return this.getReferralInfo(userId);
     }
 
     /**

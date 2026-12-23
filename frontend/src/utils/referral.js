@@ -3,6 +3,9 @@
 const KEY = "cns_referral";
 const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
+// Any referral code, generated (7KQ2M9XA) or chosen by the member (PRIYA2026), once normalized
+export const REFERRAL_CODE_PATTERN = /^[A-Z0-9]{4,20}$/;
+
 export const normalizeReferralCode = (value) => String(value || "").toUpperCase().replace(/[\s-]/g, "");
 
 // { code, referrerFirstName }

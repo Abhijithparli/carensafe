@@ -24,3 +24,9 @@ export const getMemberDashboard = async (userId, period) => {
     const response = await AxiosInstance.get(API_ROUTES.NETWORK.MEMBER_DASHBOARD(userId), { params: { period } });
     return response.data;
 };
+
+// Members who can refer: choose their own referral code; returns the new referral info ({ canRefer, code, ... })
+export const setMyReferralCode = async (code) => {
+    const response = await AxiosInstance.put(API_ROUTES.NETWORK.REFERRAL_CODE, { code });
+    return response.data;
+};

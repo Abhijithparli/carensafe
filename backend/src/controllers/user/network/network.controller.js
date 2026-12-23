@@ -1,4 +1,5 @@
 const networkService = require('../../../services/network/network.service');
+const referralService = require('../../../services/network/referral.service');
 const bonusService = require('../../../services/network/bonus.service');
 const { memberDashboardService } = require('../../../services/network/memberDashboard.service');
 const { publicMessage } = require('../../../utils/publicError');
@@ -9,6 +10,17 @@ class NetworkController {
         try {
             const data = await networkService.getMyNetwork(req.user.userId);
             return res.status(200).json({ success: true, message: 'Network retrieved', data });
+        } catch (error) {
+            const statusCode = error.statusCode || 500;
+            return res.status(statusCode).json({ success: false, message: publicMessage(error) });
+        }
+    }
+
+    // PUT /api/user/network/referral-code { code }: the member chooses their own referral code (unique)
+    async setReferralCode(req, res) {
+        try {
+            const data = await referralService.setCustomCode(req.user.userId, req.body.code);
+            return res.status(200).json({ success: true, message: 'Referral code updated', data });
         } catch (error) {
             const statusCode = error.statusCode || 500;
             return res.status(statusCode).json({ success: false, message: publicMessage(error) });

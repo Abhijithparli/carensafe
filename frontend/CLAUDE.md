@@ -460,8 +460,10 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
   returns up to 5,000 rows for the CSV / PDF builders in `memberExport.js` (CSV cells starting with `= + - @` are prefixed with `'`).
 - **Referrals** (`migrations/003_referrals.sql`, `services/network/referral.service.js`, `GET /api/user/referrals/:code`
   public + rate-limited): network members whose role ranks above the **referral role** (`network_roles.is_referral_role`,
-  one at a time, toggled in Roles & Tags) get an 8-character `users.referral_code` (created on first use) and the link
-  `/r/<code>`. The frontend remembers the code for 30 days (`utils/referral.js`, localStorage) and sends it with email
+  one at a time, toggled in Roles & Tags) get an 8-character `users.referral_code` (created on first use; members can replace it with their own, 4–20 letters /
+  digits, unique, stored upper-case: `PUT /api/user/network/referral-code`, migration 011, "Choose your own code" in
+  `components/Network/ReferralCard.jsx`) and the link `/r/<code>`, which saves a valid code and redirects to `/home`
+  (`pages/Referral/ReferralPage.jsx`, no landing page). The frontend remembers the code for 30 days (`utils/referral.js`, localStorage) and sends it with email
   signup (checked before the OTP is sent, kept in the Redis signup record) or Google sign-up (new accounts only). After
   the account is created, `applyReferral` sets `users.referred_by` and places the customer under the referrer with the
   referral role, in the same tree lock as every other tree edit; it never fails the signup. Referred customers stay

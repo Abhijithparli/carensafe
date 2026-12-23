@@ -197,6 +197,12 @@ class UserRepository {
         return rows[0]?.referral_code || null;
     }
 
+    // Replaces the user's code (a code taken by someone else fails with a unique violation on users_referral_code_key)
+    async setReferralCode(userId, code) {
+        const { rows } = await query('UPDATE users SET referral_code = $2 WHERE id = $1 RETURNING referral_code', [String(userId), code]);
+        return rows[0]?.referral_code || null;
+    }
+
     // Records who referred a new account (only once; never the account itself). true if it was recorded.
     async setReferredBy(userId, referrerId, session) {
         const { rowCount } = await query(
