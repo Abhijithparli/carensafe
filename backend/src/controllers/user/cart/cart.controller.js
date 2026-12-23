@@ -19,6 +19,39 @@ class CartController {
         }
     }
 
+    // POST /api/user/cart/guest { items } (no login): a guest's cart from live product data
+    async previewGuestCart(req, res) {
+        try {
+            const cart = await cartService.previewGuestCart(req.body.items);
+            return res.status(200).json({ success: true, message: 'Cart retrieved successfully', data: cart });
+        } catch (error) {
+            const statusCode = error.statusCode || 500;
+            return res.status(statusCode).json({ success: false, message: publicMessage(error) });
+        }
+    }
+
+    // POST /api/user/cart/guest/recommendations { items } (no login)
+    async getGuestRecommendations(req, res) {
+        try {
+            const products = await cartService.getGuestRecommendations(req.body.items);
+            return res.status(200).json({ success: true, message: 'Recommendations retrieved successfully', data: products });
+        } catch (error) {
+            const statusCode = error.statusCode || 500;
+            return res.status(statusCode).json({ success: false, message: publicMessage(error) });
+        }
+    }
+
+    // POST /api/user/cart/merge { items }: the guest cart joins the logged-in account's cart
+    async mergeGuestCart(req, res) {
+        try {
+            const result = await cartService.mergeGuestCart(req.user.userId, req.body.items);
+            return res.status(200).json({ success: true, message: 'Cart merged successfully', data: result });
+        } catch (error) {
+            const statusCode = error.statusCode || 500;
+            return res.status(statusCode).json({ success: false, message: publicMessage(error) });
+        }
+    }
+
     async getCount(req, res) {
         try {
             const count = await cartService.getCount(req.user.userId);

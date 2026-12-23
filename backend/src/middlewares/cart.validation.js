@@ -1,5 +1,5 @@
 const Joi = require('joi');
-const { MAX_ITEM_QUANTITY } = require('../config/cart');
+const { MAX_ITEM_QUANTITY, MAX_CART_ITEMS } = require('../config/cart');
 
 const objectId = (label) =>
     Joi.string().hex().length(24).messages({
@@ -31,6 +31,27 @@ const updateCartItemSchema = Joi.object({
 
 const cartItemIdSchema = objectId('cart item').required();
 
+// A guest cart sent by the browser (stored there until login): one line per product variant
+const guestCartSchema = Joi.object({
+    items: Joi.array()
+        .items(
+            Joi.object({
+                productId: objectId('product').required(),
+                variantId: objectId('variant').required(),
+                quantity: quantity.required(),
+                addedAt: Joi.date().iso()
+            })
+        )
+        .max(MAX_CART_ITEMS)
+        .unique((a, b) => a.productId === b.productId && a.variantId === b.variantId)
+        .required()
+        .messages({
+            'array.max': `A cart can hold up to ${MAX_CART_ITEMS} items.`,
+            'array.unique': 'Each item can only be in the cart once.',
+            'any.required': 'Cart items are required.'
+        })
+});
+
 const validateAddCartItem = (req, res, next) => {
     const { error } = addCartItemSchema.validate(req.body || {});
     if (error) {
@@ -55,4 +76,12 @@ const validateCartItemId = (req, res, next) => {
     next();
 };
 
-module.exports = { validateAddCartItem, validateUpdateCartItem, validateCartItemId };
+const validateGuestCart = (req, res, next) => {
+    const { error } = guestCartSchema.validate(req.body || {});
+    if (error) {
+        return res.status(400).json({ success: false, message: error.details[0].message });
+    }
+    next();
+};
+
+module.exports = { validateAddCartItem, validateUpdateCartItem, validateCartItemId, validateGuestCart };

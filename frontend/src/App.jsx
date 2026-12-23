@@ -5,9 +5,13 @@ import { Routes, Route } from "react-router-dom";
 import AppToast from './components/common/AppToast';
 import PwaUpdatePrompt from './components/common/PwaUpdatePrompt';
 import ImpersonationBanner from './components/common/ImpersonationBanner';
+import { useGuestCartMerge } from './hooks/Cart/CartHooks';
 import './App.css';
 
 const App = () => {
+  // A guest's cart joins their account cart when they log in or sign up
+  useGuestCartMerge();
+
   return (
     <>
       {/* Every toast renders through AppToast (dark body, brand-gradient border), top-center */}

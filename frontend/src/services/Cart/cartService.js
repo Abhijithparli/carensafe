@@ -43,3 +43,21 @@ export const clearCart = async () => {
     const response = await AxiosInstance.delete(API_ROUTES.CART.CLEAR);
     return response.data;
 };
+
+// Guest carts (utils/guestCart.js): lines = [{ productId, variantId, quantity, addedAt }]
+// { items, summary } like getCart, built from live product data (no login)
+export const getGuestCartPreview = async (lines) => {
+    const response = await AxiosInstance.post(API_ROUTES.CART.GUEST, { items: lines });
+    return response.data;
+};
+
+export const getGuestCartRecommendations = async (lines) => {
+    const response = await AxiosInstance.post(API_ROUTES.CART.GUEST_RECOMMENDATIONS, { items: lines });
+    return response.data;
+};
+
+// After login: adds the guest lines to the account cart → { merged, skipped: [{ productId, variantId, reason }], count }
+export const mergeGuestCart = async (lines) => {
+    const response = await AxiosInstance.post(API_ROUTES.CART.MERGE, { items: lines });
+    return response.data;
+};

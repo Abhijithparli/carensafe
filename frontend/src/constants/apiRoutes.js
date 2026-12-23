@@ -47,6 +47,9 @@ export const API_ROUTES = {
         REMOVE_ITEM: (itemId) => `/user/cart/items/${itemId}`,
         MOVE_TO_WISHLIST: (itemId) => `/user/cart/items/${itemId}/move-to-wishlist`,
         CLEAR: "/user/cart",
+        GUEST: "/user/cart/guest",
+        GUEST_RECOMMENDATIONS: "/user/cart/guest/recommendations",
+        MERGE: "/user/cart/merge",
     },
     ORDERS: {
         PLACE: "/user/orders",

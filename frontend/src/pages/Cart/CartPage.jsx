@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import { LazyMotion, MotionConfig, domAnimation, m } from "framer-motion";
 import toast from "react-hot-toast";
 import { Trash2 } from "lucide-react";
@@ -25,6 +26,7 @@ import {
   useUpdateCartItem,
 } from "../../hooks/Cart/CartHooks";
 import { useWishlistIds } from "../../hooks/Wishlist/WishlistHooks";
+import { showLoginRequired, useRequireAuth } from "../../hooks/Auth/useRequireAuth";
 import { FRONTEND_ROUTES } from "../../constants/frontendRoutes";
 import { CONTAINER, FOCUS_RING, PAGE_BACKGROUND } from "../../constants/customerTheme";
 import { usePageTitle } from "../../hooks/common/usePageTitle";
@@ -37,6 +39,9 @@ const CartPage = () => {
   const headingId = useId();
   const navigate = useNavigate();
   const [isClearOpen, setIsClearOpen] = useState(false);
+  // Guests have a cart in the browser: checkout and the wishlist need an account
+  const isLoggedIn = useSelector((state) => Boolean(state.token.accessToken));
+  const requireAuth = useRequireAuth();
 
   const { data, isLoading, isError, isFetching, refetch } = useGetCart();
   const { mutate: updateItem, isPending: isUpdating } = useUpdateCartItem();
@@ -86,12 +91,21 @@ const CartPage = () => {
   };
 
   const handleMoveToWishlist = (item) => {
+    if (!requireAuth("Log in to save items to your wishlist")) return;
     moveToWishlist(item.itemId)
       .then(() => toast.success("Moved to your wishlist", { id: `cart-moved-${item.itemId}` }))
       .catch(() => {});
   };
 
-  const handleCheckout = () => navigate(FRONTEND_ROUTES.CHECKOUT);
+  // Guests log in (or sign up) first, then land on checkout with this cart added to their account (useGuestCartMerge)
+  const handleCheckout = () => {
+    if (isLoggedIn) {
+      navigate(FRONTEND_ROUTES.CHECKOUT);
+      return;
+    }
+    showLoginRequired("Log in to check out. Your cart will be saved to your account.");
+    navigate(FRONTEND_ROUTES.LOGIN, { state: { from: { pathname: FRONTEND_ROUTES.CHECKOUT } } });
+  };
 
   const handleClear = () => {
     clearCart(undefined, {

@@ -536,6 +536,14 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
   bar, the product page delivery line, and the "Free Delivery" badges (`shipsFreeAlone`). Never hardcode an amount or rule.
 - Some products share variant `_id`s (duplicated product documents). Orders, stock and the wishlist use product + variant
   together; the cart's one-line-per-variant check does not.
+- **Guest cart**: visitors who aren't logged in can add to cart. Their lines live in localStorage (`utils/guestCart.js`,
+  `cns_guest_cart`, same limits as the server: 10 per variant, 50 lines); `/cart` is public. The page is built by
+  `POST /api/user/cart/guest` (+ `/guest/recommendations`), public and rate-limited per IP, from live product data
+  (`cartService.previewGuestCart`, line ids `<productId>-<variantId>`). The cart hooks in `hooks/Cart/CartHooks.js` switch
+  to the guest cart when logged out, so callers don't change. Checkout and Move to Wishlist need an account. After login /
+  signup `useGuestCartMerge` (mounted in `App.jsx`) sends the lines to `POST /api/user/cart/merge` (`mergeGuestCart`: adds
+  each line capped at min(10, stock), skips what can't be added), then empties the guest cart; account cart queries wait
+  for it. Never merged while an admin views as a customer; a failed merge keeps the guest cart for the next login.
 - The wishlist is per VARIANT (unique `(user_id, product_id, variant_id)`). `/ids` returns `[{ itemId, productId, variantId }]`; remove / move-to-cart use
   the item id (`/items/:itemId`). Frontend `useWishlistIds` is a Map keyed `wishlistKeyOf(productId, variantId)`.
 - Addresses can carry an optional map pin: `location` GeoJSON Point **[lng, lat]** in the API (stored as

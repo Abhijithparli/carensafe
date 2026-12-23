@@ -79,6 +79,8 @@ const UserRoutes = () => {
                 <Route path={FRONTEND_ROUTES.PRODUCT_DETAIL} element={<ProductDetailPage />} />
                 <Route path={FRONTEND_ROUTES.ABOUT} element={<AboutPage />} />
                 <Route path={FRONTEND_ROUTES.CONTACT} element={<ContactPage />} />
+                {/* Guests have a cart in the browser (utils/guestCart.js); checkout needs an account */}
+                <Route path={FRONTEND_ROUTES.CART} element={<CartPage />} />
                 {/* Affiliate links: remembers the code (logged-in visitors are told they already have an account) */}
                 <Route path={FRONTEND_ROUTES.REFERRAL} element={<ReferralPage />} />
 
@@ -90,7 +92,6 @@ const UserRoutes = () => {
                 {/* Account pages: guests get the login toast, log in, then come back here */}
                 <Route element={<ProtectedRoute />}>
                     <Route path={FRONTEND_ROUTES.WISHLIST} element={<WishlistPage />} />
-                    <Route path={FRONTEND_ROUTES.CART} element={<CartPage />} />
                     <Route path={FRONTEND_ROUTES.CHECKOUT} element={<CheckoutPage />} />
                     <Route path={FRONTEND_ROUTES.ORDER_SUCCESS} element={<OrderSuccessPage />} />
                     <Route path={FRONTEND_ROUTES.ORDER_DETAIL} element={<OrderDetailPage />} />

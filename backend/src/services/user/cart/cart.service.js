@@ -108,6 +108,26 @@ const toCartResponse = async (cart) => {
 };
 
 // Recommendation card for one specific variant: its own price and size, not the product's range
+// A guest cart line's id (the guest cart lives in the browser): the same id the frontend gives it (utils/guestCart.js)
+const guestItemId = (productId, variantId) => `${productId}-${variantId}`;
+
+// Guest lines [{ productId, variantId, quantity, addedAt? }] → a cart shaped like findByUserWithProducts
+// (each line's `product` loaded; a product that no longer exists stays `{ _id }`, so the line shows as unavailable)
+const buildGuestCart = async (items) => {
+    const ids = [...new Set(items.map((item) => item.productId))];
+    const products = await Promise.all(ids.map((id) => productRepository.findById(id)));
+    const byId = new Map(ids.map((id, index) => [id, products[index] || { _id: id }]));
+    return {
+        items: items.map((item) => ({
+            _id: guestItemId(item.productId, item.variantId),
+            product: byId.get(item.productId),
+            variant: item.variantId,
+            quantity: item.quantity,
+            addedAt: item.addedAt || new Date(0)
+        }))
+    };
+};
+
 const variantCard = (product, variant) => ({
     ...productsService.buildProductCard(product, variant._id),
     minPrice: variant.price,
@@ -119,6 +139,41 @@ class CartService {
     async getCart(userId) {
         const cart = await cartRepository.findByUserWithProducts(userId);
         return toCartResponse(cart);
+    }
+
+    // A guest's cart (sent by the browser): same { items, summary } as getCart, from live product data
+    async previewGuestCart(items) {
+        return toCartResponse(await buildGuestCart(items));
+    }
+
+    /**
+     * After login / signup: adds the guest's lines to the account cart (oldest first). Each line is capped so the
+     * account's line never passes min(10, stock); lines that can't be added at all (unavailable, sold out, already
+     * at the limit, cart full) are skipped. Returns { merged, skipped: [{ productId, variantId, reason }], count }.
+     */
+    async mergeGuestCart(userId, items) {
+        const ordered = [...items].sort((a, b) => new Date(a.addedAt || 0) - new Date(b.addedAt || 0));
+        let merged = 0;
+        const skipped = [];
+        for (const item of ordered) {
+            try {
+                const variant = await this.getPurchasableVariant(item.productId, item.variantId);
+                const cart = await cartRepository.findByUser(userId);
+                const existing = cart.items.find((line) => sameId(line.variant, item.variantId));
+                const room = Math.min(MAX_ITEM_QUANTITY, variant.stock) - (existing?.quantity || 0);
+                if (room <= 0) {
+                    skipped.push({ productId: item.productId, variantId: item.variantId, reason: 'Already in your cart at the limit.' });
+                    continue;
+                }
+                await this.addItem(userId, item.productId, item.variantId, Math.min(item.quantity, room));
+                merged += 1;
+            } catch (error) {
+                // Unexpected errors fail the merge (the browser keeps the guest cart); refusals skip the line
+                if (!error.statusCode) throw error;
+                skipped.push({ productId: item.productId, variantId: item.variantId, reason: error.message });
+            }
+        }
+        return { merged, skipped, count: await this.getCount(userId) };
     }
 
     async getCount(userId) {
@@ -258,10 +313,17 @@ class CartService {
     // 1. other variants/sizes of products in the cart, 2. products of the same kind (combo or not; it stands in
     // for category until products have one), 3. the newest products (bestsellers stand-in until orders exist)
     async getRecommendations(userId) {
-        const [cart, newest] = await Promise.all([
-            cartRepository.findByUserWithProducts(userId),
-            productRepository.findActiveNewest(RECOMMENDATION_POOL)
-        ]);
+        return this.recommendationsFor(await cartRepository.findByUserWithProducts(userId));
+    }
+
+    // The same for a guest's cart (sent by the browser)
+    async getGuestRecommendations(items) {
+        return this.recommendationsFor(await buildGuestCart(items));
+    }
+
+    // Recommendations for a cart loaded with its products (account or guest)
+    async recommendationsFor(cart) {
+        const newest = await productRepository.findActiveNewest(RECOMMENDATION_POOL);
         const items = cart?.items || [];
         const cartVariantIds = new Set(items.map((item) => String(item.variant)));
         const cartProducts = items.map((item) => item.product).filter((product) => product?.name);
