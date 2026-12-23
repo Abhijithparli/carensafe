@@ -453,7 +453,7 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
   bonuses that "Mark as paid" debits, so `createCheckoutOrder` refuses `paymentMethod: 'wallet'` / `useWallet` for them
   (400, `walletService.canPayWithWallet`) and `purchasingAccountOnly` (403) blocks wallet top-ups. `GET /api/user/wallet`
   returns `canUseWallet` and `codEnabled`, which the checkout (`PaymentStep` `methods`) and wallet page use to hide options.
-  Their own orders generate level bonuses for their upline like any network buyer. Admin UI: `pages/Admin/Network/` (lazy tree + detail panel, roles & tags at
+  Their own orders generate level bonuses for themselves (their role's amount, if set) and their upline like any network buyer. Admin UI: `pages/Admin/Network/` (lazy tree + detail panel, roles & tags at
   `/admin/roles-tags`). List view (`components/Admin/Network/MembersList.jsx`): `GET /admin/network/members` filters
   `search`, `roleId`, `tagId`, `status`, `accountType`, `joinedFrom`/`joinedTo` (IST days), `downlineOf` + `levels` (1 = direct only,
   empty = whole downline), `sort` (whitelisted `MEMBER_SORTS`); `GET /admin/network/members/export` takes the same filters and
@@ -488,7 +488,8 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
   `/api/admin/bonus/*`, `/api/user/network/earnings`; admin pages Level Bonus + Bonus Payouts): ₹ per unit per product × role
   (`product_bonus_rules`, paise). `bonusService.awardForOrder` runs inside the order's transaction (in a SAVEPOINT, so a bonus
   failure never blocks the order) when it is confirmed: COD / wallet at placement, online in `confirmPaidOrder` /
-  `reviveUnpaidOrder`. Dynamic compression: roles ranked above the buyer are walked from the buyer upward; the nearest
+  `reviveUnpaidOrder`. Dynamic compression: the buyer's own role and the roles ranked above it are walked from the buyer upward (the buyer
+  earns their own role's amount on their own orders; nothing when none is set for it); the nearest
   non-blocked upline member holding a role gets its amount × quantity plus everything carried up from roles nobody holds;
   leftovers above the top member are recorded `unallocated` (company keeps). Blocked members count as absent (their amount
   moves up to the next member above). Admins block / unblock and change sponsor from the member drawer's Manage tab

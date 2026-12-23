@@ -259,12 +259,12 @@ const MemberDashboardView = ({ data, period, onPeriodChange, isFetching, onRefre
         </div>
 
         <div className="grid gap-4 xl:grid-cols-2">
-          <Panel title={`Where ${w.your} bonus came from`} description={`How deep in ${w.your} team the buying happened (level 1 = ${w.your} direct members)`}>
+          <Panel title={`Where ${w.your} bonus came from`} description={`${w.Your} own orders, and how deep in ${w.your} team the buying happened (level 1 = ${w.your} direct members)`}>
             <RankList
               emptyText="No bonus in this period"
               rows={earnings.byTeamLevel.map((row) => ({
                 key: row.level,
-                label: `Level ${row.level}`,
+                label: row.level === 0 ? `${w.Your} own orders` : `Level ${row.level}`,
                 sub: plural(row.bonuses, "bonus"),
                 value: row.earnedPaise,
                 display: formatPaise(row.earnedPaise),
@@ -363,7 +363,7 @@ const MemberDashboardView = ({ data, period, onPeriodChange, isFetching, onRefre
                     {bonus.productName} × {bonus.quantity}
                   </span>
                   <span className="block truncate text-[12px] text-slate-500">
-                    {bonus.buyerFirstName ? `Bought by ${bonus.buyerFirstName}` : "Team purchase"} · {formatDate(bonus.createdAt)}
+                    {bonus.ownOrder ? `${w.Your} own order` : bonus.buyerFirstName ? `Bought by ${bonus.buyerFirstName}` : "Team purchase"} · {formatDate(bonus.createdAt)}
                     {bonus.compressedPaise > 0 && ` · incl. ${formatPaise(bonus.compressedPaise)} passed up`}
                   </span>
                 </span>

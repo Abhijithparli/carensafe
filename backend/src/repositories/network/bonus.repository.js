@@ -211,7 +211,9 @@ class BonusRepository {
     // The buyer's rank and upline (nested set: lft < me.lft AND rgt > me.rgt), or null if not in the network
     async findBuyerContext(userId, session) {
         const { rows } = await query(
-            `SELECT m.lft, m.rgt, r.rank FROM network_members m JOIN network_roles r ON r.id = m.role_id WHERE m.user_id = $1`,
+            `SELECT m.lft, m.rgt, m.role_id, r.rank, u.is_blocked
+             FROM network_members m JOIN network_roles r ON r.id = m.role_id JOIN users u ON u.id = m.user_id
+             WHERE m.user_id = $1`,
             [String(userId)],
             session
         );
@@ -225,6 +227,8 @@ class BonusRepository {
         );
         return {
             rank: rows[0].rank,
+            // The buyer earns their own role's amount too (utils/levelBonus.js)
+            self: { userId: String(userId), roleId: rows[0].role_id, isBlocked: rows[0].is_blocked },
             upline: upline.rows.map((row) => ({ userId: row.user_id, roleId: row.role_id, isBlocked: row.is_blocked }))
         };
     }

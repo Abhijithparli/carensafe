@@ -37,7 +37,8 @@ const inSavepoint = async (session, label, work) => {
 
 /**
  * Level bonus with dynamic compression (see utils/levelBonus.js for the rule). Amounts are set per product × role
- * (₹ per unit). When an order is confirmed, every active line pays the buyer's upline: bonuses go straight into the
+ * (₹ per unit). When an order is confirmed, every active line pays the buyer (their own role's amount) and the buyer's
+ * upline: bonuses go straight into the
  * earners' wallets (status 'credited'); what compression couldn't place is recorded as 'unallocated' (company keeps
  * it). An admin settles a member's whole unpaid amount in one payout, which takes it back out of the wallet.
  * Bonuses aren't reversed when an order is later cancelled or returned.
@@ -92,6 +93,7 @@ class BonusService {
                     roles,
                     perUnitPaise,
                     buyerRank: buyer.rank,
+                    buyer: buyer.self,
                     upline: buyer.upline,
                     quantity: item.quantity
                 });

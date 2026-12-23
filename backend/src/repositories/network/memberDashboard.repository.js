@@ -61,7 +61,8 @@ class MemberDashboardRepository {
         return rows.map((row) => ({ productId: row.product_id, name: row.name, earnedPaise: row.earned, units: row.units }));
     }
 
-    // How deep in their team the buying happened (1 = their direct members), in the window: [{ level, earnedPaise, bonuses }]
+    // How deep in their team the buying happened (0 = their own orders, 1 = their direct members), in the window:
+    // [{ level, earnedPaise, bonuses }]
     async earningsByTeamLevel(userId, { start, end }) {
         const { rows } = await query(
             `SELECT bm.depth - me.depth AS level, sum(b.amount_paise) AS earned, count(*) AS bonuses
@@ -78,7 +79,8 @@ class MemberDashboardRepository {
     // Latest bonuses (buyer: first name only)
     async recentBonuses(userId, limit = 6) {
         const { rows } = await query(
-            `SELECT b.id, b.created_at, b.product_name, b.quantity, b.amount_paise, b.compressed_paise, b.status, u.first_name AS buyer_first_name
+            `SELECT b.id, b.created_at, b.product_name, b.quantity, b.amount_paise, b.compressed_paise, b.status, u.first_name AS buyer_first_name,
+                    b.buyer_id = b.earner_id AS own_order
              FROM level_bonuses b LEFT JOIN users u ON u.id = b.buyer_id
              WHERE b.earner_id = $1 ORDER BY b.created_at DESC, b.id DESC LIMIT $2`,
             [String(userId), limit]
@@ -91,7 +93,8 @@ class MemberDashboardRepository {
             amountPaise: row.amount_paise,
             compressedPaise: row.compressed_paise,
             status: row.status,
-            buyerFirstName: row.buyer_first_name || null
+            buyerFirstName: row.buyer_first_name || null,
+            ownOrder: row.own_order
         }));
     }
 
