@@ -1,172 +1,156 @@
 import { useState } from "react";
-import { ArrowRight, Check, Leaf, Minus, Plus } from "lucide-react";
+import { ArrowRight, Check, Leaf } from "lucide-react";
 import ContentLink from "../common/ContentLink";
+import FadeIn from "../common/FadeIn";
 import SectionHead from "../common/SectionHead";
-import { useScrollStep } from "../../hooks/common/useScrollStep";
 import { useContent } from "../../hooks/common/useContent";
 import { HOME } from "../../content/home";
-import { BTN_GRADIENT, BTN_LG, CONTAINER, FOCUS_RING } from "../../constants/customerTheme";
+import { BTN_PLUM, BTN_LG, CONTAINER, FOCUS_RING } from "../../constants/customerTheme";
 
-const GLOW =
-  "bg-[radial-gradient(58%_48%_at_50%_44%,rgba(154,109,232,0.45),transparent_70%),radial-gradient(46%_34%_at_50%_78%,rgba(233,79,155,0.3),transparent_72%)]";
+// One group as a picture panel. Closed: a narrow strip with its name. Open: wide, with its materials over the picture;
+// the picture is a close-up of the material last pointed at.
+const GroupPanel = ({ title, items, isOpen, onOpen }) => {
+  const [material, setMaterial] = useState(0);
+  const chosen = Math.min(material, items.length - 1);
 
-const PadImage = ({ image, imageDescription, className }) => (
-  <div className={`relative mx-auto ${className}`}>
-    <div aria-hidden="true" className={`pointer-events-none absolute -inset-x-16 -inset-y-12 ${GLOW}`} />
-    <img src={image} alt={imageDescription} loading="lazy" className="relative w-full drop-shadow-[0_30px_40px_rgba(0,0,0,0.35)]" />
-  </div>
-);
-
-const Callouts = ({ items, side }) => {
-  const isLeft = side === "left";
   return (
-    <ul className={`flex flex-col gap-7 ${isLeft ? "items-end" : "items-start"}`}>
-      {items.map(({ title, text }, index) => (
-        <li key={index} className={`animate-fade-in flex items-start gap-3 ${isLeft ? "flex-row-reverse text-right" : "text-left"}`}>
-          <svg aria-hidden="true" viewBox="0 0 56 12" className={`mt-0.5 h-3 w-14 shrink-0 text-blush/45 ${isLeft ? "" : "rotate-180"}`}>
-            <path d="M0 6H50" fill="none" stroke="currentColor" strokeLinecap="round" />
-            <circle cx="53" cy="6" r="2.5" fill="#e94f9b" />
-          </svg>
-          <div className="min-w-0">
-            <h3 className="text-[0.6875rem] font-bold uppercase leading-tight tracking-[0.16em] text-cream">{title}</h3>
-            <p className="mt-1.5 max-w-[26ch] text-[0.8125rem] leading-relaxed text-cream/60">{text}</p>
-          </div>
-        </li>
+    <li
+      onMouseEnter={onOpen}
+      className={`group relative overflow-hidden rounded-[22px] bg-plum-700 transition-[height,flex-grow] duration-700 ease-glide lg:h-[34rem] lg:basis-0 ${
+        isOpen ? "h-[29rem] lg:grow-[4.6]" : "h-20 lg:grow"
+      }`}
+    >
+      {items.map(({ image }, index) => (
+        <img
+          key={index}
+          src={image}
+          alt=""
+          loading="lazy"
+          className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform,object-position] duration-1000 ease-glide ${index === chosen ? "opacity-100" : "opacity-0"} ${
+            isOpen ? "scale-100 object-top" : "scale-110 object-center group-hover:scale-105 lg:object-top"
+          }`}
+        />
       ))}
-    </ul>
-  );
-};
+      <div
+        aria-hidden="true"
+        className={`absolute inset-0 bg-linear-to-t from-plum-900 via-plum-900/80 via-60% to-transparent to-90% transition-opacity duration-700 lg:via-plum-900/75 lg:via-42% lg:to-78% ${isOpen ? "opacity-100" : "opacity-0"}`}
+      />
+      <div
+        aria-hidden="true"
+        className={`absolute inset-0 bg-linear-to-r from-plum-900/90 via-plum-900/45 to-transparent transition-opacity duration-700 lg:bg-linear-to-t lg:from-plum-900/90 lg:via-plum-900/10 lg:to-transparent ${isOpen ? "opacity-0" : "opacity-100"}`}
+      />
 
-// Wide screens: the section stays in place while scrolling moves through the four groups
-const TechnologyScroller = ({ groups, ...picture }) => {
-  const { ref, step, goTo } = useScrollStep(groups.length);
-  const items = groups[Math.min(step, groups.length - 1)].items;
-  const half = Math.ceil(items.length / 2);
+      {/* Closed: the whole strip is the button */}
+      <h3>
+        <button
+          type="button"
+          onClick={onOpen}
+          onFocus={onOpen}
+          aria-expanded={isOpen}
+          className={`absolute inset-0 flex items-center gap-4 rounded-[22px] px-6 text-left transition-opacity duration-300 lg:flex-col lg:items-start lg:justify-end lg:gap-1 lg:p-6 ${FOCUS_RING} focus-visible:ring-inset ${
+            isOpen ? "pointer-events-none opacity-0" : "opacity-100 delay-300"
+          }`}
+        >
+          <span className="font-display text-sm tabular-nums text-blush">{String(items.length).padStart(2, "0")}</span>
+          <span className="font-display text-xl text-cream xl:text-2xl">{title}</span>
+        </button>
+      </h3>
 
-  return (
-    <div ref={ref} className="relative mt-8 hidden h-[200vh] lg:block">
-      <div className="sticky top-0 flex h-screen flex-col justify-center gap-10">
-        <div role="group" aria-label="Technology groups" className="flex flex-wrap items-center justify-center gap-2">
-          {groups.map(({ title }, index) => (
-            <button
-              key={index}
-              type="button"
-              onClick={() => goTo(index)}
-              aria-pressed={index === step}
-              className={`h-9 rounded-full px-4 text-[0.6875rem] font-bold uppercase tracking-[0.16em] transition-all duration-300 ${FOCUS_RING} ${
-                index === step
-                  ? "bg-brand-gradient text-white shadow-[0_8px_22px_-12px_rgba(233,79,155,0.9)]"
-                  : "border border-cream/20 text-cream/55 hover:border-cream/40 hover:text-cream"
-              }`}
-            >
-              {title}
-            </button>
+      {/* Open: fixed width on wide screens, so the text doesn't reflow while the panel grows */}
+      <div
+        inert={!isOpen}
+        className={`absolute bottom-0 left-0 w-full p-6 transition-[opacity,transform] duration-500 ease-glide lg:w-[34rem] lg:p-8 xl:w-[44rem] ${
+          isOpen ? "opacity-100 delay-200" : "translate-y-4 opacity-0"
+        }`}
+      >
+        <p aria-hidden="true" className="font-display text-[clamp(2rem,4vw,3.25rem)] leading-none text-cream">
+          {title}
+        </p>
+        <ul className="mt-4 grid lg:mt-6 lg:grid-cols-2 lg:gap-x-8">
+          {items.map((item, index) => (
+            <li key={index} className="border-t border-cream/25">
+              <button
+                type="button"
+                onClick={() => setMaterial(index)}
+                onMouseEnter={() => setMaterial(index)}
+                onFocus={() => setMaterial(index)}
+                aria-pressed={index === chosen}
+                className={`relative w-full py-2.5 text-left lg:py-3.5 ${FOCUS_RING} focus-visible:ring-offset-0`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`absolute -top-px left-0 h-0.5 w-full origin-left bg-brand-gradient transition-transform duration-500 ease-glide ${index === chosen ? "" : "scale-x-0"}`}
+                />
+                <span className="block font-display text-lg leading-snug text-cream lg:text-xl">{item.title}</span>
+                <span className="mt-0.5 block text-sm leading-relaxed text-cream/80 lg:text-[0.9375rem]">{item.text}</span>
+              </button>
+            </li>
           ))}
-        </div>
-        <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-10">
-          <Callouts key={`left-${step}`} side="left" items={items.slice(0, half)} />
-          <PadImage {...picture} className="w-[clamp(12rem,18vw,15rem)]" />
-          <Callouts key={`right-${step}`} side="right" items={items.slice(half)} />
-        </div>
+        </ul>
       </div>
-    </div>
-  );
-};
-
-// Phones / tablets: the same groups as an accordion
-const TechnologyAccordion = ({ groups, ...picture }) => {
-  const [open, setOpen] = useState(0);
-  return (
-    <div className="mt-10 lg:hidden">
-      <PadImage {...picture} className="w-48" />
-      <div className="mt-10">
-        {groups.map(({ title, items }, index) => {
-          const isOpen = index === open;
-          const Icon = isOpen ? Minus : Plus;
-          return (
-            <div key={index} className="border-b border-cream/15">
-              <h3>
-                <button
-                  type="button"
-                  onClick={() => setOpen(isOpen ? -1 : index)}
-                  aria-expanded={isOpen}
-                  aria-controls={`technology-${index}`}
-                  className={`flex w-full items-center justify-between gap-4 py-4 text-left ${FOCUS_RING}`}
-                >
-                  <span className="text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-cream">{title}</span>
-                  <span className="flex items-center gap-3">
-                    <span className="text-xs tabular-nums text-cream/45">{String(items.length).padStart(2, "0")}</span>
-                    <Icon aria-hidden="true" className={`h-4 w-4 ${isOpen ? "text-blush" : "text-cream/50"}`} />
-                  </span>
-                </button>
-              </h3>
-              <ul id={`technology-${index}`} hidden={!isOpen}>
-                {items.map((item, i) => (
-                  <li key={i} className="pb-4 pl-4">
-                    <p className="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-blush">{item.title}</p>
-                    <p className="mt-1 text-sm leading-relaxed text-cream/60">{item.text}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          );
-        })}
-      </div>
-    </div>
+    </li>
   );
 };
 
 const TechnologySection = () => {
-  const content = useContent(HOME, "technology");
-  const { visible, eyebrow, title, accent, text, image, imageDescription, groups, closing, closingAccent, highlight, points, button, secondButton } = content;
+  const { visible, eyebrow, title, accent, text, groups, closing, closingAccent, highlight, points, button, secondButton } = useContent(HOME, "technology");
+  const [open, setOpen] = useState(0);
   if (!visible) return null;
-  const parts = { groups, image, imageDescription };
-  return (
-    <section id="technology" aria-labelledby="technology-title" className="relative scroll-mt-16 bg-plum-800 py-16 text-cream sm:py-20 lg:py-24">
-      <div className={CONTAINER}>
-        <SectionHead id="technology-title" tone="dark" align="center" number="06" eyebrow={eyebrow} title={title} accent={accent} stacked lead={text} />
-        {groups.length > 0 && (
-          <>
-            <TechnologyScroller {...parts} />
-            <TechnologyAccordion {...parts} />
-          </>
-        )}
 
-        <div className="mt-14 text-center lg:mt-16">
-          <p className="mx-auto max-w-2xl font-display text-[clamp(1.75rem,4.6vw,2.5rem)] leading-[1.1]">
-            <span className="block">{closing}</span>
-            <span className="text-gradient-light block pb-1">{closingAccent}</span>
-          </p>
-          {highlight && (
-            <p className="mt-6 inline-flex items-center gap-2 text-sm font-bold sm:text-base">
-              <Leaf aria-hidden="true" className="h-4 w-4 shrink-0 text-blush" />
-              {highlight}
-            </p>
-          )}
-          <ul className="mt-4 flex flex-wrap justify-center gap-2.5">
-            {points.map((point, index) => (
-              <li key={index} className="glass-dark inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[0.8125rem] text-cream/80">
-                <Check aria-hidden="true" className="h-3.5 w-3.5 text-blush" />
-                {point}
-              </li>
+  return (
+    <section id="technology" aria-labelledby="technology-title" className="relative scroll-mt-16 bg-lavender py-16 text-ink sm:py-20 lg:py-24">
+      <div className={CONTAINER}>
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-10">
+          <SectionHead id="technology-title" number="06" eyebrow={eyebrow} title={title} accent={accent} stacked />
+          <p className="max-w-[46ch] text-lg leading-relaxed text-ink-soft lg:pb-2">{text}</p>
+        </div>
+        {groups.length > 0 && (
+          <ul className="mt-10 flex flex-col gap-3 lg:mt-14 lg:flex-row lg:gap-4">
+            {groups.map((group, index) => (
+              <GroupPanel key={index} {...group} isOpen={index === Math.min(open, groups.length - 1)} onOpen={() => setOpen(index)} />
             ))}
           </ul>
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-            <ContentLink to={button.link} className={`${BTN_GRADIENT} ${BTN_LG}`}>
-              {button.label}
-              <ArrowRight aria-hidden="true" className="h-4 w-4" />
-            </ContentLink>
-            {secondButton.label && (
-              <ContentLink
-                to={secondButton.link}
-                className={`inline-flex items-center gap-1.5 rounded-btn px-2 py-3 text-sm font-bold text-cream underline-offset-4 transition-colors hover:text-blush hover:underline ${FOCUS_RING}`}
-              >
-                {secondButton.label}
+        )}
+
+        <FadeIn className="mt-14 grid gap-8 lg:mt-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-x-16">
+          <div>
+            <p className="font-display text-[clamp(1.75rem,4.6vw,2.75rem)] leading-[1.1]">
+              <span className="block">{closing}</span>
+              <span className="text-gradient block pb-1">{closingAccent}</span>
+            </p>
+            <div className="mt-7 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-5">
+              <ContentLink to={button.link} className={`${BTN_PLUM} ${BTN_LG}`}>
+                {button.label}
                 <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </ContentLink>
-            )}
+              {secondButton.label && (
+                <ContentLink
+                  to={secondButton.link}
+                  className={`inline-flex items-center gap-1.5 rounded-btn px-2 py-3 text-sm font-bold text-ink underline-offset-4 transition-colors hover:text-brand-600 hover:underline ${FOCUS_RING}`}
+                >
+                  {secondButton.label}
+                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                </ContentLink>
+              )}
+            </div>
           </div>
-        </div>
+          <div>
+            {highlight && (
+              <p className="flex items-center gap-2.5 font-bold">
+                <Leaf aria-hidden="true" className="h-4 w-4 shrink-0 text-brand-500" />
+                {highlight}
+              </p>
+            )}
+            <ul className="mt-4 grid grid-cols-2 gap-x-8 border-t border-iris-200">
+              {points.map((point, index) => (
+                <li key={index} className="flex items-center gap-2.5 border-b border-iris-200 py-3 text-ink-soft">
+                  <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-brand-500" />
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </FadeIn>
       </div>
     </section>
   );

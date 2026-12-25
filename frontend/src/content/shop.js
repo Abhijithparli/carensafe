@@ -7,7 +7,6 @@ export const SHOP = {
     hero: {
       label: "Top of the shop",
       value: {
-        eyebrow: "The shop",
         title: "Take your pick.",
         text: "Choose by flow, by length, or grab the big box and be done for a while.",
       },

@@ -1,139 +1,101 @@
-import { useEffect, useRef, useState } from "react";
+import { m } from "framer-motion";
+import FadeIn from "../common/FadeIn";
 import SectionHead from "../common/SectionHead";
 import { useContent } from "../../hooks/common/useContent";
 import { HOME } from "../../content/home";
 import { CONTAINER } from "../../constants/customerTheme";
 
-const BODY = "M320 68c62 0 114 28 114 84 0 104-18 194-18 300 0 74 24 176 24 246 0 78-56 132-120 132S200 776 200 698c0-70 24-172 24-246 0-106-18-196-18-300 0-56 52-84 114-84z";
-const LEFT_WING = "M226 392c-56-16-108 8-122 54-11 36 20 72 82 72 22 0 36-10 40-22z";
-const RIGHT_WING = "M414 392c56-16 108 8 122 54 11 36-20 72-82 72-22 0-36-10-40-22z";
-const GAP = 46; // vertical distance between two layers in the drawing
-// Colour of each sheet in the drawing and of its bar on phones; outer sheets are full size with wings, inner ones narrower
-const SHEETS = [
-  { fill: "#ffffff", bar: "bg-white" },
-  { fill: "#f59bc4", bar: "bg-brand-300" },
-  { fill: "#cfe8d5", bar: "bg-[#cfe8d5]" },
-  { fill: "#ffd6a6", bar: "bg-tint-280" },
-  { fill: "#d5d3e4", bar: "bg-[#d5d3e4]" },
-  { fill: "#3d2675", bar: "bg-plum-700" },
-  { fill: "#fbbedb", bar: "bg-tint-320" },
-  { fill: "#a9dfeb", bar: "bg-tint-350" },
-  { fill: "#e7def7", bar: "bg-iris-100" },
+// Where each layer shows on the lying pad (wide screens): labels stand above and below it in turn, their line runs down
+// (or up) to the layer. `reach` = length of the line on smaller screens, where the pad stands beside the list.
+const ABOVE = "xl:top-0 xl:h-[18.5rem] xl:justify-start";
+const BELOW = "xl:bottom-0 xl:h-[18.5rem] xl:justify-start xl:pt-[11rem]";
+const SPOTS = [
+  { place: `${ABOVE} xl:left-[8%] xl:w-[21%]`, reach: "w-20 md:w-20" },
+  { place: "xl:bottom-0 xl:h-[24.25rem] xl:justify-start xl:pt-[16.75rem] xl:left-[21.5%] xl:w-[18%]", reach: "w-[8.25rem] md:w-44", below: true },
+  { place: `${ABOVE} xl:left-[31.5%] xl:w-[17.5%]`, reach: "w-20 md:w-28" },
+  { place: `${BELOW} xl:left-[41%] xl:w-[17%]`, reach: "w-20 md:w-28", below: true },
+  { place: `${ABOVE} xl:left-[50.5%] xl:w-[17%]`, reach: "w-20 md:w-28" },
+  { place: `${BELOW} xl:left-[59.5%] xl:w-[17.5%]`, reach: "w-20 md:w-28", below: true },
+  { place: `${ABOVE} xl:left-[69%] xl:w-[16%]`, reach: "w-20 md:w-28" },
+  { place: `${BELOW} xl:left-[79%] xl:w-[21%]`, reach: "w-20 md:w-28", below: true },
+  { place: `${ABOVE} xl:left-[86%] xl:w-[14%]`, reach: "w-16 md:w-20" },
 ];
 
-// The nine sheets seen at an angle, stacked bottom to top; the active one is outlined and lifted out to the side
-const LayerStack = ({ count, active }) => (
-  <svg viewBox="0 0 640 960" aria-hidden="true" className="h-full w-full overflow-visible">
-    {Array.from({ length: count }, (_, i) => count - 1 - i)
-      .map((index) => {
-        const { fill } = SHEETS[index % SHEETS.length];
-        const isActive = index === active;
-        const isOuter = index === 0 || index === count - 1;
-        const scale = isOuter ? 1 : 0.86 + index * 0.01;
-        return (
-          <g
-            key={index}
-            className={`transition-all duration-500 ${isActive ? "translate-x-8" : ""} drop-shadow-[0_10px_10px_rgba(42,22,87,0.14)]`}
-          >
-            <g
-              transform={`translate(${320 - 320 * scale} ${250 + index * GAP - 450 * 0.52 * scale}) scale(${scale} ${0.52 * scale})`}
-              fill={fill}
-              stroke={isActive ? "#e94f9b" : "rgba(42,22,87,0.14)"}
-              strokeWidth={isActive ? 5 : 2}
-              className="transition-[stroke] duration-300"
-            >
-              {isOuter && (
-                <>
-                  <path d={LEFT_WING} />
-                  <path d={RIGHT_WING} />
-                </>
-              )}
-              <path d={BODY} />
-              {index === 0 && <rect x="284" y="170" width="72" height="540" rx="22" fill="#e94f9b" fillOpacity="0.75" stroke="none" />}
-            </g>
-          </g>
-        );
-      })}
-  </svg>
+const PEEL = { duration: 1.6, ease: [0.65, 0, 0.35, 1], delay: 0.3 };
+const DOT = "absolute h-2.5 w-2.5 rounded-full border-2 border-white bg-brand-500 shadow-[0_2px_6px_rgba(42,22,87,0.35)] transition-transform duration-300 group-hover:scale-150";
+
+// The pad cut open in steps. It starts whole; the top sheet is drawn back from the far end.
+const OpenPad = () => (
+  <div aria-hidden="true" className="contents">
+    <m.div initial="closed" whileInView="open" viewport={{ once: true, amount: 0.3 }} className="relative hidden drop-shadow-[0_26px_30px_rgba(42,22,87,0.20)] xl:block">
+      <img src="/brand/art/pad-open-wide.webp" alt="" width="1887" height="687" loading="lazy" className="h-auto w-full" />
+      <m.img
+        src="/brand/art/pad-closed-wide.webp"
+        alt=""
+        loading="lazy"
+        variants={{ closed: { clipPath: "inset(0% 0% 0% 0%)" }, open: { clipPath: "inset(0% 100% 0% 0%)", transition: PEEL } }}
+        className="absolute inset-0 h-full w-full"
+      />
+    </m.div>
+    <m.div
+      initial="closed"
+      whileInView="open"
+      viewport={{ once: true, amount: 0.12 }}
+      className="absolute -top-[8.8%] right-[54%] h-[117%] w-[17.5rem] drop-shadow-[0_18px_22px_rgba(42,22,87,0.20)] md:left-0 md:right-auto md:w-max xl:hidden"
+    >
+      <img src="/brand/art/pad-open-tall.webp" alt="" loading="lazy" className="h-full w-full max-w-none md:w-auto" />
+      <m.img
+        src="/brand/art/pad-closed-tall.webp"
+        alt=""
+        loading="lazy"
+        variants={{ closed: { clipPath: "inset(0% 0% 0% 0%)" }, open: { clipPath: "inset(0% 0% 100% 0%)", transition: PEEL } }}
+        className="absolute inset-0 h-full w-full max-w-none"
+      />
+    </m.div>
+  </div>
 );
 
 const LayersSection = () => {
   const { visible, eyebrow, title, accent, text, items, closing, closingAccent } = useContent(HOME, "layers");
-  const [active, setActive] = useState(0);
-  const listRef = useRef(null);
-
-  // The layer whose text is nearest the middle of the screen is the active one
-  useEffect(() => {
-    if (!visible) return undefined;
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((entry) => entry.isIntersecting && setActive(Number(entry.target.dataset.index))),
-      { rootMargin: "-45% 0px -45% 0px" }
-    );
-    [...listRef.current.children].forEach((item) => observer.observe(item));
-    return () => observer.disconnect();
-  }, [visible, items.length]);
 
   if (!visible) return null;
 
   return (
-    <section id="layers" aria-labelledby="layers-title" className="relative scroll-mt-16 bg-cream py-16 sm:py-20 lg:py-24">
+    <section id="layers" aria-labelledby="layers-title" className="relative scroll-mt-16 overflow-x-clip bg-cream py-16 sm:py-20 lg:py-24">
       <div className={CONTAINER}>
-        <SectionHead
-          id="layers-title"
-          number="05"
-          eyebrow={eyebrow}
-          title={title}
-          accent={accent}
-          stacked
-          lead={text}
-          className="max-w-2xl"
-        />
-        <div className="mt-12 grid gap-10 lg:mt-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] lg:gap-16">
-          <div className="hidden lg:block">
-            <div className="sticky top-28">
-              <div className="relative mx-auto aspect-[4/5] w-full max-w-[24rem]">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 rounded-[999px] bg-[radial-gradient(50%_40%_at_58%_30%,rgba(251,217,234,0.7),transparent_70%),radial-gradient(46%_38%_at_36%_74%,rgba(231,222,247,0.7),transparent_72%)]"
-                />
-                <div className="relative h-full">
-                  <LayerStack count={items.length} active={Math.min(active, items.length - 1)} />
-                </div>
-              </div>
-            </div>
-          </div>
-          <ol ref={listRef} className="lg:py-[10vh]">
-            {items.map((layer, index) => {
-              const isActive = index === active;
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-10">
+          <SectionHead id="layers-title" number="05" eyebrow={eyebrow} title={title} accent={accent} stacked />
+          <p className="max-w-[46ch] text-lg leading-relaxed text-ink-soft lg:pb-2">{text}</p>
+        </div>
+
+        <div className="relative my-28 xl:mb-0 xl:mt-14 xl:py-44">
+          <OpenPad />
+          <ol className="relative grid auto-rows-fr pl-[50%] md:pl-[22rem] xl:absolute xl:inset-0 xl:block xl:pl-0">
+            {items.slice(0, SPOTS.length).map((layer, index) => {
+              const { place, reach, below } = SPOTS[index];
               return (
-                <li key={index} data-index={index} className="flex items-start gap-4 border-b border-line py-5 lg:gap-5 lg:py-6">
-                  <span aria-hidden="true" className="mt-1.5 flex h-3 w-14 shrink-0 items-center justify-center lg:hidden">
-                    <span className={`h-2 rounded-full border border-plum-800/12 w-full ${SHEETS[index % SHEETS.length].bar}`} />
+                <li key={index} className={`group relative flex min-h-24 flex-col justify-center xl:absolute max-xl:py-1.5 xl:min-h-0 xl:pl-4 ${place}`}>
+                  {/* Line to the layer: sideways beside the standing pad, upright at the lying one */}
+                  <span aria-hidden="true" className={`absolute right-full top-1/2 mr-2 h-px bg-plum-800/35 xl:hidden ${reach}`}>
+                    <span className={`${DOT} -left-1 -top-[0.28rem]`} />
                   </span>
-                  <span
-                    aria-hidden="true"
-                    className={`mt-2.5 hidden h-px shrink-0 transition-all duration-300 lg:block ${isActive ? "w-10 bg-brand-500" : "w-5 bg-iris-200"}`}
-                  />
-                  <div className="min-w-0">
-                    <h3 className="flex flex-wrap items-baseline gap-x-2 text-[0.6875rem] font-bold uppercase tracking-[0.18em]">
-                      <span className={`font-display text-sm tabular-nums tracking-normal transition-colors ${isActive ? "text-brand-500" : "text-ink-faint"}`}>
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <span aria-hidden="true" className="text-ink-faint">
-                        -
-                      </span>
-                      <span className={`transition-colors ${isActive ? "text-ink" : "text-ink-soft"}`}>{layer.title}</span>
-                    </h3>
-                    <p className="mt-1.5 max-w-[46ch] text-[0.9375rem] leading-relaxed text-ink-soft">{layer.text}</p>
-                  </div>
+                  <span aria-hidden="true" className="absolute inset-y-0 left-0 hidden w-px bg-plum-800/30 xl:block">
+                    <span className={`${DOT} -left-[0.28rem] ${below ? "top-0" : "bottom-0"}`} />
+                  </span>
+                  <span className="font-display text-xs tabular-nums text-brand-600 md:text-sm">{String(index + 1).padStart(2, "0")}</span>
+                  <h3 className="font-display text-[1.0625rem] leading-snug text-ink transition-colors duration-300 group-hover:text-brand-600 md:text-lg xl:text-xl">{layer.title}</h3>
+                  <p className="mt-0.5 text-pretty text-[0.8125rem] leading-normal text-ink-soft md:text-[0.9375rem] md:leading-relaxed">{layer.text}</p>
                 </li>
               );
             })}
           </ol>
         </div>
-        <p className="mx-auto mt-14 max-w-2xl text-center font-display text-[clamp(1.75rem,4.6vw,2.5rem)] leading-[1.1] text-ink lg:mt-16">
-          {closing} <span className="text-gradient">{closingAccent}</span>
-        </p>
+
+        <FadeIn className="xl:mt-16">
+          <p className="mx-auto max-w-4xl text-balance text-center font-display text-[clamp(1.75rem,4.6vw,2.75rem)] leading-[1.1] text-ink">
+            {closing} <span className="text-gradient pb-1 max-sm:block">{closingAccent}</span>
+          </p>
+        </FadeIn>
       </div>
     </section>
   );

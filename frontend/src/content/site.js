@@ -37,7 +37,6 @@ export const SITE = {
         tagline: "Pads in three honest lengths, a family pack and a razor. Made in India, sent from Alappuzha.",
         exploreTitle: "Explore",
         policiesTitle: "Good to know",
-        partnersTitle: "Partners",
         partnersLink: "Partner programme",
         copyright: "Care N Safe. All rights reserved.",
         payments: "Pay by UPI, card or net banking",

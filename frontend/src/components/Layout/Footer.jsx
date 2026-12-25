@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { Clock, CreditCard, Mail, MapPin, Phone } from "lucide-react";
 import SocialLinks from "../common/SocialLinks";
 import { POLICIES, POLICY_SLUGS } from "../../content/policies";
 import { SITE } from "../../content/site";
@@ -10,79 +9,77 @@ import { phoneHref } from "../../utils/content";
 
 const LINK = `rounded-sm transition-colors hover:text-brand-600 ${FOCUS_RING}`;
 
+const HEADING = "font-sans text-sm font-bold text-ink";
+
+const LinkList = ({ title, links }) => (
+  <nav aria-label={title}>
+    <h2 className={HEADING}>{title}</h2>
+    <ul className="mt-2 sm:mt-4 sm:space-y-2.5">
+      {links.map(({ label, to }) => (
+        <li key={to}>
+          <Link to={to} className={`inline-flex min-h-10 items-center text-sm sm:min-h-0 ${LINK}`}>
+            {label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  </nav>
+);
+
 const Footer = () => {
   const { brand, footer, menu } = usePageContent(SITE);
   const policies = usePageContent(POLICIES);
-  const columns = [
-    {
-      title: footer.exploreTitle,
-      links: [
-        { label: menu.shop, to: FRONTEND_ROUTES.SHOP },
-        { label: menu.about, to: FRONTEND_ROUTES.ABOUT },
-        { label: menu.health, to: FRONTEND_ROUTES.MENSTRUAL_HEALTH },
-        { label: menu.discover, to: FRONTEND_ROUTES.DISCOVER },
-        { label: menu.contact, to: FRONTEND_ROUTES.CONTACT },
-        { label: "Track My Order", to: FRONTEND_ROUTES.TRACK_ORDER },
-      ],
-    },
-    { title: footer.policiesTitle, links: POLICY_SLUGS.map((slug) => ({ label: policies[slug].title, to: policyPath(slug) })) },
-    { title: footer.partnersTitle, links: [{ label: footer.partnersLink, to: FRONTEND_ROUTES.AFFILIATE }] },
+  const explore = [
+    { label: menu.shop, to: FRONTEND_ROUTES.SHOP },
+    { label: menu.about, to: FRONTEND_ROUTES.ABOUT },
+    { label: menu.health, to: FRONTEND_ROUTES.MENSTRUAL_HEALTH },
+    { label: menu.discover, to: FRONTEND_ROUTES.DISCOVER },
+    { label: footer.partnersLink, to: FRONTEND_ROUTES.AFFILIATE },
   ];
-  const contacts = [
-    { icon: Phone, text: brand.phone, href: phoneHref(brand.phone) },
-    { icon: Mail, text: brand.email, href: `mailto:${brand.email}` },
-    { icon: Clock, text: brand.hours },
-    { icon: MapPin, text: `${brand.companyName}, ${brand.address}` },
-  ].filter(({ text }) => text);
+  const goodToKnow = [
+    { label: "Track My Order", to: FRONTEND_ROUTES.TRACK_ORDER },
+    ...POLICY_SLUGS.map((slug) => ({ label: policies[slug].title, to: policyPath(slug) })),
+  ];
 
   return (
-    <footer className="border-t border-line bg-cream text-ink-soft">
-      <div className={`${CONTAINER} py-14`}>
-        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
-          <div>
-            <img src={brand.logo} alt={brand.companyName} loading="lazy" className="h-[60px] w-auto object-contain" />
-            <p className="mt-4 max-w-xs text-sm leading-relaxed">{footer.tagline}</p>
-            <ul className="mt-5 space-y-2.5 text-sm">
-              {contacts.map(({ icon: Icon, text, href }) => (
-                <li key={text} className="flex max-w-xs items-start gap-2.5">
-                  <Icon aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" />
-                  {href ? (
-                    <a href={href} className={`break-all ${LINK}`}>
-                      {text}
-                    </a>
-                  ) : (
-                    text
-                  )}
-                </li>
-              ))}
-            </ul>
-            <SocialLinks className="mt-6" />
+    <footer className="bg-cream text-sm text-ink-soft">
+      <div className={`${CONTAINER} pb-8 pt-12 lg:pt-16`}>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.5fr_1fr_1fr_1.3fr] lg:gap-x-12">
+          <div className="col-span-2 sm:col-span-1">
+            <img src={brand.logo} alt={brand.companyName} loading="lazy" className="h-14 w-auto object-contain" />
+            <p className="mt-4 max-w-[34ch] text-pretty leading-relaxed">{footer.tagline}</p>
+            <SocialLinks className="mt-5" />
           </div>
-
-          {columns.map(({ title, links }, index) => (
-            <nav key={index} aria-label={title}>
-              <h2 className="mb-4 font-sans text-sm font-extrabold text-ink">{title}</h2>
-              <ul className="sm:space-y-2.5">
-                {links.map(({ label, to }) => (
-                  <li key={to}>
-                    <Link to={to} className={`inline-flex min-h-11 items-center text-sm sm:min-h-0 ${LINK}`}>
-                      {label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ))}
+          <LinkList title={footer.exploreTitle} links={explore} />
+          <LinkList title={footer.policiesTitle} links={goodToKnow} />
+          <div className="col-span-2 sm:col-span-1">
+            <h2 className={HEADING}>
+              <Link to={FRONTEND_ROUTES.CONTACT} className={LINK}>
+                {menu.contact}
+              </Link>
+            </h2>
+            <address className="mt-4 space-y-2.5 not-italic leading-relaxed">
+              <p>
+                <a href={phoneHref(brand.phone)} className={LINK}>
+                  {brand.phone}
+                </a>
+              </p>
+              <p>
+                <a href={`mailto:${brand.email}`} className={`break-all ${LINK}`}>
+                  {brand.email}
+                </a>
+              </p>
+              <p>{brand.hours}</p>
+              <p className="max-w-[32ch] text-pretty">{brand.address}</p>
+            </address>
+          </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-line pt-6 text-center text-sm sm:flex-row">
+        <div className="mt-10 flex flex-col gap-2 border-t border-line pt-6 text-[0.8125rem] sm:flex-row sm:justify-between lg:mt-14">
           <p>
             © {new Date().getFullYear()} {footer.copyright}
           </p>
-          <p className="flex items-center gap-2">
-            <CreditCard aria-hidden="true" className="h-4 w-4" />
-            {footer.payments}
-          </p>
+          <p>{footer.payments}</p>
         </div>
       </div>
     </footer>

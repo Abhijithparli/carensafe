@@ -1,109 +1,74 @@
 import { ArrowRight } from "lucide-react";
 import ContentLink from "../common/ContentLink";
+import FadeIn from "../common/FadeIn";
 import SectionHead from "../common/SectionHead";
-import { useScrollStep } from "../../hooks/common/useScrollStep";
 import { useContent } from "../../hooks/common/useContent";
 import { HOME } from "../../content/home";
-import { BTN_GRADIENT, BTN_LG, CONTAINER, FOCUS_RING } from "../../constants/customerTheme";
+import { BTN_LG, BTN_PLUM, CONTAINER } from "../../constants/customerTheme";
 
-// Wide screens: photo panels side by side; scrolling (or a click) opens them one after another
-const MomentPanels = ({ items }) => {
-  const { ref, step, goTo } = useScrollStep(items.length);
-  return (
-    <div ref={ref} className="relative mt-16 hidden h-[300vh] lg:block">
-      <div className="sticky top-0 flex h-screen items-center pt-16">
-        <div className="mx-auto w-full max-w-[1600px] px-6 xl:px-10">
-          <div className="flex h-[74vh] max-h-[760px] gap-3">
-            {items.map(({ title, text, image, imageDescription }, index) => {
-              const isOpen = index === step;
-              return (
-                <button
-                  key={index}
-                  type="button"
-                  onClick={() => goTo(index)}
-                  aria-label={`${title} - ${text}`}
-                  aria-pressed={isOpen}
-                  className={`group relative h-full min-w-0 basis-0 overflow-hidden rounded-[26px] text-left transition-[flex-grow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${FOCUS_RING} ${
-                    isOpen ? "grow-[3.6]" : "grow"
-                  }`}
-                >
-                  <img src={image} alt={imageDescription} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-                  <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-plum-900/75 via-plum-900/20 to-transparent" />
-                  <span
-                    aria-hidden="true"
-                    className={`absolute inset-0 bg-plum-900 transition-opacity duration-500 ${isOpen ? "opacity-0" : "opacity-45 group-hover:opacity-30"}`}
-                  />
-                  <span className="absolute inset-x-0 bottom-0 p-6 xl:p-8">
-                    {isOpen ? (
-                      <span className="animate-fade-in block">
-                        <span className="eyebrow text-blush">{title}</span>
-                        <span className="mt-3 block max-w-[20ch] font-display text-[clamp(1.6rem,2.5vw,2.5rem)] leading-[1.1] text-white">{text}</span>
-                      </span>
-                    ) : (
-                      <span className="inline-block rotate-180 text-[0.6875rem] font-bold uppercase tracking-[0.22em] text-white/85 [writing-mode:vertical-rl]">
-                        {title}
-                      </span>
-                    )}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <div aria-hidden="true" className="mt-5 flex items-center gap-6">
-            {items.map(({ title }, index) => (
-              <span key={index} className="flex flex-1 flex-col gap-2 py-1 text-center">
-                <span className={`h-px w-full transition-colors duration-500 ${index === step ? "bg-brand-500" : "bg-iris-200"}`} />
-                <span
-                  className={`text-[0.625rem] font-bold uppercase tracking-[0.2em] transition-colors duration-500 ${index === step ? "text-ink" : "text-ink-faint"}`}
-                >
-                  {title}
-                </span>
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
+// Wide screens: the heading is the first tile, the photos fit around it (the first one is tall). `focus` keeps the person in the crop
+const TILES = [
+  { place: "lg:col-start-2 lg:row-start-1 lg:row-span-2", focus: "object-[52%_30%]" },
+  { place: "lg:col-start-3 lg:row-start-1", focus: "object-[62%_50%]" },
+  { place: "lg:col-start-1 lg:row-start-2", focus: "object-[40%_50%]" },
+  { place: "lg:col-start-3 lg:row-start-2", focus: "object-[50%_40%]" },
+];
+
+// Rounds the inside corners where the caption meets the photo
+const CORNER = "absolute h-[22px] w-[22px] bg-[radial-gradient(circle_at_100%_0,transparent_21.5px,var(--color-cream)_22px)]";
+
+const MomentTile = ({ title, text, image, imageDescription, focus = "object-center" }) => (
+  <figure className="group relative h-full min-h-[19rem] sm:min-h-[21rem]">
+    {/* Only the photo is clipped: the round corner would cut into the caption. The tint keeps white photos off the page colour */}
+    <div className="absolute inset-0 overflow-hidden rounded-[22px] bg-iris-100">
+      <img
+        src={image}
+        alt={imageDescription}
+        loading="lazy"
+        className={`h-full w-full object-cover transition-transform duration-1000 ease-glide group-hover:scale-105 ${focus}`}
+      />
+      <span aria-hidden="true" className="absolute inset-0 bg-iris-200/35 mix-blend-multiply" />
     </div>
-  );
-};
+    <figcaption className="absolute -bottom-px -left-px max-w-[88%] rounded-tr-[22px] bg-cream pr-5 pt-4">
+      <span aria-hidden="true" className={`${CORNER} -top-[22px] left-0`} />
+      <span aria-hidden="true" className={`${CORNER} -right-[22px] bottom-0`} />
+      <span className="block font-display text-2xl leading-none text-ink">{title}</span>
+      <span className="mt-2 block text-balance text-[0.9375rem] leading-snug text-ink-soft">{text}</span>
+    </figcaption>
+  </figure>
+);
 
 const RealLifeSection = () => {
   const { visible, eyebrow, title, accent, text, items, closing, closingAccent, closingText, button } = useContent(HOME, "moments");
   if (!visible) return null;
   return (
-    <section id="real-life" aria-labelledby="real-life-title" className="relative bg-cream py-16 sm:py-20 lg:py-24">
+    <section id="real-life" aria-labelledby="real-life-title" className="relative bg-cream py-16 lg:py-24">
       <div className={CONTAINER}>
-        <SectionHead id="real-life-title" number="07" eyebrow={eyebrow} title={title} accent={accent} lead={text} />
-      </div>
-      <MomentPanels items={items} />
-
-      <div className={`${CONTAINER} lg:hidden`}>
-        <div className="mx-auto mt-12 max-w-xl space-y-12 sm:mt-14">
+        <div className="grid gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3.5fr)] lg:grid-rows-[minmax(22rem,auto)_minmax(22rem,auto)]">
+          <div className="mb-3 self-center sm:col-span-2 lg:col-span-1 lg:mb-0 lg:pr-8">
+            <SectionHead id="real-life-title" number="07" eyebrow={eyebrow} title={title} accent={accent} lead={text} stacked />
+          </div>
           {items.map((item, index) => (
-            <figure key={index}>
-              <img src={item.image} alt={item.imageDescription} loading="lazy" className="aspect-[4/5] w-full rounded-[22px] object-cover" />
-              <figcaption>
-                <span className="mt-5 flex items-center gap-4">
-                  <span className="eyebrow shrink-0 text-brand-500">{item.title}</span>
-                  <span aria-hidden="true" className="h-px flex-1 bg-line" />
-                </span>
-                <span className="mt-3 block font-display text-[1.5rem] leading-[1.15] text-ink">{item.text}</span>
-              </figcaption>
-            </figure>
+            <FadeIn key={index} delay={(index % 4) * 0.08} className={TILES[index]?.place}>
+              <MomentTile {...item} focus={TILES[index]?.focus} />
+            </FadeIn>
           ))}
         </div>
-      </div>
 
-      <div className={`${CONTAINER} mt-20 text-center lg:mt-24`}>
-        <p className="font-display text-[clamp(2rem,6vw,3.75rem)] leading-[1.06] text-ink">
-          {closing}
-          <span className="text-gradient block pb-1">{closingAccent}</span>
-        </p>
-        <p className="mx-auto mt-6 max-w-lg text-[0.9375rem] leading-relaxed text-ink-soft sm:text-base">{closingText}</p>
-        <ContentLink to={button.link} className={`${BTN_GRADIENT} ${BTN_LG} mt-8`}>
-          {button.label}
-          <ArrowRight aria-hidden="true" className="h-4 w-4" />
-        </ContentLink>
+        <FadeIn className="mt-10 lg:mt-12">
+          <div className="flex flex-col gap-6 rounded-[22px] bg-brand-gradient-soft p-7 sm:p-9 md:flex-row md:items-center md:justify-between md:gap-10 lg:px-12">
+            <div>
+              <p className="font-display text-[clamp(1.75rem,3.4vw,2.5rem)] leading-[1.1] text-ink">
+                {closing} <span className="text-gradient pb-1">{closingAccent}</span>
+              </p>
+              <p className="mt-3 text-[1.0625rem] leading-relaxed text-ink-soft">{closingText}</p>
+            </div>
+            <ContentLink to={button.link} className={`${BTN_PLUM} ${BTN_LG} shrink-0 self-start md:self-auto`}>
+              {button.label}
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </ContentLink>
+          </div>
+        </FadeIn>
       </div>
     </section>
   );

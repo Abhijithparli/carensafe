@@ -1,15 +1,16 @@
-import { ArrowRight, Phone } from "lucide-react";
+import { ArrowRight, Phone, Truck } from "lucide-react";
 import Accordion from "../common/Accordion";
 import ContentLink from "../common/ContentLink";
-import RuleEyebrow from "../common/RuleEyebrow";
+import FadeIn from "../common/FadeIn";
 import SectionHead from "../common/SectionHead";
 import { useShippingOfferData } from "../../hooks/Store/StoreHooks";
 import { useContent } from "../../hooks/common/useContent";
-import { offerBarLabel } from "../../utils/shippingOffer";
+import { offerSentence } from "../../utils/shippingOffer";
 import { phoneHref } from "../../utils/content";
+import { isCutout } from "../../utils/picture";
 import { HOME } from "../../content/home";
 import { SITE } from "../../content/site";
-import { BTN_GHOST_LIGHT, BTN_GRADIENT, BTN_LG, CONTAINER, FOCUS_RING } from "../../constants/customerTheme";
+import { BTN_LG, BTN_OUTLINE, BTN_PLUM, CONTAINER, FOCUS_RING } from "../../constants/customerTheme";
 
 export const FaqSection = () => {
   const { visible, eyebrow, title, items } = useContent(HOME, "faq");
@@ -24,61 +25,71 @@ export const FaqSection = () => {
   );
 };
 
+// Short fact beside the packs
+const Note = ({ icon: Icon, label, className = "", children }) => (
+  <div className={`flex items-start gap-3.5 xl:flex-col xl:gap-4 ${className}`}>
+    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-brand-600">
+      <Icon aria-hidden="true" className="h-5 w-5" />
+    </span>
+    <div>
+      <p className="text-sm font-semibold text-ink-soft">{label}</p>
+      {children}
+    </div>
+  </div>
+);
+
 export const StartSection = () => {
   const { visible, eyebrow, title, accent, text, button, secondButton, image, imageDescription, offerLabel } = useContent(HOME, "closing");
   const { phone, hours } = useContent(SITE, "brand");
-  const offer = offerBarLabel(useShippingOfferData());
+  const offer = useShippingOfferData();
   if (!visible) return null;
   return (
-    <section id="start" aria-labelledby="start-title" className="relative overflow-hidden bg-cream py-18 sm:py-24 lg:py-28">
-      <div className={CONTAINER}>
-        <div className="relative overflow-hidden rounded-panel bg-plum-800 bg-[radial-gradient(60%_70%_at_4%_0%,rgba(233,79,155,0.36),transparent_62%),radial-gradient(52%_60%_at_96%_92%,rgba(154,109,232,0.36),transparent_68%)] text-cream shadow-card">
-          <div className="grid items-center gap-10 p-8 sm:p-12 lg:grid-cols-12 lg:gap-6 lg:p-16">
-            <div className="lg:col-span-6">
-              <RuleEyebrow tone="dark">{eyebrow}</RuleEyebrow>
-              <h2 id="start-title" className="mt-6 font-display text-[clamp(2.5rem,9vw,3.25rem)] leading-[1.02] lg:text-[clamp(3rem,4.4vw,4rem)]">
-                {title}
-                {accent && <span className="text-gradient-light block pb-1">{accent}</span>}
-              </h2>
-              <p className="mt-7 max-w-md text-lg leading-relaxed text-cream/75">{text}</p>
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <ContentLink to={button.link} className={`${BTN_GRADIENT} ${BTN_LG}`}>
-                  {button.label}
-                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
-                </ContentLink>
-                {secondButton.label && (
-                  <ContentLink to={secondButton.link} className={`${BTN_GHOST_LIGHT} ${BTN_LG}`}>
-                    {secondButton.label}
-                  </ContentLink>
-                )}
-              </div>
-              <p className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-cream/60">
-                <Phone aria-hidden="true" className="h-3.5 w-3.5" />
-                <a href={phoneHref(phone)} className={`rounded-sm hover:text-cream ${FOCUS_RING}`}>
-                  {phone}
-                </a>
-                <span aria-hidden="true" className="text-cream/25">
-                  ·
-                </span>
-                <span>{hours}</span>
-              </p>
-            </div>
-            <div className="relative lg:col-span-6">
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute left-1/2 top-1/2 h-[85%] w-[85%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-500/30 blur-3xl"
-              />
-              <img src={image} alt={imageDescription} loading="lazy" className="relative mx-auto w-full max-w-lg rounded-card object-contain drop-shadow-2xl lg:max-w-none" />
-            </div>
-          </div>
-          {offer && (
-            <div className="border-t border-cream/10 bg-plum-900/40 px-8 py-5 sm:px-12 lg:px-16">
-              <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <span className="text-[0.7rem] font-bold uppercase tracking-[0.18em] text-blush/70">{offerLabel}</span>
-                <span className="glass-dark rounded-full px-3.5 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-cream/80">{offer}</span>
-              </p>
-            </div>
+    <section id="start" aria-labelledby="start-title" className="relative overflow-hidden bg-cream pt-16 lg:pt-24">
+      <div className={`${CONTAINER} text-center`}>
+        <p className="eyebrow text-ink-soft">{eyebrow}</p>
+        <h2 id="start-title" className="mt-5 font-display text-[clamp(2.5rem,10vw,3.5rem)] leading-[1.02] text-ink lg:text-[clamp(3.5rem,5.4vw,5rem)]">
+          {title}
+          {accent && <span className="text-gradient block pb-1">{accent}</span>}
+        </h2>
+        <p className="mx-auto mt-5 max-w-[46ch] text-balance text-lg leading-relaxed text-ink-soft">{text}</p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <ContentLink to={button.link} className={`${BTN_PLUM} ${BTN_LG}`}>
+            {button.label}
+            <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </ContentLink>
+          {secondButton.label && (
+            <ContentLink to={secondButton.link} className={`${BTN_OUTLINE} ${BTN_LG}`}>
+              {secondButton.label}
+            </ContentLink>
           )}
+        </div>
+      </div>
+
+      <div className="relative mt-10 lg:mt-12">
+        {/* The hill the packs stand on, wider than the screen */}
+        <div
+          aria-hidden="true"
+          className="absolute bottom-0 left-1/2 top-[7rem] w-[190%] -translate-x-1/2 rounded-t-[50%_9rem] bg-linear-to-b from-brand-200 to-lavender sm:top-[11rem] sm:w-[130%] xl:top-[6.5rem] xl:w-[150%] xl:rounded-t-[50%_9rem]"
+        />
+        <div className={`${CONTAINER} relative grid gap-x-8 gap-y-8 pb-14 sm:grid-cols-2 lg:max-w-4xl lg:pb-16 xl:max-w-[1280px] xl:grid-cols-[minmax(0,1fr)_minmax(0,2.5fr)_minmax(0,1fr)] xl:items-end xl:gap-x-10`}>
+          <FadeIn className="sm:col-span-2 xl:order-2 xl:col-span-1">
+            <img
+              src={image}
+              alt={imageDescription}
+              loading="lazy"
+              className={`mx-auto w-full max-w-2xl xl:max-w-none ${isCutout(image) ? "drop-shadow-[0_28px_28px_rgba(42,22,87,0.28)]" : "rounded-[28px]"}`}
+            />
+          </FadeIn>
+          {offer && (
+            <Note icon={Truck} label={offerLabel} className="xl:order-1 xl:pb-4">
+              <p className="mt-1 text-pretty font-display text-lg leading-snug text-ink">{offerSentence(offer)}</p>
+            </Note>
+          )}
+          <Note icon={Phone} label={hours} className="xl:order-3 xl:col-start-3 xl:pb-4">
+            <a href={phoneHref(phone)} className={`mt-1 inline-block whitespace-nowrap rounded-sm font-display text-xl text-ink underline-offset-4 hover:underline ${FOCUS_RING}`}>
+              {phone}
+            </a>
+          </Note>
         </div>
       </div>
     </section>

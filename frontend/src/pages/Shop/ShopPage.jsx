@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import StorePage from "../../components/Layout/StorePage";
-import PageHero from "../../components/Layout/PageHero";
 import ProductCard from "../../components/Products/ProductCard";
 import ProductCardSkeleton from "../../components/Products/ProductCardSkeleton";
 import SectionError from "../../components/Home/SectionError";
+import ShopHero from "../../components/Shop/ShopHero";
 import ShopToolbar from "../../components/Shop/ShopToolbar";
 import CategoryTabs from "../../components/Shop/CategoryTabs";
 import FilterDrawer from "../../components/Shop/FilterDrawer";
@@ -12,7 +12,7 @@ import ActiveFilters from "../../components/Shop/ActiveFilters";
 import ShopPagination from "../../components/Shop/ShopPagination";
 import ShopGuide from "../../components/Shop/ShopGuide";
 import DeliveryOfferStrip from "../../components/common/DeliveryOfferStrip";
-import { usePageContent } from "../../hooks/common/useContent";
+import { useContent } from "../../hooks/common/useContent";
 import { SHOP } from "../../content/shop";
 import { useGetProductFilters, useGetProducts, usePrefetchProducts } from "../../hooks/Products/ProductHooks";
 import { useShopParams } from "../../hooks/Shop/ShopHooks";
@@ -35,7 +35,7 @@ const EmptyState = ({ title, text, button, image, onClear }) => (
 );
 
 const ShopPage = () => {
-  const { hero, empty } = usePageContent(SHOP);
+  const empty = useContent(SHOP, "empty");
   const gridTopRef = useRef(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const { filters, apiParams, updateFilters, clearFilters } = useShopParams();
@@ -120,7 +120,7 @@ const ShopPage = () => {
 
   return (
     <StorePage>
-      <PageHero eyebrow={hero.eyebrow} title={hero.title} lead={hero.text} crumbs={[{ label: "Shop" }]} />
+      <ShopHero filters={filters} options={filterOptions} onChange={updateFilters} />
 
       <CategoryTabs options={filterOptions} category={filters.category} combo={filters.combo} onChange={updateFilters} />
 

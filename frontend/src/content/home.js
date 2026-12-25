@@ -27,7 +27,7 @@ export const HOME = {
         image: "/brand/people/bold.webp",
         imageDescription: "A woman with short hair holding out a Care N Safe pack",
         items: [
-          { title: "Comfort", text: "Because hours is a long time to wear something.", image: "/brand/art/pad.webp" },
+          { title: "Comfort", text: "Because hours is a long time to wear something.", image: "/brand/art/pad-cotton.webp" },
           { title: "Clarity", text: "Because you should know what you’re buying.", image: "/brand/shop/pack-heavy.webp" },
           { title: "Ease", text: "Because there’s plenty else on your mind.", image: "/brand/shop/model-dress.webp" },
         ],
@@ -53,6 +53,8 @@ export const HOME = {
         question: "So we asked a simple question: what would we want for our own sisters?",
         bodyAfter: "Not the cheapest thing on the shelf, and not the one with the loudest box either. Something soft enough to forget, long enough to trust, and honest about what it’s made of.",
         accent: "Pick what feels right, not what’s nearest.",
+        image: "/brand/photos/pack-duo.webp",
+        imageDescription: "Two Care N Safe packs on cream fabric with cotton and dried flowers",
       },
     },
     points: {
@@ -61,7 +63,7 @@ export const HOME = {
         visible: true,
         title: "Look closer",
         text: "Four details do most of the work. Tap a number to see what each one is for.",
-        image: "/brand/art/pad.webp",
+        image: "/brand/art/pad-cotton.webp",
         imageDescription: "A Care N Safe pad seen from above, wings open",
         spots: [
           { title: "Soft top sheet", text: "The side you feel. Small openings let fluid move down and away." },
@@ -96,6 +98,8 @@ export const HOME = {
         body: "For the sister with an exam on day two.\nFor the mother who never sits down.\nFor the friend who always has a spare.\nFor whoever is reading this at two in the morning.",
         text: "If it isn’t good enough for them, it doesn’t go in the box.",
         accent: "Soft. Thin. Sorted.",
+        image: "/brand/people/bloom.webp",
+        imageDescription: "Two smiling women, one holding up a Care N Safe pack",
         button: { label: "See the layers", link: "/#layers" },
         secondButton: { label: "Go to the shop", link: "/shop" },
       },
@@ -124,45 +128,43 @@ export const HOME = {
       },
     },
     technology: {
-      label: "Technology (dark section)",
+      label: "Technology",
       value: {
         visible: true,
         eyebrow: "The clever bits",
         title: "Eleven details.",
         accent: "Zero fuss.",
         text: "Every material is there for a reason. Here they are, sorted by what they help with.",
-        image: "/brand/art/pad.webp",
-        imageDescription: "A Care N Safe pad shown open, wings spread",
         groups: [
           {
             title: "Softness",
             items: [
-              { title: "Hot-air cotton layer", text: "Fluffed with warm air, not pressed flat." },
-              { title: "Aloe vera cooling", text: "In our Herbal Cooling pads, for a fresher first touch." },
-              { title: "Far infrared", text: "A mineral layer that sits alongside the graphene." },
+              { title: "Hot-air cotton layer", text: "Fluffed with warm air, not pressed flat.", image: "/brand/materials/cotton.webp" },
+              { title: "Aloe vera cooling", text: "In our Herbal Cooling pads, for a fresher first touch.", image: "/brand/materials/aloe.webp" },
+              { title: "Far infrared", text: "A mineral layer that sits alongside the graphene.", image: "/brand/materials/far-infrared.webp" },
             ],
           },
           {
             title: "Dryness",
             items: [
-              { title: "High absorption", text: "Japanese gel that takes fluid in and keeps it there." },
-              { title: "Nine-layer build", text: "Thin sheets in sequence, each with one task." },
+              { title: "High absorption", text: "Japanese gel that takes fluid in and keeps it there.", image: "/brand/materials/gel.webp" },
+              { title: "Nine-layer build", text: "Thin sheets in sequence, each with one task.", image: "/brand/materials/nine-layers.webp" },
             ],
           },
           {
             title: "Freshness",
             items: [
-              { title: "Green tea", text: "Tea polyphenols, tucked under the top sheet." },
-              { title: "Anion strip", text: "Runs down the centre, where it matters most." },
-              { title: "Nano silver", text: "A very fine treatment for surface hygiene." },
-              { title: "Chitosan", text: "A natural material used close to the surface." },
+              { title: "Green tea", text: "Tea polyphenols, tucked under the top sheet.", image: "/brand/materials/green-tea.webp" },
+              { title: "Anion strip", text: "Runs down the centre, where it matters most.", image: "/brand/materials/anion-strip.webp" },
+              { title: "Nano silver", text: "A very fine treatment for surface hygiene.", image: "/brand/materials/nano-silver.webp" },
+              { title: "Chitosan", text: "A natural material used close to the surface.", image: "/brand/materials/chitosan.webp" },
             ],
           },
           {
             title: "Extras",
             items: [
-              { title: "Graphene", text: "Adds almost nothing to the thickness." },
-              { title: "Magnetic chip", text: "A small insert that is part of our own design." },
+              { title: "Graphene", text: "Adds almost nothing to the thickness.", image: "/brand/materials/graphene.webp" },
+              { title: "Magnetic chip", text: "A small insert that is part of our own design.", image: "/brand/materials/magnetic-chip.webp" },
             ],
           },
         ],
@@ -210,7 +212,7 @@ export const HOME = {
       },
     },
     responsibility: {
-      label: "Beyond the product (dark section)",
+      label: "Beyond the product",
       value: {
         visible: true,
         eyebrow: "Bigger than a pad",
@@ -273,6 +275,8 @@ export const HOME = {
         text: "Share Care N Safe with people you know, build a small team if you want to, and follow everything from your own dashboard.",
         button: { label: "How partnering works", link: "/affiliate" },
         secondButton: { label: "Shop first", link: "/shop" },
+        image: "/brand/people/confident.webp",
+        imageDescription: "A woman in a lilac top holding a Care N Safe pack out towards you",
         cardTitle: "Good advice travels.",
         cardText: "Most people find the right pad because someone they trust told them. Our partners simply do it with a link of their own.",
         cardNote: "Start small. Go at your pace.",
