@@ -52,7 +52,7 @@ const ReferralQrModal = ({ open, onClose, link, code }) => {
   return (
     <Modal open={open} onClose={onClose} title="Your referral QR code" description="Show it, print it or post it: scanning it opens your invite link.">
       <div className="mx-auto w-full max-w-[320px]">
-        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-gradient-to-br from-iris-700 via-iris-600 to-brand-500 shadow-[0_12px_32px_-12px_rgba(36,21,37,0.45)]">
+        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-gradient-to-br from-iris-700 via-iris-600 to-brand-500 shadow-[0_12px_32px_-12px_rgba(38,22,74,0.45)]">
           {data && <img src={data.dataUrl} alt={`QR code for referral link ${link}, code ${code}`} className="h-full w-full object-contain" />}
           {isLoading && (
             <div className="absolute inset-0 flex items-center justify-center">

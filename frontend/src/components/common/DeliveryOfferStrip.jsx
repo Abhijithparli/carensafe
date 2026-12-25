@@ -15,7 +15,7 @@ const DeliveryOfferStrip = ({ className = "" }) => {
   return (
     <p
       aria-busy={isLoading}
-      className={`flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-plum-800/7 bg-white px-4 py-3 text-[0.8125rem] text-ink-soft ${className}`}
+      className={`flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl surface px-4 py-3 text-[0.8125rem] text-ink-soft ${className}`}
     >
       <Truck aria-hidden="true" className="h-4 w-4 shrink-0 text-brand-500" />
       {isLoading ? (

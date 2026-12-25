@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Package, ShoppingBag } from "lucide-react";
+import { ChevronLeft, ChevronRight, ShoppingBag } from "lucide-react";
 import ProfileHeading from "../../components/Profile/ProfileHeading";
 import PanelSkeleton from "../../components/Profile/PanelSkeleton";
 import OrderCard from "../../components/Order/OrderCard";
@@ -47,10 +47,8 @@ const ProfileOrdersPage = () => {
     content = <SectionError message="We couldn't load your orders." onRetry={refetch} isRetrying={isFetching} />;
   } else if (orders.length === 0) {
     content = (
-      <div className="flex flex-col items-center gap-2 rounded-2xl border border-line bg-white px-6 py-14 text-center">
-        <span className="mb-3 flex h-20 w-20 items-center justify-center rounded-full bg-brand-50">
-          <Package size={38} strokeWidth={1.6} aria-hidden="true" className="text-brand-300" />
-        </span>
+      <div className="flex flex-col items-center gap-2 rounded-2xl surface px-6 py-14 text-center">
+        <img src="/brand/shop/pack-normal.webp" alt="" className="mb-4 h-32 w-44 -rotate-6 object-contain" />
         <p className="text-[17px] font-bold text-ink">No orders here</p>
         <p className="text-[13.5px] text-ink-soft">{EMPTY_HINTS[status]}</p>
         {!status && (

@@ -67,7 +67,7 @@ const AuthPage = () => {
               </span>
             </div>
 
-            <h1 className="text-[42px] font-display font-medium text-ink leading-[1.1] mb-4">
+            <h1 className="text-[42px] font-display text-ink leading-[1.1] mb-4">
               {isLogin ? "Welcome Back to" : "Welcome to"}{" "}
               <span className="bg-brand-gradient bg-clip-text text-transparent">
                 Care N Safe
@@ -89,7 +89,7 @@ const AuthPage = () => {
               ))}
             </div>
 
-            <div className="relative rounded-2xl overflow-hidden border-[3px] border-white shadow-[0_20px_60px_rgba(36,21,37,0.15)] mb-6 max-w-[480px]">
+            <div className="relative rounded-2xl overflow-hidden border-[3px] border-white shadow-[0_20px_60px_rgba(38,22,74,0.15)] mb-6 max-w-[480px]">
               <img src="/product.webp" alt="Care N Safe Organic Sanitary Pads" className="w-full h-[210px] object-cover block" />
               <div className="absolute bottom-3 left-3">
                 <div className="flex items-center gap-1.5 bg-white/90 backdrop-blur-sm rounded-full px-3 py-1.5 shadow-md text-[11.5px] font-bold text-ink">

@@ -1,4 +1,4 @@
-import { LayoutDashboard, Gauge, Users, Package, ShoppingBag, BarChart2, PlusCircle, RotateCcw, Network, Tags, Coins, HandCoins, RefreshCcwDot, ScrollText, Settings } from "lucide-react";
+import { LayoutDashboard, Gauge, Users, Package, ShoppingBag, BarChart2, PlusCircle, RotateCcw, Network, Tags, Coins, HandCoins, RefreshCcwDot, ScrollText, Settings, PanelsTopLeft } from "lucide-react";
 import { FRONTEND_ROUTES } from "../../../constants/frontendRoutes";
 
 export const NAV_GROUPS = [
@@ -17,6 +17,7 @@ export const NAV_GROUPS = [
       { label: "Returns", icon: RotateCcw, path: FRONTEND_ROUTES.ADMIN_RETURNS, badge: "pendingReturns" },
       { label: "Products", icon: Package, path: FRONTEND_ROUTES.ADMIN_PRODUCTS },
       { label: "Add product", icon: PlusCircle, path: FRONTEND_ROUTES.ADMIN_ADD_PRODUCTS },
+      { label: "Website editor", icon: PanelsTopLeft, path: FRONTEND_ROUTES.ADMIN_CONTENT },
       { label: "Users", icon: Users, path: FRONTEND_ROUTES.ADMIN_USERS },
     ],
   },

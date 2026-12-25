@@ -61,7 +61,7 @@ const ModalPanel = ({ title, description, size, onClose, children }) => {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
-        className="absolute inset-0 bg-plum-800/45 backdrop-blur-sm"
+        className="absolute inset-0 bg-plum-800/35 backdrop-blur-[4px]"
       />
       <m.div
         ref={panelRef}
@@ -70,15 +70,15 @@ const ModalPanel = ({ title, description, size, onClose, children }) => {
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         onKeyDown={handleKeyDown}
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: 16 }}
-        transition={{ duration: 0.25, ease: "easeOut" }}
-        className={`relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl ${SIZES[size] || SIZES.md}`}
+        initial={{ opacity: 0, y: 40, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 24, scale: 0.98 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        className={`relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-[28px] glass-solid sm:rounded-[28px] ${SIZES[size] || SIZES.md}`}
       >
         <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4 sm:px-6">
           <div className="min-w-0">
-            <h2 id={titleId} className="text-[18px] font-display font-medium text-ink">
+            <h2 id={titleId} className="text-[18px] font-display text-ink">
               {title}
             </h2>
             {description && (

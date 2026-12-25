@@ -9,11 +9,11 @@ const StickyPurchaseBar = ({ isVisible, variant, showSize, quantity, isPending, 
       <m.div
         role="region"
         aria-label="Quick purchase"
-        initial={{ opacity: 0, y: 16 }}
+        initial={{ opacity: 0, y: 48 }}
         animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: 16 }}
-        transition={{ duration: 0.2, ease: "easeOut" }}
-        className="fixed inset-x-0 bottom-0 z-[90] border-t border-line bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_-18px_rgba(36,21,37,0.35)] backdrop-blur-md md:hidden"
+        exit={{ opacity: 0, y: 48 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-[90] rounded-[22px] glass-solid px-4 py-3 md:hidden"
       >
         <div className="flex items-center gap-3">
           <div className="min-w-0 max-w-[45%] flex-shrink-0">

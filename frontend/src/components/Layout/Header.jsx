@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { AnimatePresence, LazyMotion, domAnimation } from "framer-motion";
+import { SITE } from "../../content/site";
+import { useContent } from "../../hooks/common/useContent";
 import { FRONTEND_ROUTES } from "../../constants/frontendRoutes";
 import LogoutDialog from "../common/LogoutDialog";
 import { SHELL } from "../../constants/customerTheme";
@@ -23,6 +25,7 @@ const DRAWER_ID = "header-mobile-drawer";
 
 export const Header = () => {
   const { pathname } = useLocation();
+  const { logo, companyName } = useContent(SITE, "brand");
 
   const accessToken = useSelector((s) => s.token.accessToken);
   const user = useSelector((s) => s.auth.user);
@@ -82,17 +85,23 @@ export const Header = () => {
       )}
 
       <header
-        className={`sticky top-0 z-[100] border-b border-plum-800/7 transition-colors duration-300 ${
-          isScrolled ? "bg-[#fffdfc]/88 backdrop-blur-lg" : "bg-[#fffdfc]"
-        }`}
+        data-site-header
+        className="sticky top-0 z-[100]"
       >
-        <div className={`${SHELL} relative flex h-[72px] items-center justify-between gap-4 lg:h-[76px]`}>
+        {/* The glass is its own layer: blur on the header itself would stop the panels inside it from being frosted too */}
+        <div
+          aria-hidden="true"
+          className={`glass pointer-events-none absolute inset-x-2 inset-y-1.5 mx-auto max-w-[1580px] rounded-[22px] transition-[background-color,box-shadow] duration-500 sm:inset-x-4 ${
+            isScrolled ? "bg-white/45 shadow-[0_18px_44px_-22px_rgba(80,40,96,0.5)]" : "bg-white/0"
+          }`}
+        />
+        <div className={`${SHELL} relative flex h-[76px] items-center justify-between gap-4 lg:h-[82px]`}>
           <Link
             to={isLoggedIn ? FRONTEND_ROUTES.HOME : FRONTEND_ROUTES.LANDING}
-            aria-label="Care N Safe home"
+            aria-label={`${companyName} home`}
             className={`relative flex-shrink-0 rounded-xl ${FOCUS_RING}`}
           >
-            <img src="/brand/logo-mark.png" alt="Care N Safe" width={360} height={285} className="h-[52px] w-auto lg:h-[60px]" />
+            <img src={logo} alt={companyName} width={360} height={285} className="h-[50px] w-auto transition-transform duration-500 ease-glide hover:scale-105 lg:h-[56px]" />
             {CHRISTMAS && <SantaHat className="absolute -left-2.5 -top-2 h-6 w-7 -rotate-[18deg]" />}
           </Link>
 
@@ -116,7 +125,7 @@ export const Header = () => {
         </div>
       </header>
 
-      {/* Rendered outside <header>: the header's backdrop-blur would otherwise trap position:fixed */}
+      {/* Rendered outside <header>, whose stacking context would keep it under the page's own overlays */}
       <AnimatePresence>
         {isDrawerOpen && (
           <MobileDrawer

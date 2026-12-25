@@ -68,6 +68,7 @@ export const API_ROUTES = {
     },
     STORE: {
         SHIPPING: "/user/store/shipping",
+        CONTENT: "/user/store/content",
     },
     CONTACT: {
         SEND: "/user/contact",
@@ -96,6 +97,11 @@ export const API_ROUTES = {
     ADMIN_SETTINGS: {
         SHIPPING: "/admin/settings/shipping",
         NETWORK: "/admin/settings/network",
+    },
+    ADMIN_CONTENT: {
+        LIST: "/admin/content",
+        SECTION: (key) => `/admin/content/${key}`,
+        IMAGE: "/admin/content/image",
     },
     ADMIN_AUDIT: {
         LIST: "/admin/audit",

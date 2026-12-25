@@ -364,20 +364,35 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
 - **Tailwind utility classes only**, no new CSS files and no inline `style` (except existing gradients).
   Never build class names dynamically (`bg-${color}-50` isn't generated); map to full class strings.
   `tailwind.config.js` is **not** read by Tailwind v4, so don't add theme tokens there.
-- **Customer theme** (design of carensafe.com: cream pages, plum text, pink→violet accents, light only). Colours, fonts, radii and
-  shadows are `@theme` tokens in `index.css` (`cream`, `plum-*`, `ink*`, `brand-*`, `iris-*`, `blush`, `lavender`, `line`;
-  `font-display` headings, Manrope body at weight 500) plus utilities `eyebrow`, `display-lg`, `display-md`, `py-section`,
-  `text-gradient`, `bg-brand-gradient`, `bg-wellness`. Use the tokens, not hex values.
+- **Customer theme** (light only): the section layouts of the reference site (carensafe.com) with our own colours, wording and
+  pictures: cream / white / blush / lavender bands, plum-800 dark sections, small-caps line + number above headings, gradient
+  accent words, thin rules, floating glass header. Colours, fonts, radii and shadows are `@theme` tokens in `index.css` (`cream`,
+  `plum-*`, `ink*`, `brand-*`, `iris-*`, `blush`, `lavender`, `line`, `tint-280/320/350` = pack colours); use the tokens, not hex values.
+  Fonts: Bricolage Grotesque (`font-display`, weight 500), Manrope (text), Inter in the admin. Utilities: `display-lg/md`,
+  `eyebrow`, `text-gradient` / `text-gradient-light` (dark), `py-section`, `bg-brand-gradient(-soft)`, `bg-wellness`,
+  `bg-plum-gradient`, `surface` + `surface-lift` (white cards), `glass*`.
   - Page shell: `components/Layout/StorePage.jsx` (header, `LazyMotion`, `<main id="main">`, footer, scroll to top / `#hash`).
-    Title band of inner pages: `Layout/PageHero.jsx` + `Layout/Breadcrumb.jsx`. The footer shows on phones too; there is no bottom tab bar.
-  - `constants/customerTheme.js`: `CONTAINER` (1280px), `SHELL` (1600px: header, shop, heroes), `CARD_SURFACE`, buttons as variant +
-    size (`BTN_GRADIENT` / `BTN_PLUM` / `BTN_OUTLINE` / `BTN_GHOST_LIGHT` + `BTN_LG` 52px / `BTN_MD` 44px), `INPUT_BASE`,
-    `FIELD_LABEL`, `FOCUS_RING`. Pill buttons only on product cards, tabs and filters.
-  - Shared pieces in `components/common/`: `SectionHead`, `FadeIn`, `TextLink`, `EmptyCard`, `StoryHero`, `HomeSectionLink` (link to a
-    home section: `/#why` for guests, `/home#why` for members).
-  - Content lives in constants: `healthGuides.js` + `healthArticleContent.js`, `policyList.js` + `policyContent.js` (update
-    `updated` with the text), `technology.js`, `company.js`. Brand photos: `public/brand/`.
+    Openings: `common/StoryHero.jsx` (title + portrait) or `Layout/PageHero.jsx` (soft band with breadcrumb). Headings:
+    `common/SectionHead.jsx` (`number`, `eyebrow`, `title`, `accent`, `lead`, `tone="dark"`, `stacked`); photos: `common/Portrait.jsx`.
+  - `constants/customerTheme.js`: `CONTAINER` (1280px, most sections), `SHELL` (1600px: header, openings, shop), `CARD_SURFACE`,
+    buttons as variant + size (`BTN_PLUM` / `BTN_GRADIENT` / `BTN_WHITE` / `BTN_OUTLINE` / `BTN_GHOST_LIGHT` + `BTN_LG` / `BTN_MD`),
+    `INPUT_BASE`, `FIELD_LABEL`, `FOCUS_RING`.
+  - Pictures: `public/brand/people` (cut-outs), `photos`, `products`, `shop/pack-*`, `art/pad.webp`. Never use pictures or texts of
+    the reference site. `utils/picture.js` `isCutout(src)` decides between standing on a soft ground and filling a frame.
   - The Christmas extras only show with `VITE_SEASONAL_THEME=christmas`.
+- **Editable website content** (migration 014 `site_content`): every storefront text and picture has its default in `src/content/*.js`
+  (one file per page: `{ id, sections: { hero: { label, value } } }`); the admin saves overrides under `<page>.<section>`
+  and `useContent(PAGE, "section")` / `usePageContent(PAGE)` merge them over the defaults. New storefront text goes in `src/content`,
+  never in the component. Lists may be emptied and sections with a `visible` switch hidden: components must cope with both. Public
+  `GET /api/user/store/content`; admin routes under `/api/admin/content`. Links are checked server-side (no `javascript:`). Form labels
+  in checkout and account pages are still in code.
+- **Website editor** (`/admin/content`, `pages/Admin/Content/AdminContentPage.jsx`, full screen, outside `AdminDashboardLayout`): shows the real
+  site in an iframe named `EDITOR_FRAME`; only there `IS_EDITING` (`utils/siteEditor.js`) is true, `useContent` ends every text in an
+  invisible marker and every picture address in `#cms=<id>`, and `components/SiteEditor/EditorOverlay.jsx` turns clicks into edits. Render content
+  texts as plain text nodes (don't trim, compare or cut them) or they can't be edited in place. Both sides talk with `postMessage` (same
+  origin); drafts, undo and publishing live in the admin page (`hooks/Admin/SiteEditorHooks.js`, `utils/contentEdit.js`). The framed site is
+  always a guest and never touches the stored sessions. New pages / sections must be added to `content/editorPages.js`; form labels are in
+  `utils/contentForm.js`. Production needs `X-Frame-Options: SAMEORIGIN` and `frame-ancestors 'self'` (`deploy/nginx/`).
 - **Admin theme** (rendered inside `AdminDashboardLayout`): use `PageHeader`, `FormSection`, `Field`, `FieldError`, `StatusPill` from
   `components/Admin/adminUi.jsx` and the input/button classes in `components/Admin/Orders/adminOrderStyles.js`; menu entries live in
   `components/Layout/Admin/adminNav.js`. Wrapper `p-6 max-w-7xl mx-auto`, slate text,
@@ -407,7 +422,7 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
 - **No new npm packages** (either app) without asking first. Everything listed in package.json is available.
 - Before any change touching more than ~2 files, or both apps, write a short plan (files + what changes) and get confirmation.
 - After changes: frontend `npm run lint` + `npm run build`; backend `node -e "require('./src/app')"`.
-  Lint has a pre-existing baseline of 15 errors / 1 warning, so don't add new ones and report the before/after.
+  Lint has a pre-existing baseline of 7 errors / 1 warning, so don't add new ones and report the before/after.
 - Backend stays CommonJS (`require`/`module.exports`), frontend stays ESM `.jsx`/`.js`. No TypeScript files.
 - Never read, edit, print or commit `.env` files or secrets; never hardcode credentials or URLs that belong in env.
   Add new env vars to `envValidation.js` and tell the user which to set.
@@ -585,8 +600,7 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
 - `pages/Auth/AuthPage.jsx` is unused (not routed) and has lint errors. Login and Signup share `components/Auth/AuthLayout.jsx`.
 - Track My Order (`/track-order`) searches the customer's own order list (no API lookup by number), so it needs a login. Unknown URLs render `pages/NotFound/NotFoundPage.jsx` (catch-all in both route files); admin pages without an
   admin session render it too (`AdminRoute`), so the admin area isn't advertised. Only `/admin/login` stays reachable. Only `/home` is lazy-loaded.
-- `index.css` has unused `.glass-*`/`.btn-*`/`.input-field` classes and `.Toastify__*`
-  overrides (the app uses react-hot-toast). `tailwind.config.js` is ignored by v4, autoprefixer in
+- `index.css` still has unused `.btn-*` classes. `tailwind.config.js` is ignored by v4, autoprefixer in
   `postcss.config.js` is redundant, and `App.css` is empty.
 - Admin sidebar (`w-64`, open by default) isn't mobile-friendly. `AdminHeader` shows hardcoded "System Admin"
   and its email.

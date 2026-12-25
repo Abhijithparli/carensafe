@@ -31,7 +31,7 @@ const QUICK_LINKS = [
 const StatTile = ({ icon: Icon, label, value, to }) => (
   <Link
     to={to}
-    className={`flex flex-col gap-2 rounded-card border border-line bg-white p-4 shadow-card hover:-translate-y-1 hover:shadow-card transition-all duration-200 ${FOCUS_RING}`}
+    className={`flex flex-col gap-2 rounded-card surface p-4 surface-lift ${FOCUS_RING}`}
   >
     <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-600">
       <Icon size={19} aria-hidden="true" />
@@ -46,7 +46,7 @@ const WelcomeCard = ({ profile }) => (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
       <UserAvatar user={profile} className="h-20 w-20 text-[26px] ring-4 ring-white/30" />
       <div className="min-w-0">
-        <h1 className="text-[24px] font-display font-medium leading-tight sm:text-[28px]">Hello, {profile.firstName}</h1>
+        <h1 className="text-[24px] font-display leading-tight sm:text-[28px]">Hello, {profile.firstName}</h1>
         <ul className="mt-2 flex flex-col gap-1 text-[13px] text-white/85">
           <li className="flex min-w-0 items-center gap-2">
             <Mail size={14} aria-hidden="true" className="flex-shrink-0" />

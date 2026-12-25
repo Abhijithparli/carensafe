@@ -40,7 +40,7 @@ const StorePage = ({ children }) => {
   }, [hash, pathname]);
 
   return (
-    <div className={`flex min-h-screen flex-col font-sans ${PAGE_BACKGROUND}`}>
+    <div className={`relative isolate flex min-h-screen flex-col font-sans ${PAGE_BACKGROUND}`}>
       <Header />
       <LazyMotion features={domAnimation} strict>
         <MotionConfig reducedMotion="user">

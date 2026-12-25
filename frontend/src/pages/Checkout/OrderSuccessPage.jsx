@@ -2,6 +2,7 @@ import { useId, useLayoutEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { LazyMotion, MotionConfig, domAnimation, m } from "framer-motion";
 import { Check, Loader2, MapPin, Package, Wallet } from "lucide-react";
+import Aurora from "../../components/Layout/Aurora";
 import Header from "../../components/Layout/Header";
 import Footer from "../../components/Layout/Footer";
 import SectionError from "../../components/Home/SectionError";
@@ -69,8 +70,8 @@ const OrderSuccessPage = () => {
           </m.span>
         </m.span>
 
-        <h1 id={headingId} className="mt-6 text-[28px] font-display font-medium leading-tight text-ink sm:text-[34px]">
-          Order <span className="text-gradient">placed</span>
+        <h1 id={headingId} className="mt-6 text-[28px] font-display leading-tight text-ink sm:text-[34px]">
+          Order <span className="text-brand-500">placed</span>
         </h1>
         <p className="mt-2 text-[14px] text-ink-soft">
           {order.orderStatus === "pending_payment"
@@ -79,7 +80,7 @@ const OrderSuccessPage = () => {
         </p>
         <p className="mt-3 break-all rounded-full bg-brand-50 px-4 py-1.5 text-[13px] font-bold text-brand-600">{order.orderNumber}</p>
 
-        <div className="mt-8 w-full rounded-card border border-line bg-white p-4 text-left shadow-card sm:p-6">
+        <div className="mt-8 w-full rounded-card surface p-4 text-left sm:p-6">
           <h2 className="flex items-center gap-2 text-[16px] font-semibold text-ink">
             <Package size={18} aria-hidden="true" className="text-brand-600" />
             Order summary
@@ -127,7 +128,7 @@ const OrderSuccessPage = () => {
         <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
           <Link
             to={FRONTEND_ROUTES.SHOP}
-            className={`inline-flex h-13 items-center justify-center rounded-btn px-7 text-base font-semibold text-white ${BRAND_GRADIENT} shadow-glow hover:opacity-95 hover:shadow-glow-iris transition-all ${FOCUS_RING}`}
+            className={`inline-flex h-13 items-center justify-center rounded-btn px-7 text-base font-semibold text-white ${BRAND_GRADIENT} hover:opacity-95 transition-all ${FOCUS_RING}`}
           >
             Continue Shopping
           </Link>
@@ -143,7 +144,8 @@ const OrderSuccessPage = () => {
   }
 
   return (
-    <div className={`min-h-screen flex flex-col font-sans ${PAGE_BACKGROUND}`}>
+    <div className={`relative isolate min-h-screen flex flex-col font-sans ${PAGE_BACKGROUND}`}>
+      <Aurora />
       <Header />
       <LazyMotion features={domAnimation} strict>
         <MotionConfig reducedMotion="user">

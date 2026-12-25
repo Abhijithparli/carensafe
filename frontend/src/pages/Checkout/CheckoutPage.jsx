@@ -3,6 +3,7 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { LazyMotion, MotionConfig, domAnimation, m } from "framer-motion";
 import toast from "react-hot-toast";
 import { ChevronDown, Loader2 } from "lucide-react";
+import Aurora from "../../components/Layout/Aurora";
 import Header from "../../components/Layout/Header";
 import Footer from "../../components/Layout/Footer";
 import SectionError from "../../components/Home/SectionError";
@@ -189,7 +190,8 @@ const CheckoutPage = () => {
   const showBar = cartQuery.isSuccess && items.length > 0;
 
   return (
-    <div className={`min-h-screen flex flex-col font-sans ${PAGE_BACKGROUND}`}>
+    <div className={`relative isolate min-h-screen flex flex-col font-sans ${PAGE_BACKGROUND}`}>
+      <Aurora />
       <Header />
 
       <LazyMotion features={domAnimation} strict>

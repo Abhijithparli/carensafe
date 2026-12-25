@@ -103,7 +103,7 @@ const OtpModal = ({ isOpen, onClose, email }) => {
                         <ShieldCheck className="text-brand-600" size={28} />
                     </div>
                     
-                    <h3 className="text-2xl font-display font-medium text-ink mb-2 text-center">Verify Your Email</h3>
+                    <h3 className="text-2xl font-display text-ink mb-2 text-center">Verify Your Email</h3>
                     <p className="text-[13.5px] text-ink-soft text-center mb-8">
                         We sent a 6-digit code to <span className="font-semibold text-ink">{email}</span>
                     </p>

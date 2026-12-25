@@ -18,10 +18,10 @@ const SWIPE_MIN_PX = 40;
 const ZOOM_ORIGIN = "origin-[var(--zoom-x)_var(--zoom-y)]";
 const ZOOMED = "scale-[1.6]";
 
-const IMAGE_BACKGROUND = "bg-gradient-to-br from-[#fff4f8] via-[#fbe6f1] to-[#f4eefb]";
-const IMAGE_FIT = "absolute inset-0 h-full w-full object-contain p-6 mix-blend-multiply sm:p-10";
+const IMAGE_BACKGROUND = "bg-iris-100";
+const IMAGE_FIT = "absolute inset-0 h-full w-full object-cover";
 
-const NAV_BUTTON = `absolute top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-white/90 text-ink shadow-[0_6px_18px_rgba(36,21,37,0.12)] backdrop-blur-sm hover:text-brand-600 transition-all lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100 ${FOCUS_RING}`;
+const NAV_BUTTON = `absolute top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full glass text-ink hover:text-brand-600 transition-all lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100 ${FOCUS_RING}`;
 
 const mainImageProps = (url) => ({
   src: cloudinaryUrl(url, MAIN_WIDTH),
@@ -111,11 +111,12 @@ const ProductGallery = ({ images, name, variantId, preloadUrls = [] }) => {
   return (
     <div>
       <div
+        data-photo-morph
         onPointerMove={handlePointerMove}
         onPointerLeave={() => setIsZooming(false)}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className={`group relative aspect-square w-full touch-pan-y overflow-hidden rounded-panel border border-line [--zoom-x:50%] [--zoom-y:50%] ${IMAGE_BACKGROUND} ${
+        className={`group relative aspect-square w-full touch-pan-y overflow-hidden rounded-panel [view-transition-name:product-image] [--zoom-x:50%] [--zoom-y:50%] ${IMAGE_BACKGROUND} ${
           hasShownImage ? "cursor-zoom-in" : ""
         }`}
       >
@@ -237,7 +238,7 @@ const ProductGallery = ({ images, name, variantId, preloadUrls = [] }) => {
                     width={THUMB_WIDTH}
                     height={THUMB_WIDTH}
                     decoding="async"
-                    className="h-full w-full object-contain p-1.5 mix-blend-multiply"
+                    className="h-full w-full object-cover"
                   />
                 </button>
               </li>

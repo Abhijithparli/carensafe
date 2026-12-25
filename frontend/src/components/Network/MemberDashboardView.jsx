@@ -13,7 +13,7 @@ import { SERIES_COLORS, formatCompactPrice, formatMoney, formatRange } from "../
 import { formatPaise } from "../../utils/wallet";
 import { formatDate } from "../../utils/date";
 
-const CARD = "rounded-card border border-line bg-white shadow-card";
+const CARD = "rounded-card surface";
 const PANEL_LINK = `inline-flex min-h-10 items-center gap-1 rounded-btn px-2 text-[13px] font-semibold text-brand-600 hover:text-brand-700 ${FOCUS_RING}`;
 
 const PERIODS = [
@@ -46,7 +46,7 @@ const Hero = ({ me, sponsor, lifetime, words, viewer }) => (
       <div className="flex min-w-0 items-center gap-4 sm:gap-5">
         <UserAvatar user={me} className="h-16 w-16 text-[22px] ring-4 ring-white/30 sm:h-20 sm:w-20 sm:text-[26px]" />
         <div className="min-w-0">
-          <h1 className="text-[22px] font-display font-medium leading-tight sm:text-[28px]">{viewer ? fullName(me) : `Hello, ${me.firstName}`}</h1>
+          <h1 className="text-[22px] font-display leading-tight sm:text-[28px]">{viewer ? fullName(me) : `Hello, ${me.firstName}`}</h1>
           <p className="mt-1.5 flex flex-wrap gap-1.5">
             <span className="rounded-full bg-white/20 px-3 py-1 text-[12px] font-bold">{me.role.name}</span>
             {viewer && <span className="rounded-full bg-white/20 px-3 py-1 text-[12px] font-bold">Level {viewer.level} in your team</span>}
@@ -202,7 +202,7 @@ const MemberDashboardView = ({ data, period, onPeriodChange, isFetching, onRefre
       {/* Period */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-[18px] font-display font-medium text-ink">{w.numbers}</h2>
+          <h2 className="text-[18px] font-display text-ink">{w.numbers}</h2>
           <p className="text-[12.5px] text-ink-soft">
             {formatRange(data.range)} · compared with {formatRange(data.previousRange)}
           </p>

@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { m } from "framer-motion";
-import PageHero from "../../components/Layout/PageHero";
+import Breadcrumb from "../../components/Layout/Breadcrumb";
 import StorePage from "../../components/Layout/StorePage";
 import SectionError from "../../components/Home/SectionError";
 import ProductGallery from "../../components/ProductDetail/ProductGallery";
@@ -14,7 +14,7 @@ import ProductNotFound from "../../components/ProductDetail/ProductNotFound";
 import { useGetProductById } from "../../hooks/Products/ProductHooks";
 import { useCartActions } from "../../hooks/Cart/CartHooks";
 import { FRONTEND_ROUTES } from "../../constants/frontendRoutes";
-import { CONTAINER } from "../../constants/customerTheme";
+import { SHELL } from "../../constants/customerTheme";
 import { MAX_ORDER_QUANTITY, cleanName, isPadProduct, productTitle } from "../../utils/product";
 import { usePageTitle } from "../../hooks/common/usePageTitle";
 
@@ -52,8 +52,9 @@ const ProductDetailPage = () => {
   // Sticky bar shows once the main purchase buttons have scrolled up out of view
   const actionsRef = useCallback((node) => {
     if (!node) return undefined;
-    const observer = new IntersectionObserver(([entry]) => {
-      setShowStickyBar(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+    // The margin counts "still below the screen" as in view, so a fast jump past the buttons is noticed too
+    const observer = new IntersectionObserver(([entry]) => setShowStickyBar(!entry.isIntersecting), {
+      rootMargin: "0px 0px 100000px 0px",
     });
     observer.observe(node);
     return () => {
@@ -85,15 +86,15 @@ const ProductDetailPage = () => {
   let content;
   if (isLoading) {
     content = (
-      <div className={`${CONTAINER} pt-6 pb-16`}>
+      <div className={`${SHELL} pt-6 pb-16`}>
         <ProductDetailSkeleton />
       </div>
     );
   } else if (isLoaded) {
     content = (
       <>
-        <PageHero title={title} crumbs={[{ label: "Shop", to: FRONTEND_ROUTES.SHOP }, { label: productName }]} />
-        <div className={`${CONTAINER} py-10 sm:py-14`}>
+        <div className={`${SHELL} pb-10 pt-5 sm:pb-14`}>
+          <Breadcrumb items={[{ label: "Shop", to: FRONTEND_ROUTES.SHOP }, { label: productName }]} className="mb-6" />
           <m.section
             aria-label={title}
             initial={{ opacity: 0, y: 12 }}
@@ -131,13 +132,13 @@ const ProductDetailPage = () => {
     );
   } else if (isError && !NOT_FOUND_STATUSES.includes(error?.response?.status)) {
     content = (
-      <div className={`${CONTAINER} pt-10 pb-16`}>
+      <div className={`${SHELL} pt-10 pb-16`}>
         <SectionError message="We couldn't load this product." onRetry={refetch} isRetrying={isFetching} />
       </div>
     );
   } else {
     content = (
-      <div className={`${CONTAINER} pt-10 pb-16`}>
+      <div className={`${SHELL} pt-10 pb-16`}>
         <ProductNotFound />
       </div>
     );

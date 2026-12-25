@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
-import { PackageSearch } from "lucide-react";
 import StorePage from "../../components/Layout/StorePage";
-import Breadcrumb from "../../components/Layout/Breadcrumb";
+import PageHero from "../../components/Layout/PageHero";
 import ProductCard from "../../components/Products/ProductCard";
 import ProductCardSkeleton from "../../components/Products/ProductCardSkeleton";
 import SectionError from "../../components/Home/SectionError";
@@ -13,6 +12,8 @@ import ActiveFilters from "../../components/Shop/ActiveFilters";
 import ShopPagination from "../../components/Shop/ShopPagination";
 import ShopGuide from "../../components/Shop/ShopGuide";
 import DeliveryOfferStrip from "../../components/common/DeliveryOfferStrip";
+import { usePageContent } from "../../hooks/common/useContent";
+import { SHOP } from "../../content/shop";
 import { useGetProductFilters, useGetProducts, usePrefetchProducts } from "../../hooks/Products/ProductHooks";
 import { useShopParams } from "../../hooks/Shop/ShopHooks";
 import { BTN_MD, BTN_OUTLINE, SHELL } from "../../constants/customerTheme";
@@ -22,20 +23,19 @@ import { usePageTitle } from "../../hooks/common/usePageTitle";
 const SKELETON_COUNT = 8;
 const GRID = "grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4";
 
-const EmptyState = ({ onClear }) => (
-  <div className="flex flex-col items-center rounded-card border border-line bg-white px-6 py-16 text-center">
-    <span className="grid h-14 w-14 place-items-center rounded-full bg-brand-50 text-brand-500">
-      <PackageSearch aria-hidden="true" className="h-6 w-6" />
-    </span>
-    <p className="mt-6 font-display text-2xl text-ink">No products match your filters</p>
-    <p className="mt-2 max-w-sm text-ink-soft">Try another size or price range, or clear the filters to see everything.</p>
+const EmptyState = ({ title, text, button, image, onClear }) => (
+  <div className="flex flex-col items-center rounded-card surface px-6 py-12 text-center">
+    <img src={image} alt="" width={720} height={720} className="h-36 w-44 object-contain" />
+    <p className="mt-6 font-display text-2xl text-ink">{title}</p>
+    <p className="mt-2 max-w-sm text-ink-soft">{text}</p>
     <button type="button" onClick={onClear} className={`${BTN_OUTLINE} ${BTN_MD} mt-7`}>
-      Clear filters
+      {button}
     </button>
   </div>
 );
 
 const ShopPage = () => {
+  const { hero, empty } = usePageContent(SHOP);
   const gridTopRef = useRef(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const { filters, apiParams, updateFilters, clearFilters } = useShopParams();
@@ -96,13 +96,17 @@ const ShopPage = () => {
   } else if (isError) {
     content = <SectionError onRetry={refetch} isRetrying={isFetching} />;
   } else if (items.length === 0) {
-    content = <EmptyState onClear={clearFilters} />;
+    content = <EmptyState {...empty} onClear={clearFilters} />;
   } else {
     content = (
       <>
         <ul className={`${GRID} transition-opacity duration-200 ${isPlaceholderData ? "opacity-60" : "opacity-100"}`}>
-          {items.map((item) => (
-            <li key={`${item._id}-${item.defaultVariant._id}`}>
+          {items.map((item, index) => (
+            <li
+              key={`${item._id}-${item.defaultVariant._id}`}
+              style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
+              className="animate-rise"
+            >
               <ProductCard item={item} />
             </li>
           ))}
@@ -116,17 +120,7 @@ const ShopPage = () => {
 
   return (
     <StorePage>
-      <section className="relative overflow-hidden border-b border-plum-800/7 bg-shop-hero">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-brand-200/25 blur-3xl" />
-        <div className={`${SHELL} relative flex min-h-[228px] flex-col justify-center py-11 sm:min-h-[248px] sm:py-12`}>
-          <Breadcrumb items={[{ label: "Shop" }]} />
-          <p className="eyebrow mt-5 text-ink-soft">Shop Care N Safe</p>
-          <h1 className="mt-2.5 font-display text-[clamp(2rem,4.2vw,3.25rem)] leading-[1.05] text-ink">Protection made for her.</h1>
-          <p className="mt-3 max-w-xl text-[0.9375rem] text-ink-soft sm:text-base">
-            Find the comfort and protection that fits your everyday needs.
-          </p>
-        </div>
-      </section>
+      <PageHero eyebrow={hero.eyebrow} title={hero.title} lead={hero.text} crumbs={[{ label: "Shop" }]} />
 
       <CategoryTabs options={filterOptions} category={filters.category} combo={filters.combo} onChange={updateFilters} />
 
@@ -143,7 +137,7 @@ const ShopPage = () => {
           onOpenFilters={() => setIsDrawerOpen(true)}
         />
         <ActiveFilters filters={filters} categoryLabels={categoryLabels} onRemove={updateFilters} onClearAll={clearFilters} />
-        <div ref={gridTopRef} className="scroll-mt-24 pt-2">
+        <div ref={gridTopRef} className="scroll-mt-28 pt-2">
           {content}
         </div>
       </section>

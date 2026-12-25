@@ -4,11 +4,12 @@
 /* Tailwind CSS v4 — single import replaces the old @import "tailwindcss/base|components|utilities" */
 @import "tailwindcss";
 
-/* Customer theme (carensafe.com look): cream pages, plum ink, rose → violet gradient. The admin panel keeps its own
-   slate / indigo classes. `iris` is the brand violet (Tailwind's own `violet` is left alone for the admin). */
+/* Customer theme: lilac-white pages, the deep violet of our packs as ink and dark sections, pink → violet gradient for the
+   second line of a heading. The admin panel keeps its own slate / indigo classes. `iris` is the brand violet (Tailwind's own
+   `violet` is left alone for the admin). */
 @theme {
-  --font-sans: "Manrope", "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque", "Archivo", system-ui, sans-serif;
+  --font-sans: "Manrope", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Manrope", system-ui, sans-serif;
 
   --color-brand-50: #fff1f7;
   --color-brand-100: #fde0ee;
@@ -25,27 +26,40 @@
   --color-iris-500: #9a6de8;
   --color-iris-600: #8452d4;
   --color-iris-700: #6c3fb2;
-  --color-plum-700: #2f1c33;
-  --color-plum-800: #241525;
-  --color-plum-900: #170d18;
-  --color-cream: #fff9f7;
-  --color-blush: #f9d8e9;
-  --color-lavender: #f1ecf8;
-  --color-ink: #241525;
-  --color-ink-soft: #6a5a6e;
-  --color-ink-faint: #8b7d8f;
-  --color-line: #efe6f0;
+  --color-plum-700: #3d2675;
+  --color-plum-800: #2a1657;
+  --color-plum-900: #190c38;
+  --color-cream: #fcf9ff;
+  --color-blush: #fbd9ea;
+  --color-lavender: #f0eafc;
+  --color-ink: #26164a;
+  --color-ink-soft: #61557c;
+  --color-ink-faint: #847a9c;
+  --color-line: #eae3f6;
+  /* Soft tints of the three pack colours, one per pad length */
+  --color-tint-280: #ffd6a6;
+  --color-tint-320: #fbbedb;
+  --color-tint-350: #a9dfeb;
+
+  /* Long, soft landing used by every customer animation */
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
 
   --radius-btn: 12px;
   --radius-card: 24px;
   --radius-panel: 32px;
-  --shadow-card: 0 1px 2px rgba(36, 21, 37, 0.04), 0 8px 24px -8px rgba(36, 21, 37, 0.1);
-  --shadow-soft: 0 4px 24px -8px rgba(36, 21, 37, 0.12);
+  --shadow-card: 0 1px 2px rgba(42, 22, 87, 0.04), 0 8px 24px -8px rgba(42, 22, 87, 0.1);
+  --shadow-soft: 0 12px 32px -16px rgba(42, 15, 110, 0.35);
   --shadow-glow: 0 8px 40px -12px rgba(233, 79, 155, 0.35);
   --shadow-glow-iris: 0 8px 40px -12px rgba(154, 109, 232, 0.45);
 
   /* `animate-toast-progress`: the toast's time-left bar (AppToast sets the length) */
   --animate-toast-progress: toast-progress 3s linear forwards;
+  /* Moving strip on the home page: the list is rendered twice, so half its width is one full turn */
+  --animate-marquee: marquee 38s linear infinite;
+
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
 
   @keyframes toast-progress {
     from { transform: scaleX(1); }
@@ -153,12 +167,22 @@ body {
 @utility bg-brand-gradient {
   background-image: linear-gradient(135deg, #e94f9b 0%, #9a6de8 100%);
 }
+/* Colour fields with white text: the brand gradient a step deeper, so small text stays readable */
+@utility bg-field-pink {
+  background-image: linear-gradient(115deg, #cc2f7d 0%, #a83fae 52%, #7a49cf 100%);
+}
+@utility bg-field-blush {
+  background-image: linear-gradient(115deg, #f0e7ff 0%, #fddcec 50%, #d6c2fb 100%);
+}
 @utility bg-brand-gradient-soft {
-  background-image: linear-gradient(135deg, #f9d8e9 0%, #f1ecf8 100%);
+  background-image: linear-gradient(135deg, #fbd9ea 0%, #f0eafc 100%);
 }
 /* Title band on top of inner pages (PageHero) */
 @utility bg-wellness {
-  background-image: linear-gradient(135deg, #fff9f7 0%, #f9d8e9 50%, #f1ecf8 100%);
+  background-image: linear-gradient(118deg, #fcf9ff 0%, #fdeaf4 46%, #efe8fd 100%);
+}
+@utility bg-plum-gradient {
+  background-image: linear-gradient(150deg, #2a1657 0%, #45298a 60%, #2a1657 100%);
 }
 @utility text-gradient {
   color: transparent;
@@ -167,7 +191,7 @@ body {
 }
 @utility text-gradient-light {
   color: transparent;
-  background-image: linear-gradient(100deg, #f27ab5 0%, #b998f0 100%);
+  background-image: linear-gradient(100deg, #f58cc0 0%, #c4a8f5 100%);
   background-clip: text;
 }
 @utility eyebrow {
@@ -188,10 +212,9 @@ body {
   }
   @media (width >= 64rem) {
     font-size: 3rem;
-    line-height: 1;
+    line-height: 1.02;
   }
 }
-
 @utility display-md {
   font-family: var(--font-display);
   font-weight: 500;
@@ -212,11 +235,182 @@ body {
     padding-block: 7rem;
   }
 }
-@utility bg-shop-hero {
-  background-image: linear-gradient(118deg, #fff9f7 0%, #fdeef5 44%, #f4eefb 100%);
+
+/* ─── Glass look ─────────────────────────────────────────────────────────── */
+/* Only over pictures and colour fields, where there is something to see through it */
+/* Frosted glass: floating bars, menus, chips over photos. Blurs what is behind it, so keep it for small or few elements */
+@utility glass {
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.52) 100%);
+  backdrop-filter: blur(18px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 12px 36px -18px rgba(42, 15, 110, 0.28);
 }
-@utility bg-plum-gradient {
-  background-image: linear-gradient(150deg, #241525 0%, #3e2843 60%, #241525 100%);
+/* Denser glass for anything with a lot of text on it: menus, dialogs, drawers */
+@utility glass-solid {
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  background-color: rgba(255, 252, 253, 0.88);
+  backdrop-filter: blur(26px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 28px 70px -24px rgba(42, 15, 110, 0.42);
+}
+/* On plum sections */
+@utility glass-dark {
+  border: 1px solid rgba(255, 249, 247, 0.14);
+  background-image: linear-gradient(135deg, rgba(255, 249, 247, 0.13) 0%, rgba(255, 249, 247, 0.04) 100%);
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+/* Cards: white with a thin outline and a soft shadow */
+@utility surface {
+  border: 1px solid var(--color-line);
+  background-color: #fff;
+  box-shadow: var(--shadow-card);
+}
+/* Clickable card */
+@utility surface-lift {
+  transition: transform 0.45s var(--ease-glide), box-shadow 0.45s var(--ease-glide);
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 40px -18px rgba(42, 22, 87, 0.28);
+    }
+  }
+}
+/* A streak of light crosses the button on hover */
+@utility sheen {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block: -20%;
+    left: 0;
+    width: 40%;
+    pointer-events: none;
+    background-image: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+    transform: translateX(-130%) skewX(-18deg);
+  }
+  @media (hover: hover) {
+    &:hover::after {
+      transform: translateX(290%) skewX(-18deg);
+      transition: transform 0.8s var(--ease-glide);
+    }
+  }
+}
+@utility shimmer {
+  background-image: linear-gradient(100deg, rgba(241, 236, 248, 0.9) 30%, rgba(255, 255, 255, 0.95) 50%, rgba(249, 216, 233, 0.55) 70%);
+  background-size: 220% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+/* Enters once when mounted; set animationDelay for a staggered list */
+@utility animate-rise {
+  animation: rise 0.7s var(--ease-glide) backwards;
+}
+@utility animate-float {
+  animation: float 7s ease-in-out infinite;
+}
+@utility animate-badge-pop {
+  animation: badge-pop 0.5s var(--ease-glide);
+}
+/* The hero's photo is pushed towards the visitor, once */
+@utility animate-reach {
+  transform-origin: 100% 100%;
+  animation: reach 1.1s var(--ease-glide) backwards 0.1s;
+}
+/* Photo settles from slightly zoomed in while it scrolls into view (needs a parent with overflow-hidden) */
+@utility photo-settle {
+  @supports (animation-timeline: view()) {
+    animation: photo-settle linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 55%;
+  }
+}
+
+@keyframes shimmer {
+  from { background-position: 120% 0; }
+  to   { background-position: -100% 0; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(28px) scale(0.975); }
+}
+@keyframes reach {
+  from { opacity: 0; transform: translateX(14%) scale(0.78); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-12px) rotate(-0.8deg); }
+}
+@keyframes badge-pop {
+  0%   { transform: scale(0.4); }
+  55%  { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+@keyframes photo-settle {
+  from { scale: 1.16; }
+  to   { scale: 1; }
+}
+
+/* Page changes (hooks/common/useSmoothLocation.js): the old page fades, the new one glides up, the header stays put
+   and a clicked product photo travels to its place on the product page */
+@keyframes page-out {
+  to { opacity: 0; }
+}
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(18px); }
+}
+/* Named only while pages change: a permanent name would stop the header's glass from blurring the page behind it */
+[data-page-change] [data-site-header] {
+  view-transition-name: site-header;
+}
+::view-transition-old(root) {
+  animation: page-out 0.18s ease-out both;
+}
+::view-transition-new(root) {
+  animation: page-in 0.42s var(--ease-glide) both;
+}
+::view-transition-group(site-header) {
+  z-index: 2;
+}
+::view-transition-group(product-image) {
+  z-index: 1;
+  animation-duration: 0.5s;
+  animation-timing-function: var(--ease-glide);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-rise,
+  .animate-reach,
+  .animate-badge-pop,
+  .animate-fade-in,
+  .photo-settle,
+  .shimmer {
+    animation: none;
+  }
+  .sheen::after {
+    display: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+/* No blur wanted or possible: solid surfaces instead */
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-solid {
+    background: #fff;
+    backdrop-filter: none;
+  }
+  .glass-dark {
+    background: var(--color-plum-700);
+    backdrop-filter: none;
+  }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .glass,
+  .glass-solid {
+    background-color: rgba(255, 252, 253, 0.94);
+  }
 }
 
 /* ─── Glassmorphism Components ───────────────────────────────────────────── */
@@ -335,7 +529,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(154, 109, 232, 0.35);
+  background: rgba(98, 51, 196, 0.35);
   border-radius: 3px;
 }
 

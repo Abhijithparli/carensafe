@@ -58,10 +58,10 @@ const CheckoutSummary = ({ items, totals, split, canPlaceOrder, isPlacing, onPla
   return (
     <section
       aria-labelledby={headingId}
-      className="rounded-card border border-line bg-white p-4 shadow-card sm:p-6"
+      className="rounded-card surface p-4 sm:p-6"
     >
       <div className="flex items-center justify-between gap-3">
-        <h2 id={headingId} className="text-[17px] font-display font-medium text-ink">
+        <h2 id={headingId} className="text-[17px] font-display text-ink">
           Order Summary
         </h2>
         <Link
@@ -149,7 +149,7 @@ export const PlaceOrderButton = ({ canPlaceOrder, isPlacing, onPlaceOrder, label
     type="button"
     onClick={onPlaceOrder}
     disabled={!canPlaceOrder || isPlacing}
-    className={`inline-flex h-13 items-center justify-center gap-2 rounded-btn px-6 text-base font-semibold text-white ${BRAND_GRADIENT} shadow-glow hover:opacity-95 hover:shadow-glow-iris active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none transition-all duration-200 ${FOCUS_RING} ${className}`}
+    className={`inline-flex h-13 items-center justify-center gap-2 rounded-btn px-6 text-base font-semibold text-white ${BRAND_GRADIENT} hover:opacity-95 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none transition-all duration-200 ${FOCUS_RING} ${className}`}
   >
     {isPlacing ? <Loader2 size={18} aria-hidden="true" className="animate-spin" /> : <Lock size={16} aria-hidden="true" />}
     {isPlacing ? busyLabel : label}

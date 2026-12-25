@@ -7,7 +7,7 @@ import { getErrorMessage } from "../../utils/errorMessage";
 import { REFERRAL_CODE_PATTERN, normalizeReferralCode, referralLink } from "../../utils/referral";
 import ReferralQrModal from "./ReferralQrModal";
 
-const CARD = "rounded-card border border-line bg-white shadow-card";
+const CARD = "rounded-card surface";
 
 const REASONS = {
   no_referral_role: "Referrals aren't open yet.",

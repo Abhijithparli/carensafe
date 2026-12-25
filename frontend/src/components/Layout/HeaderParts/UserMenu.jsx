@@ -62,11 +62,11 @@ const UserMenu = ({ user, onLogout }) => {
         {isOpen && (
           <m.div
             id={menuId}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="absolute right-0 top-full mt-2 w-64 rounded-2xl bg-white border border-line shadow-[0_16px_40px_-12px_rgba(36,21,37,0.25)] p-2 z-50"
+            initial={{ opacity: 0, y: -10, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.96 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute right-0 top-full mt-2 w-64 origin-top-right rounded-card glass-solid p-2 z-50"
           >
             <div className="px-3 py-2.5 mb-1 rounded-xl bg-gradient-to-br from-lavender to-brand-50">
               <p className="text-[13.5px] font-bold text-ink truncate">{fullName}</p>

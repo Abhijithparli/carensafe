@@ -7,11 +7,11 @@ import LayersSection from "./LayersSection";
 import RealLifeSection from "./RealLifeSection";
 import ResponsibilitySection from "./ResponsibilitySection";
 import ReviewsSection from "./ReviewsSection";
-import StartSection from "./StartSection";
+import { FaqSection, StartSection } from "./StartSection";
 import TechnologySection from "./TechnologySection";
 import WhySection from "./WhySection";
 
-// The home page, shared by the guest landing page ("/") and the member home ("/home")
+// The home page, shared by the guest landing page ("/") and the member home ("/home"). Texts and pictures: content/home.js
 const HomeSections = () => (
   <>
     <HomeHero />
@@ -25,6 +25,7 @@ const HomeSections = () => (
     <ResponsibilitySection />
     <HealthSection />
     <CommitmentSection />
+    <FaqSection />
     <StartSection />
   </>
 );

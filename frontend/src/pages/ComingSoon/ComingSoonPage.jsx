@@ -2,6 +2,7 @@ import { useId } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { LazyMotion, MotionConfig, domAnimation, m } from "framer-motion";
 import { ArrowRight, CreditCard, Gift, Sparkles } from "lucide-react";
+import Aurora from "../../components/Layout/Aurora";
 import Header from "../../components/Layout/Header";
 import Footer from "../../components/Layout/Footer";
 import { FRONTEND_ROUTES } from "../../constants/frontendRoutes";
@@ -24,7 +25,8 @@ const ComingSoonPage = () => {
   usePageTitle(title);
 
   return (
-    <div className={`min-h-screen flex flex-col font-sans ${PAGE_BACKGROUND}`}>
+    <div className={`relative isolate min-h-screen flex flex-col font-sans ${PAGE_BACKGROUND}`}>
+      <Aurora />
       <Header />
 
       <LazyMotion features={domAnimation} strict>
@@ -35,7 +37,7 @@ const ComingSoonPage = () => {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.25, ease: "easeOut" }}
-              className="mx-auto flex max-w-[560px] flex-col items-center rounded-card border border-line bg-white px-6 py-12 text-center shadow-card sm:px-10"
+              className="mx-auto flex max-w-[560px] flex-col items-center rounded-card surface px-6 py-12 text-center sm:px-10"
             >
               <span className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-brand-50 text-brand-600">
                 <Icon size={34} strokeWidth={1.8} aria-hidden="true" />
@@ -45,9 +47,9 @@ const ComingSoonPage = () => {
               </span>
               <h1
                 id={headingId}
-                className="mt-3 text-[26px] font-display font-medium leading-tight text-ink sm:text-[32px]"
+                className="mt-3 text-[26px] font-display leading-tight text-ink sm:text-[32px]"
               >
-                {title} is <span className="text-gradient">almost here</span>
+                {title} is <span className="text-brand-500">almost here</span>
               </h1>
               <p className="mt-2 max-w-[400px] text-[14px] leading-relaxed text-ink-soft">
                 We're putting the finishing touches on this page. In the meantime, explore our organic range.

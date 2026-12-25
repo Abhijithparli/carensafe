@@ -11,6 +11,8 @@ import {
   FOCUS_RING,
   resolveNavPath,
 } from "./navConfig";
+import { SITE } from "../../../content/site";
+import { useContent } from "../../../hooks/common/useContent";
 import UserAvatar from "../../common/UserAvatar";
 import { useWalletBalance } from "../../../hooks/Wallet/WalletHooks";
 import { formatPaise } from "../../../utils/wallet";
@@ -23,6 +25,8 @@ const SectionTitle = ({ children }) => (
 );
 
 const MobileDrawer = ({ id, isLoggedIn, user, onClose, onLogout }) => {
+  const names = useContent(SITE, "menu");
+  const { logo, companyName } = useContent(SITE, "brand");
   const { data: walletBalance } = useWalletBalance();
   const [query, setQuery] = useState("");
   const closeButtonRef = useRef(null);
@@ -66,7 +70,7 @@ const MobileDrawer = ({ id, isLoggedIn, user, onClose, onLogout }) => {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
-        className="fixed inset-0 z-[150] bg-plum-800/40 backdrop-blur-sm xl:hidden"
+        className="fixed inset-0 z-[150] bg-plum-800/30 backdrop-blur-[3px] xl:hidden"
       />
 
       <m.aside
@@ -74,14 +78,14 @@ const MobileDrawer = ({ id, isLoggedIn, user, onClose, onLogout }) => {
         role="dialog"
         aria-modal="true"
         aria-label="Menu"
-        initial={{ x: "100%" }}
+        initial={{ x: "110%" }}
         animate={{ x: 0 }}
-        exit={{ x: "100%" }}
-        transition={{ type: "tween", duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
-        className="fixed inset-y-0 right-0 z-[160] w-[86%] max-w-[360px] bg-cream shadow-2xl flex flex-col xl:hidden"
+        exit={{ x: "110%" }}
+        transition={{ type: "spring", stiffness: 320, damping: 34 }}
+        className="fixed inset-y-2 right-2 z-[160] flex w-[86%] max-w-[360px] flex-col overflow-hidden rounded-[28px] glass-solid xl:hidden"
       >
-        <div className="flex items-center justify-between h-16 px-5 border-b border-line bg-white">
-          <img src="/brand/logo-mark.png" alt="Care N Safe" width={360} height={285} className="h-12 w-auto" />
+        <div className="flex items-center justify-between h-16 px-5 border-b border-line">
+          <img src={logo} alt={companyName} width={360} height={285} className="h-12 w-auto" />
           <button
             ref={closeButtonRef}
             type="button"
@@ -125,7 +129,7 @@ const MobileDrawer = ({ id, isLoggedIn, user, onClose, onLogout }) => {
             <SectionTitle>Explore</SectionTitle>
             <ul className="flex flex-col gap-0.5">
               {NAV_LINKS.map((link) => (
-                <li key={link.label}>
+                <li key={link.name}>
                   <NavLink
                     to={resolveNavPath(link, isLoggedIn)}
                     onClick={onClose}
@@ -137,7 +141,7 @@ const MobileDrawer = ({ id, isLoggedIn, user, onClose, onLogout }) => {
                       }`
                     }
                   >
-                    {link.label}
+                    {names[link.name]}
                   </NavLink>
                 </li>
               ))}
@@ -189,7 +193,7 @@ const MobileDrawer = ({ id, isLoggedIn, user, onClose, onLogout }) => {
         </div>
 
         {/* Bottom bar: Logout for members, Login / Sign Up for guests */}
-        <div className="p-4 border-t border-line bg-white">
+        <div className="p-4 border-t border-line">
           {isLoggedIn ? (
             <button
               type="button"

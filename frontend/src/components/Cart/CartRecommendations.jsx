@@ -25,7 +25,6 @@ const CartRecommendations = ({ hasItems }) => {
         <div>
           <SectionHeading
             id={headingId}
-            eyebrow={hasItems ? "Pairs Well With" : "Popular Picks"}
             title="You may also like"
             description={hasItems ? "Other sizes and packs that go with your cart." : "Our newest packs, to get you started."}
           />

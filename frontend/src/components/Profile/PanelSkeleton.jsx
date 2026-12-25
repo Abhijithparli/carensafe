@@ -5,7 +5,7 @@ const PanelSkeleton = ({ lines = 3, className = "" }) => (
   <div
     role="status"
     aria-label="Loading"
-    className={`flex flex-col gap-3 rounded-2xl border border-line bg-white p-5 sm:p-6 ${className}`}
+    className={`flex flex-col gap-3 rounded-2xl surface p-5 sm:p-6 ${className}`}
   >
     <Block className="h-5 w-1/3" />
     {Array.from({ length: lines }, (_, i) => (

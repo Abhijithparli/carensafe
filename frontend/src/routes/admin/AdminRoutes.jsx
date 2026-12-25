@@ -23,6 +23,7 @@ const AdminBonusPayoutsPage = lazy(() => import("../../pages/Admin/Network/Admin
 const AdminTestResetPage = lazy(() => import("../../pages/Admin/System/AdminTestResetPage"));
 const AdminAuditLogPage = lazy(() => import("../../pages/Admin/Audit/AdminAuditLogPage"));
 const AdminSettingsPage = lazy(() => import("../../pages/Admin/Settings/AdminSettingsPage"));
+const AdminContentPage = lazy(() => import("../../pages/Admin/Content/AdminContentPage"));
 const NotFoundPage = lazy(() => import("../../pages/NotFound/NotFoundPage"));
 
 // Child paths are relative to the /admin/* mount
@@ -47,6 +48,8 @@ const AdminRoutes = () => {
 
       {/* Every admin page needs an admin session */}
       <Route element={<AdminRoute />}>
+        {/* Full screen: the website itself with editing tools around it */}
+        <Route path={toRelative(FRONTEND_ROUTES.ADMIN_CONTENT)} element={withLoader(<AdminContentPage />)} />
         <Route element={<AdminDashboardLayout />}>
           <Route path={toRelative(FRONTEND_ROUTES.ADMIN_DASHBOARD)} element={withLoader(<AdminDashboardPage />)} />
           <Route path={toRelative(FRONTEND_ROUTES.ADMIN_INSIGHTS)} element={withLoader(<AdminInsightsPage />)} />

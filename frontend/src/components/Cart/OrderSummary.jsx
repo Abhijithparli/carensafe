@@ -26,9 +26,9 @@ const OrderSummary = ({ summary, canCheckout, onCheckout, isUpdating = false }) 
     <section
       aria-labelledby={headingId}
       aria-busy={isUpdating}
-      className="rounded-card border border-line bg-white p-5 shadow-card sm:p-6"
+      className="rounded-card surface p-5 sm:p-6"
     >
-      <h2 id={headingId} className="text-[17px] font-display font-medium text-ink">
+      <h2 id={headingId} className="text-[17px] font-display text-ink">
         Order Summary
       </h2>
 
@@ -61,7 +61,7 @@ const OrderSummary = ({ summary, canCheckout, onCheckout, isUpdating = false }) 
         type="button"
         onClick={onCheckout}
         disabled={!canCheckout}
-        className={`mt-5 inline-flex h-13 w-full items-center justify-center gap-2 rounded-btn text-base font-semibold text-white ${BRAND_GRADIENT} shadow-glow hover:opacity-95 hover:shadow-glow-iris active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none transition-all duration-200 ${FOCUS_RING}`}
+        className={`mt-5 inline-flex h-13 w-full items-center justify-center gap-2 rounded-btn text-base font-semibold text-white ${BRAND_GRADIENT} hover:opacity-95 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none transition-all duration-200 ${FOCUS_RING}`}
       >
         Proceed to Checkout
         <ArrowRight size={18} aria-hidden="true" />

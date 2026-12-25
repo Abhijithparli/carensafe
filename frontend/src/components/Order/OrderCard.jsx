@@ -16,7 +16,7 @@ const OrderCard = ({ order }) => {
   const extra = order.items.length - MAX_THUMBNAILS;
 
   return (
-    <article className="rounded-card border border-line bg-white p-4 shadow-card sm:p-5">
+    <article className="rounded-card surface p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="break-all text-[14.5px] font-bold text-ink">Order #{order.orderNumber}</p>

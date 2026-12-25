@@ -7,7 +7,7 @@ import DownlineTree from "../../components/Network/DownlineTree";
 import ReferralCard from "../../components/Network/ReferralCard";
 import EarningsCard from "../../components/Network/EarningsCard";
 
-const CARD = "rounded-card border border-line bg-white shadow-card";
+const CARD = "rounded-card surface";
 
 const Stat = ({ label, value }) => (
   <div className={`${CARD} px-4 py-3`}>
@@ -54,7 +54,7 @@ const ProfileNetworkPage = () => {
   return (
     <div className="flex flex-col gap-4">
       <div className={`${CARD} p-5`}>
-        <h1 className="text-[20px] font-display font-medium text-ink">My Network</h1>
+        <h1 className="text-[20px] font-display text-ink">My Network</h1>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-brand-gradient px-3 py-1 text-[12px] font-bold text-white">{me.role.name}</span>
           {me.tags.map((tag) => (

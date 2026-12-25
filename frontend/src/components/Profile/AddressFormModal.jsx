@@ -343,7 +343,7 @@ export const AddressForm = ({ address, isFirst, onDone }) => {
       <button
         type="submit"
         disabled={mutation.isPending || stateMismatch}
-        className={`mt-1 inline-flex h-13 w-full items-center justify-center gap-2 rounded-btn text-base font-semibold text-white ${BRAND_GRADIENT} shadow-glow hover:opacity-95 hover:shadow-glow-iris disabled:cursor-not-allowed disabled:opacity-60 transition-all ${FOCUS_RING}`}
+        className={`mt-1 inline-flex h-13 w-full items-center justify-center gap-2 rounded-btn text-base font-semibold text-white ${BRAND_GRADIENT} hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60 transition-all ${FOCUS_RING}`}
       >
         {mutation.isPending && <Loader2 size={18} aria-hidden="true" className="animate-spin" />}
         {isEdit ? "Save Address" : "Add Address"}

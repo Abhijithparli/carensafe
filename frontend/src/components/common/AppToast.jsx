@@ -55,7 +55,7 @@ const AppToast = ({ t }) => {
   return (
     <div
       {...t.ariaProps}
-      className={`group relative w-full max-w-[420px] overflow-hidden rounded-2xl border border-line/80 bg-white font-sans shadow-[0_18px_40px_-14px_rgba(36,21,37,0.35)] transition-[opacity,translate,scale] duration-200 ease-out starting:-translate-y-3 starting:scale-95 starting:opacity-0 motion-reduce:transition-none ${
+      className={`group relative w-full max-w-[420px] overflow-hidden rounded-2xl border border-line/80 bg-white font-sans shadow-[0_18px_40px_-14px_rgba(38,22,74,0.35)] transition-[opacity,translate,scale] duration-200 ease-out starting:-translate-y-3 starting:scale-95 starting:opacity-0 motion-reduce:transition-none ${
         t.visible ? "translate-y-0 scale-100 opacity-100" : "-translate-y-3 scale-95 opacity-0"
       }`}
     >

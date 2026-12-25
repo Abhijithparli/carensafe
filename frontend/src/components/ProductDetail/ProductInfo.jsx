@@ -176,7 +176,7 @@ const ProductInfo = ({
         </div>
       </div>
 
-      <ul className="mt-2 grid gap-3 rounded-card border border-line bg-white/60 p-5 sm:grid-cols-3">
+      <ul className="mt-2 grid gap-3 rounded-card surface p-5 sm:grid-cols-3">
         {trustItems.map(({ icon: Icon, label }) => (
           <li key={label} className="flex items-center gap-2 text-xs text-ink-soft">
             <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-brand-500" />

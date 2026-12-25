@@ -43,6 +43,7 @@ export const FRONTEND_ROUTES = {
   ADMIN_USERS: "/admin/users",
   ADMIN_AUDIT_LOG: "/admin/audit-log",
   ADMIN_SETTINGS: "/admin/settings",
+  ADMIN_CONTENT: "/admin/content",
   ADMIN_PRODUCTS: "/admin/products",
   ADMIN_EDIT_PRODUCT: "/admin/products/:id", // build links with adminProductPath()
   ADMIN_ADD_PRODUCTS: "/admin/add-products",

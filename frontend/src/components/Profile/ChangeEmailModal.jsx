@@ -24,7 +24,7 @@ const otpSchema = z.object({
 
 const INPUT =
   "h-11 w-full rounded-xl border bg-white px-3.5 text-[14px] text-ink placeholder:text-slate-300 outline-none transition-colors focus:border-brand-500 focus:shadow-[0_0_0_3px_rgba(233,79,155,0.12)]";
-const SUBMIT = `inline-flex h-11 w-full items-center justify-center gap-2 rounded-btn text-sm font-semibold text-white ${BRAND_GRADIENT} hover:opacity-95 hover:shadow-glow-iris disabled:cursor-not-allowed disabled:opacity-60 transition-all ${FOCUS_RING}`;
+const SUBMIT = `inline-flex h-11 w-full items-center justify-center gap-2 rounded-btn text-sm font-semibold text-white ${BRAND_GRADIENT} hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60 transition-all ${FOCUS_RING}`;
 const LINK_BUTTON = `inline-flex min-h-10 items-center rounded-btn px-2 text-[13px] font-semibold text-brand-600 hover:text-brand-700 disabled:cursor-not-allowed disabled:text-ink-faint ${FOCUS_RING}`;
 
 const FieldError = ({ message }) =>

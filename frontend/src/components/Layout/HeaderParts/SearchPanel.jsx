@@ -39,11 +39,11 @@ const SearchPanel = ({ id, onClose }) => {
     <m.div
       id={id}
       ref={panelRef}
-      initial={{ opacity: 0, y: -8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
-      transition={{ duration: 0.2, ease: "easeOut" }}
-      className="absolute right-5 top-full mt-2 w-[min(92vw,560px)] rounded-card sm:right-8 lg:right-12 border border-line bg-white shadow-[0_18px_40px_-16px_rgba(36,21,37,0.3)]"
+      initial={{ opacity: 0, y: -14, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: -10, scale: 0.98 }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      className="absolute right-5 origin-top-right top-full mt-2 w-[min(92vw,560px)] rounded-card glass-solid sm:right-8 lg:right-12"
     >
       <form role="search" onSubmit={handleSubmit} className="flex items-center gap-3 p-3">
         <label htmlFor={`${id}-input`} className="sr-only">

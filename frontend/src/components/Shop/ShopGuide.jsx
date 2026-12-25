@@ -1,38 +1,31 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Layers3, Lock, Sparkles, Wind } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import ContentIcon from "../common/ContentIcon";
 import { useGetProducts } from "../../hooks/Products/ProductHooks";
+import { usePageContent } from "../../hooks/common/useContent";
+import { SHOP } from "../../content/shop";
 import { productDetailPath } from "../../constants/frontendRoutes";
 import { cleanName, formatPrice, productTitle } from "../../utils/product";
 import { FOCUS_RING, SHELL } from "../../constants/customerTheme";
-
-const BENEFITS = [
-  { icon: Layers3, title: "9-Layer Protection", text: "The same protective stack in every size we make." },
-  {
-    icon: Sparkles,
-    title: "11-in-1 Technology",
-    text: "Tea Polyphenols (Green Tea), Far Infrared Rays, Breathable 100% Hot Air Cotton and Back Sheet, Absorption up to 250 ml, Aloe Vera and Magnetic.",
-  },
-  { icon: Wind, title: "Breathable Comfort", text: "Air-circulating front and back sheets keep skin cool and dry." },
-  { icon: Lock, title: "Secure Checkout", text: "Card and UPI payments are processed securely by Razorpay." },
-];
 
 const GUIDE_SIZE = 4;
 
 // Below the product grid: "which one is right for you" list, benefits, closing call to action
 const ShopGuide = ({ onFindProducts }) => {
+  const { guide, benefits, closing } = usePageContent(SHOP);
   const { data } = useGetProducts({ category: "sanitary_pads", limit: GUIDE_SIZE, sort: "price_asc" });
   const items = data?.data || [];
 
   return (
     <>
-      {items.length > 1 && (
-        <section aria-labelledby="shop-guide-title" className="border-y border-plum-800/7 bg-cream py-14 sm:py-16">
+      {guide.visible && items.length > 1 && (
+        <section aria-labelledby="shop-guide-title" className="border-y border-plum-800/7 bg-lavender/50 py-14 sm:py-16">
           <div className={SHELL}>
             <h2 id="shop-guide-title" className="max-w-lg font-display text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.1] text-ink">
-              Not sure which one is right for you?
+              {guide.title}
             </h2>
             <p className="mt-3 max-w-md text-[0.9375rem] text-ink-soft">
-              Start with your flow. Every pack carries the same 9-layer protection - only the length and absorbency change.
+              {guide.text}
             </p>
             <ul className="mt-9 divide-y divide-plum-800/7 border-t border-plum-800/7">
               {items.map((item) => (
@@ -62,11 +55,12 @@ const ShopGuide = ({ onFindProducts }) => {
         </section>
       )}
 
-      <section aria-label="Why Care N Safe" className="border-b border-plum-800/7 py-12 sm:py-14">
+      {benefits.visible && (
+      <section aria-label="Good to know" className="border-b border-plum-800/7 py-12 sm:py-14">
         <ul className={`${SHELL} grid gap-x-8 gap-y-9 sm:grid-cols-2 lg:grid-cols-4`}>
-          {BENEFITS.map(({ icon: Icon, title, text }) => (
-            <li key={title} className="flex gap-3.5">
-              <Icon aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-brand-500" />
+          {benefits.items.map(({ icon, title, text }, index) => (
+            <li key={index} className="flex gap-3.5">
+              <ContentIcon name={icon} className="mt-0.5 h-5 w-5 shrink-0 text-brand-500" />
               <div>
                 <p className="text-[0.9375rem] font-semibold leading-snug text-ink">{title}</p>
                 <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-ink-soft">{text}</p>
@@ -75,16 +69,17 @@ const ShopGuide = ({ onFindProducts }) => {
           ))}
         </ul>
       </section>
+      )}
 
-      <section className="pt-16 sm:pt-20">
+      <section className="py-16 sm:py-20">
         <div className={`${SHELL} flex flex-col items-start gap-6 sm:flex-row sm:items-end sm:justify-between`}>
-          <h2 className="max-w-xl font-display text-[clamp(1.875rem,3.6vw,2.75rem)] leading-[1.1] text-ink">Care that fits every day.</h2>
+          <h2 className="max-w-xl font-display text-[clamp(1.875rem,3.6vw,2.75rem)] leading-[1.1] text-ink">{closing.title}</h2>
           <button
             type="button"
             onClick={onFindProducts}
             className={`group inline-flex h-12 shrink-0 items-center gap-2 rounded-btn bg-plum-800 px-7 text-sm font-semibold text-cream transition-opacity hover:opacity-90 ${FOCUS_RING}`}
           >
-            Find your Care N Safe
+            {closing.button}
             <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
           </button>
         </div>

@@ -1,11 +1,20 @@
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import { persistStore, persistReducer, createTransform } from "redux-persist";
+import { IS_EDITING } from "../utils/siteEditor";
 // Custom storage wrapper — fixes Vite ESM/CJS resolution issue with redux-persist/lib/storage
-const storage = {
+const browserStorage = {
     getItem: (key) => Promise.resolve(window.localStorage.getItem(key)),
     setItem: (key, value) => Promise.resolve(window.localStorage.setItem(key, value)),
     removeItem: (key) => Promise.resolve(window.localStorage.removeItem(key)),
 };
+
+// The website inside the admin's editor is a guest that remembers nothing: it must not touch the real sessions
+const noStorage = {
+    getItem: () => Promise.resolve(null),
+    setItem: () => Promise.resolve(),
+    removeItem: () => Promise.resolve(),
+};
+const storage = IS_EDITING ? noStorage : browserStorage;
 
 import authReducer from "./slices/authSlice";
 import tokenReducer from "./slices/tokenSlice";

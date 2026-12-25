@@ -80,14 +80,14 @@ const DialogPanel = ({ title, description, confirmLabel, cancelLabel, tone, Icon
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 12 }}
         transition={{ duration: 0.2, ease: "easeOut" }}
-        className="relative w-full max-w-[420px] rounded-2xl border border-line bg-white p-6 shadow-xl"
+        className="relative w-full max-w-[420px] rounded-[28px] glass-solid p-6"
       >
         <div className="flex items-start gap-4">
           <span className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full ${styles.icon}`}>
             <Icon size={20} aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h2 id={titleId} className="text-[17px] font-display font-medium leading-snug text-ink break-words">
+            <h2 id={titleId} className="text-[17px] font-display leading-snug text-ink break-words">
               {title}
             </h2>
             <p id={descriptionId} className="mt-1.5 text-[14px] leading-relaxed text-ink-soft">

@@ -75,7 +75,7 @@ const TrackOrderPage = () => {
           )}
           {search.isSuccess && search.data && <OrderCard order={search.data} />}
           {search.isSuccess && !search.data && (
-            <div className="flex items-start gap-4 rounded-card border border-line bg-white p-6">
+            <div className="flex items-start gap-4 rounded-card surface p-6">
               <PackageSearch aria-hidden="true" className="mt-0.5 h-6 w-6 shrink-0 text-brand-500" />
               <div>
                 <p className="font-semibold text-ink">We couldn’t find {search.variables} in your account</p>

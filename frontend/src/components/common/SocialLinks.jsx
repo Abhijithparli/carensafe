@@ -1,4 +1,5 @@
-import { SOCIAL_LINKS } from "../../constants/company";
+import { SITE } from "../../content/site";
+import { useContent } from "../../hooks/common/useContent";
 import { FOCUS_RING } from "../../constants/customerTheme";
 
 // Outline brand marks (lucide has no brand icons)
@@ -19,9 +20,17 @@ const PATHS = {
   ),
 };
 
-const SocialLinks = ({ className = "" }) => (
+const SocialLinks = ({ className = "" }) => {
+  const { facebookLink, instagramLink, youtubeLink } = useContent(SITE, "brand");
+  const links = [
+    { key: "facebook", label: "Facebook", href: facebookLink },
+    { key: "instagram", label: "Instagram", href: instagramLink },
+    { key: "youtube", label: "YouTube", href: youtubeLink },
+  ].filter(({ href }) => /^https?:\/\//i.test(href));
+
+  return (
   <ul className={`flex gap-3 ${className}`}>
-    {SOCIAL_LINKS.map(({ key, label, href }) => (
+    {links.map(({ key, label, href }) => (
       <li key={key}>
         <a
           href={href}
@@ -46,6 +55,7 @@ const SocialLinks = ({ className = "" }) => (
       </li>
     ))}
   </ul>
-);
+  );
+};
 
 export default SocialLinks;

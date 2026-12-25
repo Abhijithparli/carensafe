@@ -6,7 +6,7 @@ import { FOCUS_RING } from "../../constants/customerTheme";
 const SEARCH_DEBOUNCE_MS = 400;
 
 const CONTROL =
-  "h-11 rounded-full border border-plum-800/10 bg-transparent text-[0.8125rem] font-medium text-ink-soft transition-colors hover:border-brand-200 hover:text-ink sm:h-9";
+  "h-11 rounded-full border border-plum-800/8 bg-white/65 text-[0.8125rem] font-medium text-ink-soft transition-colors hover:border-brand-200 hover:text-ink sm:h-9";
 
 /**
  * Result count, search (debounced 400ms, clear button), Filter button (opens the drawer) and sort menu.

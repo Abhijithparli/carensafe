@@ -1,0 +1,187 @@
+// Original texts and pictures of the Menstrual Health page (the guides are in content/articles.js). Admin › Website editor
+// saves changes on top of these.
+export const HEALTH = {
+  id: "health",
+  label: "Menstrual Health",
+  path: "/menstrual-health",
+  sections: {
+    hero: {
+      label: "Opening banner",
+      value: {
+        eyebrow: "Menstrual health",
+        title: "Your period, explained like a friend would.",
+        accent: "",
+        text: "No lectures and no whispering. Just what is going on in your body, what is worth knowing, and when it makes sense to ask a doctor.",
+        image: "/brand/photos/tulips.webp",
+        imageDescription: "Cotton balls and pink tulips on a wooden table",
+        button: { label: "Jump to the guides", link: "#guides" },
+        secondButton: { label: "Plan my cycle", link: "#calculator" },
+      },
+    },
+    normal: {
+      label: "Opening statement",
+      value: {
+        visible: true,
+        eyebrow: "First things first",
+        title: "You’re allowed to talk about this.",
+        text: "Half the world has periods, has had them or will. Even so, plenty of us learned about ours from a whisper and a leaflet.",
+        lineOne: "Bleeding is ordinary.",
+        lineTwo: "Wondering about it is ordinary.",
+        accent: "Asking out loud should be, too.",
+      },
+    },
+    cycle: {
+      label: "The four phases",
+      value: {
+        visible: true,
+        eyebrow: "The cycle",
+        title: "What your body is up to",
+        text: "Pick a chapter. They blend into each other, and yours may be longer or shorter than anyone else’s.",
+        note: "It’s drawn as a circle because it comes round again, not because it keeps perfect time. Two of your own cycles can look different, and that alone is nothing to worry about.",
+        noticeLabel: "Things you may notice",
+        phases: [
+          { name: "Your period", short: "The lining leaves", when: "Starts on day 1", text: "With no pregnancy, hormones drop and the lining of the uterus comes away. That is the bleeding. It mostly lasts two to seven days, with the heaviest part near the beginning.", signs: ["Cramps in the first days", "Feeling tired", "Darker blood near the end"] },
+          { name: "The build-up", short: "Things start growing again", when: "From day 1 until ovulation", text: "While you bleed, the ovaries are already preparing an egg, and rising estrogen rebuilds the lining. Doctors call this the follicular phase. Its length changes the most, which is why cycles differ.", signs: ["More energy once bleeding stops", "Discharge returning slowly"] },
+          { name: "Ovulation", short: "An egg sets off", when: "Roughly 10 to 16 days before your next period", text: "One ovary lets go of an egg, which can be fertilised for about a day. It is timed from the period that is coming, not the one that has been, and some cycles skip it.", signs: ["Clear, stretchy discharge", "Sometimes a twinge on one side"] },
+          { name: "The wind-down", short: "Waiting to see", when: "From ovulation to the next period", text: "Progesterone keeps the lining ready in case of pregnancy. If there is none, levels fall and a new period begins. This is the luteal phase, usually the most regular part.", signs: ["Sore breasts", "Bloating", "Shifts in mood, sleep or appetite"] },
+        ],
+      },
+    },
+    calculator: {
+      label: "Cycle planner (also on the home page)",
+      value: {
+        title: "Cycle planner",
+        text: "Tell us when your last period began and how long your cycle usually is.",
+        dateLabel: "First day of your last period",
+        lengthLabel: "Usual cycle length",
+        button: "Show my dates",
+        periodLabel: "Next period, around",
+        fertileLabel: "Fertile days",
+        ovulationLabel: "Ovulation, around",
+        emptyTitle: "Your dates will show up here",
+        emptyText: "One date is all we need to begin.",
+        note: "Worked out on this device and not saved or sent anywhere. These are estimates. Don’t use them as contraception or medical advice.",
+      },
+    },
+    typical: {
+      label: "What is typical",
+      value: {
+        visible: true,
+        eyebrow: "Is this normal?",
+        title: "Probably. Here’s the usual range.",
+        text: "Averages are handy, but the best comparison is you, three months ago.",
+        items: [
+          { icon: "calendar", title: "Cycle length", value: "21 to 35 days", text: "Counted from one first day to the next. Teenagers can go as long as 45 days while things settle, and it shifts again before menopause." },
+          { icon: "clock", title: "Days of bleeding", value: "2 to 7 days", text: "Short or long can both be fine. A change that lasts is what deserves attention." },
+          { icon: "droplets", title: "Amount", value: "Heavier at the start", text: "Forget measuring. Ask instead: does the bleeding stop me doing things? If so, bring it up with a doctor." },
+          { icon: "heart", title: "Colour", value: "Red through to brown", text: "Brown is simply blood that took its time. First and last days often look darker." },
+          { icon: "smile", title: "How you feel", value: "Very personal", text: "Cramps, headaches, spots, tiredness or nothing whatsoever. People vary enormously." },
+          { icon: "plane", title: "Timing", value: "A few days either way", text: "Travel, stress, illness, exercise and poor sleep can all nudge the date." },
+        ],
+      },
+    },
+    habits: {
+      label: "Good habits",
+      value: {
+        visible: true,
+        eyebrow: "Good habits",
+        title: "Five that do most of the work.",
+        items: [
+          { title: "Wash your hands, twice", text: "Before you change and after. It matters more than any product." },
+          { title: "Change before it’s full", text: "Every four to six hours for a pad, more often on heavy days." },
+          { title: "Keep it simple", text: "Warm water on the outside is enough. Skip douches, sprays and scented washes, which often irritate." },
+          { title: "Bin it, don’t flush it", text: "Wrap used pads and put them in a bin. Pipes and rivers will thank you." },
+          { title: "Use what suits you", text: "Pads, cups, tampons or period underwear. The best one is the one you’re comfortable with and can get easily." },
+        ],
+      },
+    },
+    everyday: {
+      label: "Period days out and about",
+      value: {
+        visible: true,
+        eyebrow: "Out and about",
+        title: "Period days are still days.",
+        text: "It’s rarely the bleeding that gets in the way. It’s the missing bin, the broken lock, or having nothing in your bag.",
+        items: [
+          { label: "On the road", title: "Pack one more than you think.", text: "Two spare pads, a small bag for used ones and a few tissues. Trips and time changes can shift your date, so bring them even if you’re not due.", image: "/brand/photos/yellow-coat.webp", imageDescription: "A woman in a yellow coat walking down a street, seen from behind" },
+          { label: "Being active", title: "Move if it feels good.", text: "Stretching, walking and swimming are all fine on your period. Many people find gentle movement takes the edge off cramps.", image: "/brand/photos/pink-mat.webp", imageDescription: "A woman stretching forward on a pink yoga mat" },
+          { label: "At night", title: "Go longer, sleep better.", text: "Lying down changes where fluid goes. A longer pad covers more at the back, so you can turn over without thinking about it.", image: "/brand/photos/white-sheet.webp", imageDescription: "A woman peeking out from under a white sheet" },
+        ],
+      },
+    },
+    myths: {
+      label: "Myths",
+      value: {
+        visible: true,
+        eyebrow: "Myths and facts",
+        title: "Things aunties say.",
+        text: "Said with love, passed down for years, and not quite right.",
+        mythLabel: "They say",
+        factLabel: "Really",
+        items: [
+          { myth: "“Don’t wash your hair on your period.”", fact: "Wash away. Hair, baths and swimming have no effect on bleeding, and warm water can feel lovely on cramps." },
+          { myth: "“Stay out of the kitchen.”", fact: "Periods don’t spoil food, pickles or milk. This one is custom, not biology." },
+          { myth: "“That blood is dirty.”", fact: "It’s ordinary blood mixed with the lining of the uterus. Nothing about it is unclean." },
+          { myth: "“A proper cycle is 28 days.”", fact: "Twenty-eight is only an average. Most adults fall between 21 and 35 days." },
+          { myth: "“Pain is part of being a woman.”", fact: "Mild cramps are common. Pain that keeps you home from school or work is a reason to see a doctor." },
+          { myth: "“You can’t get pregnant on your period.”", fact: "Less likely, but possible. Sperm can live for days, and ovulation doesn’t always follow the calendar." },
+        ],
+      },
+    },
+    help: {
+      label: "When to see a doctor",
+      value: {
+        visible: true,
+        eyebrow: "When to see a doctor",
+        title: "Some things deserve a second opinion.",
+        text: "Having one of these doesn’t mean something is wrong. It means a professional should take a look.",
+        listTitle: "Worth a phone call",
+        items: [
+          "You soak through a pad every hour or two, for several hours",
+          "Pain stops you doing normal things, or painkillers don’t help",
+          "Your pattern has clearly changed and stays that way",
+          "You bleed between periods, after sex or after menopause",
+          "Your periods stop for three months and you’re not pregnant",
+          "You might be pregnant and you’re bleeding or in pain",
+        ],
+        note: "Very heavy bleeding with dizziness or fainting, or sudden severe pain, needs urgent care today.",
+        button: { label: "Read the full guide", link: "/menstrual-health/when-to-seek-help" },
+      },
+    },
+    together: {
+      label: "Everyone’s part (dark section)",
+      value: {
+        visible: true,
+        eyebrow: "For everyone else",
+        title: "You don’t need a period to be helpful.",
+        text: "Know roughly how it works. Keep a pack in the bathroom at home and at the office. Believe someone when they say it hurts.",
+        lineOne: "Say less “eww”.",
+        lineTwo: "Say more “need anything?”",
+        image: "/brand/people/bold.webp",
+        imageDescription: "A woman with short hair holding out a Care N Safe pack",
+      },
+    },
+    guides: {
+      label: "Guide list",
+      value: {
+        eyebrow: "The guides",
+        title: "Seven short reads.",
+        text: "Five or six minutes each. Start anywhere.",
+        searchPlaceholder: "Try pain, hygiene, first period",
+        emptyText: "Nothing on that yet. Try “cycle”, “pain” or “hygiene”.",
+      },
+    },
+    shop: {
+      label: "Shop strip",
+      value: { visible: true, eyebrow: "Care N Safe", title: "Need the practical bit?", text: "Soft, winged pads in three lengths. Pick by flow and you’re done.", button: { label: "Go to the shop", link: "/shop" } },
+    },
+    notes: {
+      label: "Health disclaimer and sources",
+      value: {
+        advice: "Worried about a symptom? Please talk to a doctor or another qualified health professional.",
+        disclaimer: "This page is for general information. It can’t replace advice from someone who knows your health.",
+        sources: "World Health Organization, UNICEF guidance on menstrual health, NHS (United Kingdom), American College of Obstetricians and Gynecologists, NICE guideline NG88 on heavy menstrual bleeding.",
+      },
+    },
+  },
+};

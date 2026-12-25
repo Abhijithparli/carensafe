@@ -9,11 +9,11 @@ const ProductNotFound = () => {
   const isLoggedIn = useSelector((s) => Boolean(s.token.accessToken));
 
   return (
-    <div className="mx-auto flex max-w-[520px] flex-col items-center gap-2 rounded-3xl border border-line bg-white px-6 py-14 text-center">
+    <div className="mx-auto flex max-w-[520px] flex-col items-center gap-2 rounded-3xl surface px-6 py-14 text-center">
       <span className="mb-2 flex h-16 w-16 items-center justify-center rounded-full bg-brand-50 text-brand-600">
         <PackageX size={30} aria-hidden="true" />
       </span>
-      <h1 className="text-[22px] font-display font-medium text-ink">Product not found</h1>
+      <h1 className="text-[22px] font-display text-ink">Product not found</h1>
       <p className="max-w-[360px] text-[14px] leading-relaxed text-ink-soft">
         This product may have been removed or the link is incorrect. Let's find you something else.
       </p>

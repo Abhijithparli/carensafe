@@ -6,7 +6,7 @@ import ProductCarousel from "../Home/ProductCarousel";
 import SectionHeading from "../Home/SectionHeading";
 import SectionError from "../Home/SectionError";
 import Reveal from "../Home/Reveal";
-import { CONTAINER } from "../../constants/customerTheme";
+import { SHELL } from "../../constants/customerTheme";
 
 const SKELETON_COUNT = 5;
 
@@ -20,10 +20,9 @@ const SimilarProducts = ({ productId }) => {
 
   return (
     <Reveal aria-labelledby={headingId} aria-busy={isLoading}>
-      <div className={`${CONTAINER} py-12 md:py-16`}>
+      <div className={`${SHELL} py-12 md:py-16`}>
         <SectionHeading
           id={headingId}
-          eyebrow="More to Explore"
           title="You may also like"
           description="Other packs women pick alongside this one."
         />

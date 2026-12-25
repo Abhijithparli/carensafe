@@ -48,9 +48,9 @@ const SuccessPanel = ({ onAgain }) => (
     <span className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
       <CheckCircle2 size={32} aria-hidden="true" />
     </span>
-    <p className="font-display text-2xl text-ink">Message sent!</p>
+    <p className="font-display text-2xl text-ink">Got it, thank you.</p>
     <p className="max-w-[360px] text-[14px] leading-relaxed text-ink-soft">
-      Thanks for writing to us. We&apos;ve emailed you a confirmation and will reply within 1 working day.
+      A confirmation is on its way to your inbox. We normally answer by the next working day.
     </p>
     <button
       type="button"

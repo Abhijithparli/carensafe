@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Routes, Route } from "react-router-dom";
 import { useSelector } from "react-redux";
 import PublicRoute from "../PublicRoute";
@@ -8,6 +8,8 @@ import SignupPage from "../../pages/Auth/SignupPage";
 import LoginPage from "../../pages/Auth/LoginPage";
 import PageLoader from "../../components/common/PageLoader";
 import { runWhenIdle } from "../../utils/idle";
+import { useSiteContent } from "../../hooks/common/useContent";
+import { useSmoothLocation } from "../../hooks/common/useSmoothLocation";
 
 const loadLandingPage = () => import("../../pages/LandingPage");
 const loadHomePage = () => import("../../pages/HomePage");
@@ -66,14 +68,32 @@ const usePreloadPages = () => {
     );
 };
 
-const UserRoutes = () => {
-    usePreloadPages();
+const CONTENT_WAIT_MS = 1500;
 
-    // One boundary for every page: navigations run in a transition (React Router's default), so the current
+// First visit only: waits a moment for the texts edited in the admin panel, so the original wording doesn't flash first.
+// Later visits start from the copy kept in the browser; a slow or unreachable API never holds the page back for longer.
+const useContentReady = () => {
+    const { isPending } = useSiteContent();
+    const [isLate, setIsLate] = useState(false);
+    useEffect(() => {
+        const timer = setTimeout(() => setIsLate(true), CONTENT_WAIT_MS);
+        return () => clearTimeout(timer);
+    }, []);
+    return !isPending || isLate;
+};
+
+const UserRoutes = () => {
+    const isContentReady = useContentReady();
+    usePreloadPages();
+    const location = useSmoothLocation();
+
+    if (!isContentReady) return <PageLoader />;
+
+    // One boundary for every page: navigations run in a transition (useSmoothLocation, which also animates them), so the current
     // page stays on screen until the next one is ready. The loader only shows on the very first load.
     return (
         <Suspense fallback={<PageLoader />}>
-            <Routes>
+            <Routes location={location}>
                 {/* Guests only: logged-in users go to /home (or back to where the login gate sent them from) */}
                 <Route element={<PublicRoute />}>
                     <Route path={FRONTEND_ROUTES.LANDING} element={<LandingPage />} />

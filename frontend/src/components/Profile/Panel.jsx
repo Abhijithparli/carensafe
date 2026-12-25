@@ -7,7 +7,7 @@ const Panel = ({ title, description, action, className = "", children }) => {
   return (
     <section
       aria-labelledby={title ? headingId : undefined}
-      className={`rounded-card border border-line bg-white p-5 shadow-card sm:p-6 ${className}`}
+      className={`rounded-card surface p-5 sm:p-6 ${className}`}
     >
       {(title || action) && (
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">

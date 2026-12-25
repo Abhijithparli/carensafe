@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { LazyMotion, MotionConfig, domAnimation, m } from "framer-motion";
 import toast from "react-hot-toast";
 import { ArrowLeft, CalendarClock, Copy, ExternalLink, HelpCircle, Loader2, MapPin, PackageSearch, RotateCcw, Truck, XCircle } from "lucide-react";
+import Aurora from "../../components/Layout/Aurora";
 import Header from "../../components/Layout/Header";
 import Footer from "../../components/Layout/Footer";
 import SectionError from "../../components/Home/SectionError";
@@ -23,7 +24,7 @@ import { formatPaise } from "../../utils/wallet";
 import { PendingPaymentBanner, UnpaidClosedBanner } from "../../components/Order/PaymentBanners";
 import { usePageTitle } from "../../hooks/common/usePageTitle";
 
-const CARD = "rounded-card border border-line bg-white p-4 shadow-card sm:p-6";
+const CARD = "rounded-card surface p-4 sm:p-6";
 const ORDER_ACTION = `inline-flex h-11 items-center justify-center gap-2 rounded-btn border bg-white px-5 text-[14px] font-semibold transition-colors ${FOCUS_RING}`;
 
 const Row = ({ label, valueClassName = "text-ink", children }) => (
@@ -155,7 +156,7 @@ const OrderDetailPage = () => {
     );
   } else if (isError && error?.response?.status === 404) {
     content = (
-      <div className="flex flex-col items-center gap-2 rounded-2xl border border-line bg-white px-6 py-14 text-center">
+      <div className="flex flex-col items-center gap-2 rounded-2xl surface px-6 py-14 text-center">
         <PackageSearch size={38} strokeWidth={1.6} aria-hidden="true" className="mb-2 text-brand-300" />
         <p className="text-[17px] font-bold text-ink">Order not found</p>
         <p className="text-[13.5px] text-ink-soft">It may belong to another account.</p>
@@ -170,7 +171,7 @@ const OrderDetailPage = () => {
         <section aria-labelledby={headingId} className={CARD}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <h1 id={headingId} className="break-all text-[22px] font-display font-medium leading-tight text-ink sm:text-[26px]">
+              <h1 id={headingId} className="break-all text-[22px] font-display leading-tight text-ink sm:text-[26px]">
                 Order #{order.orderNumber}
               </h1>
               <p className="mt-1 text-[13px] text-ink-soft">Placed on {formatDateTime(order.createdAt)}</p>
@@ -210,7 +211,7 @@ const OrderDetailPage = () => {
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:items-start">
           <section aria-label="Items" className={CARD}>
-            <h2 className="mb-4 text-[17px] font-display font-medium text-ink">Items</h2>
+            <h2 className="mb-4 text-[17px] font-display text-ink">Items</h2>
             <ul className="flex flex-col divide-y divide-line">
               {order.items.map((item) => (
                 <OrderItemRow
@@ -290,7 +291,8 @@ const OrderDetailPage = () => {
   }
 
   return (
-    <div className={`min-h-screen flex flex-col font-sans ${PAGE_BACKGROUND}`}>
+    <div className={`relative isolate min-h-screen flex flex-col font-sans ${PAGE_BACKGROUND}`}>
+      <Aurora />
       <Header />
       <LazyMotion features={domAnimation} strict>
         <MotionConfig reducedMotion="user">

@@ -43,7 +43,7 @@ const TITLES = {
 
 const INPUT =
   "h-12 w-full rounded-2xl border bg-white px-4 text-base text-ink placeholder:text-ink-faint outline-none transition-colors focus:border-brand-500 focus:ring-3 focus:ring-brand-500/12 md:text-sm";
-const SUBMIT = `inline-flex h-13 w-full items-center justify-center gap-2 rounded-btn text-base font-semibold text-white ${BRAND_GRADIENT} shadow-glow hover:opacity-95 hover:shadow-glow-iris disabled:cursor-not-allowed disabled:opacity-60 transition-all ${FOCUS_RING}`;
+const SUBMIT = `inline-flex h-13 w-full items-center justify-center gap-2 rounded-btn text-base font-semibold text-white ${BRAND_GRADIENT} hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60 transition-all ${FOCUS_RING}`;
 const LINK_BUTTON = `inline-flex min-h-10 items-center rounded-btn px-2 text-[13px] font-semibold text-brand-600 hover:text-brand-700 disabled:cursor-not-allowed disabled:text-ink-faint ${FOCUS_RING}`;
 
 const FieldError = ({ message }) =>

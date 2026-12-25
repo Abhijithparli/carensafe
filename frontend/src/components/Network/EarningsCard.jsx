@@ -3,7 +3,7 @@ import { useGetMyEarnings } from "../../hooks/Network/NetworkHooks";
 import { formatPaise } from "../../utils/wallet";
 import { formatDate } from "../../utils/date";
 
-const CARD = "rounded-card border border-line bg-white shadow-card";
+const CARD = "rounded-card surface";
 const STATUS = {
   credited: { label: "To be paid", className: "bg-amber-50 text-amber-800" },
   paid: { label: "Paid", className: "bg-emerald-50 text-emerald-700" },

@@ -3,6 +3,7 @@ import { Outlet } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { LazyMotion, MotionConfig, domAnimation } from "framer-motion";
 import { Loader2 } from "lucide-react";
+import Aurora from "../../components/Layout/Aurora";
 import Header from "../../components/Layout/Header";
 import Footer from "../../components/Layout/Footer";
 import UserAvatar from "../../components/common/UserAvatar";
@@ -10,7 +11,7 @@ import LogoutDialog from "../../components/common/LogoutDialog";
 import ProfileNav from "../../components/Profile/ProfileNav";
 import { CONTAINER, PAGE_BACKGROUND } from "../../constants/customerTheme";
 
-const CARD = "rounded-card border border-line bg-white shadow-card";
+const CARD = "rounded-card surface";
 
 // Avatar, name, email from the Redux user (refreshed after every profile change)
 const Identity = ({ user }) => {
@@ -41,7 +42,8 @@ const ProfileLayout = () => {
 
 
   return (
-    <div className={`min-h-screen flex flex-col font-sans ${PAGE_BACKGROUND}`}>
+    <div className={`relative isolate min-h-screen flex flex-col font-sans ${PAGE_BACKGROUND}`}>
+      <Aurora />
       <Header />
 
       <LazyMotion features={domAnimation} strict>

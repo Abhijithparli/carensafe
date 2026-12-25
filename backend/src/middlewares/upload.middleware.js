@@ -54,6 +54,19 @@ const avatarUpload = multer({
     limits: AVATAR_LIMITS
 });
 
+// Website pictures (Admin › Website content), one per request
+const siteStorage = CloudinaryStorage({
+    cloudinary: cloudinary,
+    folder: 'carensafe/site',
+    allowedFormats: ALLOWED_FORMATS,
+});
+
+const siteUpload = multer({
+    storage: siteStorage,
+    limits: AVATAR_LIMITS
+});
+
 module.exports = withGuard(upload);
+module.exports.siteUpload = withGuard(siteUpload);
 module.exports.avatarUpload = withGuard(avatarUpload);
 module.exports.isUploadConfigured = isConfigured;

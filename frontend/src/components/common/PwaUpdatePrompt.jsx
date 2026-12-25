@@ -31,12 +31,12 @@ const PwaUpdatePrompt = () => {
       role="status"
       className="fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[120] flex justify-center px-4 lg:bottom-6"
     >
-      <div className="flex w-full max-w-[420px] items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-[0_12px_32px_-12px_rgba(36,21,37,0.35)]">
+      <div className="flex w-full max-w-[420px] items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-[0_12px_32px_-12px_rgba(38,22,74,0.35)]">
         <p className="flex-1 text-[14px] font-semibold text-ink">New version available</p>
         <button
           type="button"
           onClick={() => updateServiceWorker(true)}
-          className={`inline-flex h-10 items-center gap-1.5 rounded-btn px-4 text-[13.5px] font-semibold text-white ${BRAND_GRADIENT} hover:opacity-95 hover:shadow-glow-iris ${FOCUS_RING}`}
+          className={`inline-flex h-10 items-center gap-1.5 rounded-btn px-4 text-[13.5px] font-semibold text-white ${BRAND_GRADIENT} hover:opacity-95 ${FOCUS_RING}`}
         >
           <RefreshCw size={15} aria-hidden="true" />
           Refresh

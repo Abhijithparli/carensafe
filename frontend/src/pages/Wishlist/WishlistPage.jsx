@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { m } from "framer-motion";
 import toast from "react-hot-toast";
-import { Heart, HeartOff } from "lucide-react";
+import { HeartOff } from "lucide-react";
 import StorePage from "../../components/Layout/StorePage";
 import EmptyCard from "../../components/common/EmptyCard";
 import ProductCard from "../../components/Products/ProductCard";
@@ -10,6 +10,8 @@ import ProductCardSkeleton from "../../components/Products/ProductCardSkeleton";
 import SectionError from "../../components/Home/SectionError";
 import ShopPagination from "../../components/Shop/ShopPagination";
 import { useAddToWishlist, useGetWishlist, useRemoveFromWishlist } from "../../hooks/Wishlist/WishlistHooks";
+import { SITE } from "../../content/site";
+import { useContent } from "../../hooks/common/useContent";
 import { FRONTEND_ROUTES } from "../../constants/frontendRoutes";
 import { CONTAINER } from "../../constants/customerTheme";
 import { usePageTitle } from "../../hooks/common/usePageTitle";
@@ -34,6 +36,7 @@ const UndoToast = ({ onUndo }) => (
 );
 
 const WishlistPage = () => {
+  const empty = useContent(SITE, "emptyWishlist");
   const gridTopRef = useRef(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const page = Math.max(1, parseInt(searchParams.get("page"), 10) || 1);
@@ -121,19 +124,19 @@ const WishlistPage = () => {
   } else if (total === 0) {
     content = (
       <EmptyCard
-        icon={Heart}
-        title="Nothing saved yet"
-        text="Tap the heart on a product to keep it here."
+        art={empty.image}
+        title={empty.title}
+        text={empty.text}
         to={FRONTEND_ROUTES.SHOP}
-        actionLabel="Browse Products"
+        actionLabel={empty.button}
       />
     );
   } else {
     content = (
       <>
         <ul className={`${GRID} transition-opacity duration-200 ${isPlaceholderData ? "opacity-60" : "opacity-100"}`}>
-          {items.map((item) => (
-            <li key={item.wishlistItemId}>
+          {items.map((item, index) => (
+            <li key={item.wishlistItemId} style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }} className="animate-rise">
               <ProductCard item={item} mode="wishlist" onRemove={handleRemove} />
             </li>
           ))}
@@ -154,7 +157,6 @@ const WishlistPage = () => {
         transition={{ duration: 0.25, ease: "easeOut" }}
         className={`${CONTAINER} py-14 sm:py-20`}
       >
-        <p className="eyebrow text-ink-soft">Saved for later</p>
         <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
           <h1 id="wishlist-title" className="font-display text-4xl text-ink sm:text-5xl">
             Your wishlist

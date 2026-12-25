@@ -6,14 +6,14 @@ export const FOCUS_RING =
 
 export const BRAND_GRADIENT = "bg-brand-gradient";
 
-// `authTo` overrides `to` when logged in ("/" redirects logged-in users via PublicRoute)
+// Names are editable content (content/site.js, "menu"). `authTo` overrides `to` when logged in ("/" redirects logged-in users via PublicRoute)
 export const NAV_LINKS = [
-  { label: "Home", to: FRONTEND_ROUTES.LANDING, authTo: FRONTEND_ROUTES.HOME },
-  { label: "Shop", to: FRONTEND_ROUTES.SHOP },
-  { label: "Our Story", to: FRONTEND_ROUTES.ABOUT },
-  { label: "Menstrual Health", to: FRONTEND_ROUTES.MENSTRUAL_HEALTH },
-  { label: "Discover", to: FRONTEND_ROUTES.DISCOVER },
-  { label: "Contact", to: FRONTEND_ROUTES.CONTACT },
+  { name: "home", to: FRONTEND_ROUTES.LANDING, authTo: FRONTEND_ROUTES.HOME },
+  { name: "shop", to: FRONTEND_ROUTES.SHOP },
+  { name: "about", to: FRONTEND_ROUTES.ABOUT },
+  { name: "health", to: FRONTEND_ROUTES.MENSTRUAL_HEALTH },
+  { name: "discover", to: FRONTEND_ROUTES.DISCOVER },
+  { name: "contact", to: FRONTEND_ROUTES.CONTACT },
 ];
 
 export const ACCOUNT_LINKS = [
@@ -36,7 +36,7 @@ export const accountLinksFor = (user) =>
 // Help links in the mobile drawer (the footer has the full list) and on the profile dashboard
 export const INFO_LINKS = [
   { label: "Track My Order", icon: MapPinned, to: FRONTEND_ROUTES.TRACK_ORDER },
-  { label: "Affiliate Program", icon: Handshake, to: FRONTEND_ROUTES.AFFILIATE },
+  { label: "Partner programme", icon: Handshake, to: FRONTEND_ROUTES.AFFILIATE },
   { label: "Policies", icon: FileText, to: FRONTEND_ROUTES.POLICIES },
   { label: "Customer Support", icon: Headset, to: FRONTEND_ROUTES.CONTACT },
 ];

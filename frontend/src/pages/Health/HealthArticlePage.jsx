@@ -1,100 +1,89 @@
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, Clock } from "lucide-react";
 import PageHero from "../../components/Layout/PageHero";
 import StorePage from "../../components/Layout/StorePage";
 import TextBlocks from "../../components/common/TextBlocks";
 import NotFoundPage from "../NotFound/NotFoundPage";
+import { ARTICLES, GUIDE_SLUGS } from "../../content/articles";
+import { HEALTH } from "../../content/health";
 import { FRONTEND_ROUTES, healthArticlePath } from "../../constants/frontendRoutes";
-import { HEALTH_ARTICLES } from "../../constants/healthArticleContent";
-import { HEALTH_DISCLAIMER, HEALTH_GUIDES, HEALTH_SOURCES } from "../../constants/healthGuides";
-import { CONTAINER, FOCUS_RING } from "../../constants/customerTheme";
+import { SHELL, FOCUS_RING } from "../../constants/customerTheme";
+import { useContent, usePageContent } from "../../hooks/common/useContent";
 import { usePageTitle } from "../../hooks/common/usePageTitle";
 
-const BODY = "text-[1.0625rem] leading-[1.75] text-ink-soft";
+const BODY = "text-lg leading-[1.75] text-ink-soft";
 const MORE_GUIDES = 3;
 
 const ListItem = (text) => (
   <span className={`flex gap-3 ${BODY}`}>
-    <span aria-hidden="true" className="mt-[0.75rem] h-1.5 w-1.5 shrink-0 rounded-full bg-brand-400" />
+    <span aria-hidden="true" className="mt-[0.8rem] h-2 w-2 shrink-0 rounded-full bg-brand-gradient" />
     <span>{text}</span>
   </span>
 );
 
-const Article = ({ guide, index }) => {
-  usePageTitle(guide.title);
+const Article = ({ slug }) => {
+  const guides = usePageContent(ARTICLES);
+  const { title, topic, summary, minutes, image, sections } = guides[slug];
+  const { advice, disclaimer, sources } = useContent(HEALTH, "notes");
+  usePageTitle(title);
   // The next guides in reading order, starting over after the last one
-  const more = Array.from({ length: MORE_GUIDES }, (_, i) => HEALTH_GUIDES[(index + 1 + i) % HEALTH_GUIDES.length]);
+  const index = GUIDE_SLUGS.indexOf(slug);
+  const more = Array.from({ length: MORE_GUIDES }, (_, i) => GUIDE_SLUGS[(index + 1 + i) % GUIDE_SLUGS.length]);
 
   return (
     <StorePage>
       <PageHero
-        title={guide.title}
-        lead={guide.summary}
-        crumbs={[{ label: "Menstrual Health", to: FRONTEND_ROUTES.MENSTRUAL_HEALTH }, { label: guide.topic }]}
+        title={title}
+        lead={summary}
+        crumbs={[{ label: "Menstrual Health", to: FRONTEND_ROUTES.MENSTRUAL_HEALTH }, { label: topic }]}
       />
-      <div className={`${CONTAINER} py-14 sm:py-16 lg:py-20`}>
-        <div className="mx-auto max-w-[728px]">
-          <article>
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-brand-500">
-              {guide.topic}
-              <span className="font-semibold text-ink-faint">· {guide.minutes} min read</span>
-            </p>
-            <div className="mt-10 space-y-10">
-              {HEALTH_ARTICLES[guide.slug].map(({ title, blocks }) => (
-                <section key={title}>
-                  <h2 className="border-t border-plum-800/12 pt-6 font-display text-[1.625rem] leading-snug text-ink sm:text-[1.875rem]">
-                    {title}
-                  </h2>
-                  <div className="mt-5 space-y-5">
-                    <TextBlocks blocks={blocks} className={BODY} listClass="space-y-3" renderItem={ListItem} />
-                  </div>
-                </section>
-              ))}
-            </div>
+      <div className={SHELL}>
+        <img src={image} alt="" width={900} height={675} className="mt-10 h-64 w-full rounded-panel object-cover sm:h-96" />
+        <div className="mx-auto mt-12 max-w-[46rem]">
+          <p className="flex items-center gap-2 text-sm font-semibold text-brand-600">
+            <Clock aria-hidden="true" className="h-4 w-4" />
+            {minutes} min read
+          </p>
+          <article className="mt-8 space-y-12">
+            {sections.map((section, i) => (
+              <section key={i}>
+                <h2 className="font-display text-[1.75rem] leading-tight text-ink sm:text-[2.125rem]">{section.title}</h2>
+                <div className="mt-4 space-y-5">
+                  <TextBlocks body={section.body} className={BODY} listClass="space-y-3" renderItem={ListItem} />
+                </div>
+              </section>
+            ))}
           </article>
 
-          <aside className="mt-14 border-l-2 border-brand-200 pl-5">
-            <p className="text-[0.9375rem] leading-[1.7] text-ink">
-              If you are concerned about your symptoms, speak with a qualified healthcare professional.
-            </p>
-            <p className="mt-3 text-xs leading-relaxed text-ink-faint">{HEALTH_DISCLAIMER}</p>
-            <p className="mt-2 text-xs leading-relaxed text-ink-faint">Sources: {HEALTH_SOURCES}</p>
+          <aside className="mt-14 rounded-card bg-iris-100 p-7">
+            <p className="font-semibold text-ink">{advice}</p>
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft">{disclaimer}</p>
+            <p className="mt-2 text-xs leading-relaxed text-ink-soft">Sources: {sources}</p>
           </aside>
-
-          <nav aria-labelledby="more-guides" className="mt-14">
-            <h2 id="more-guides" className="font-sans text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-ink-faint">
-              Keep reading
-            </h2>
-            <ul className="mt-4">
-              {more.map(({ slug, topic, title }) => (
-                <li key={slug}>
-                  <Link
-                    to={healthArticlePath(slug)}
-                    className={`group flex items-start justify-between gap-6 border-t border-plum-800/12 py-5 ${FOCUS_RING}`}
-                  >
-                    <span className="min-w-0">
-                      <span className="block text-[0.625rem] font-bold uppercase tracking-[0.16em] text-brand-500">{topic}</span>
-                      <span className="mt-2 block font-display text-[1.25rem] leading-snug text-ink transition-colors duration-300 group-hover:text-brand-600">
-                        {title}
-                      </span>
-                    </span>
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className="mt-1 h-4 w-4 shrink-0 text-ink-faint transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-500"
-                    />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Link
-              to={FRONTEND_ROUTES.MENSTRUAL_HEALTH}
-              className={`group mt-8 inline-flex items-center gap-2 rounded-sm text-sm font-semibold text-ink transition-colors hover:text-brand-600 ${FOCUS_RING}`}
-            >
-              <ArrowLeft aria-hidden="true" className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-0.5" />
-              All menstrual health guides
-            </Link>
-          </nav>
         </div>
+
+        <nav aria-label="More guides" className="mt-16">
+          <ul className="grid gap-5 md:grid-cols-3">
+            {more.map((name) => (
+              <li key={name}>
+                <Link
+                  to={healthArticlePath(name)}
+                  className={`surface surface-lift flex h-full items-center gap-4 rounded-card p-3 ${FOCUS_RING}`}
+                >
+                  <img src={guides[name].image} alt="" loading="lazy" className="h-20 w-20 shrink-0 rounded-[18px] object-cover" />
+                  <span>
+                    <span className="block text-xs font-semibold text-brand-600">{guides[name].topic}</span>
+                    <span className="mt-1 block font-semibold leading-snug text-ink">{guides[name].title}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link to={FRONTEND_ROUTES.MENSTRUAL_HEALTH} className={`mt-8 inline-flex min-h-11 items-center gap-2 rounded-sm font-semibold text-ink hover:text-brand-600 ${FOCUS_RING}`}>
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+            All guides
+          </Link>
+        </nav>
       </div>
     </StorePage>
   );
@@ -102,8 +91,7 @@ const Article = ({ guide, index }) => {
 
 const HealthArticlePage = () => {
   const { slug } = useParams();
-  const index = HEALTH_GUIDES.findIndex((guide) => guide.slug === slug);
-  return index >= 0 ? <Article guide={HEALTH_GUIDES[index]} index={index} /> : <NotFoundPage />;
+  return GUIDE_SLUGS.includes(slug) ? <Article key={slug} slug={slug} /> : <NotFoundPage />;
 };
 
 export default HealthArticlePage;

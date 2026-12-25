@@ -46,21 +46,21 @@ const FilterDrawer = ({ options, isLoading, filters, onApply, onClose }) => {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
-        className="fixed inset-0 z-[150] bg-plum-800/40 backdrop-blur-sm"
+        className="fixed inset-0 z-[150] bg-plum-800/30 backdrop-blur-[3px]"
       />
 
       <m.div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        initial={{ x: "-100%" }}
+        initial={{ x: "-110%" }}
         animate={{ x: 0 }}
-        exit={{ x: "-100%" }}
-        transition={{ type: "tween", duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
-        className="fixed inset-y-0 left-0 z-[160] flex w-[88%] max-w-[380px] flex-col bg-cream shadow-2xl"
+        exit={{ x: "-110%" }}
+        transition={{ type: "spring", stiffness: 320, damping: 34 }}
+        className="fixed inset-y-2 left-2 z-[160] flex w-[88%] max-w-[380px] flex-col overflow-hidden rounded-[28px] glass-solid"
       >
-        <div className="flex h-16 items-center justify-between border-b border-line bg-white px-5">
-          <h2 id={titleId} className="text-[17px] font-display font-medium text-ink">
+        <div className="flex h-16 items-center justify-between border-b border-line px-5">
+          <h2 id={titleId} className="text-[17px] font-display text-ink">
             Filters
           </h2>
           <button
@@ -83,7 +83,7 @@ const FilterDrawer = ({ options, isLoading, filters, onApply, onClose }) => {
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3 border-t border-line bg-white p-4">
+        <div className="grid grid-cols-2 gap-3 border-t border-line p-4">
           <button
             type="button"
             onClick={() => setDraft(EMPTY_DRAFT)}
@@ -94,7 +94,7 @@ const FilterDrawer = ({ options, isLoading, filters, onApply, onClose }) => {
           <button
             type="button"
             onClick={handleApply}
-            className={`inline-flex h-12 items-center justify-center rounded-btn text-sm font-semibold text-white shadow-glow hover:opacity-95 transition-all ${BRAND_GRADIENT} ${FOCUS_RING}`}
+            className={`inline-flex h-12 items-center justify-center rounded-btn text-sm font-semibold text-white hover:opacity-95 transition-all ${BRAND_GRADIENT} ${FOCUS_RING}`}
           >
             Apply
           </button>

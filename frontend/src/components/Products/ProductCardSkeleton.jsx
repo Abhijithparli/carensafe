@@ -1,8 +1,8 @@
-const Bar = ({ className }) => <div className={`rounded-full bg-lavender ${className}`} />;
+const Bar = ({ className }) => <div className={`rounded-full shimmer ${className}`} />;
 
 const ProductCardSkeleton = () => (
-  <div aria-hidden="true" className="flex h-full animate-pulse flex-col overflow-hidden rounded-[22px] border border-plum-800/7 bg-cream">
-    <div className="aspect-square bg-brand-50" />
+  <div aria-hidden="true" className="surface flex h-full flex-col overflow-hidden rounded-card">
+    <div className="aspect-square shimmer" />
     <div className="space-y-2.5 p-3.5 sm:p-5">
       <Bar className="h-4 w-4/5" />
       <Bar className="h-3.5 w-1/2" />

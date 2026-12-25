@@ -58,6 +58,11 @@ const ROUTES = {
     'PUT /api/admin/settings/shipping': { action: 'settings.shipping', label: 'Changed shipping settings', target: 'system' },
     'PUT /api/admin/settings/network': { action: 'settings.default_sponsor', label: 'Changed the default sponsor', target: 'system' },
 
+    // Website content
+    'PUT /api/admin/content/:key': { action: 'content.update', label: 'Edited website content', target: 'system' },
+    'DELETE /api/admin/content/:key': { action: 'content.reset', label: 'Restored original website content', target: 'system' },
+    'POST /api/admin/content/image': { action: 'content.image', label: 'Uploaded a website picture', target: 'system' },
+
     // Reports / system
     'GET /api/admin/reports/sales/export': { action: 'report.sales_export', label: 'Exported the sales report', target: 'report' },
     'POST /api/admin/system/reset': { action: 'system.reset', label: 'Ran the test reset', target: 'system' }

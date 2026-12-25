@@ -97,7 +97,7 @@ const ProfileForm = ({ profile }) => {
         <button
           type="submit"
           disabled={!isDirty || isPending}
-          className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-btn px-8 text-[14.5px] font-semibold text-white sm:w-auto ${BRAND_GRADIENT} shadow-glow hover:opacity-95 hover:shadow-glow-iris disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none transition-all ${FOCUS_RING}`}
+          className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-btn px-8 text-[14.5px] font-semibold text-white sm:w-auto ${BRAND_GRADIENT} hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none transition-all ${FOCUS_RING}`}
         >
           {isPending && <Loader2 size={17} aria-hidden="true" className="animate-spin" />}
           Save Changes

@@ -8,7 +8,7 @@ export const BRAND_GRADIENT = "bg-brand-gradient";
 
 // Compact primary action (Shop now in empty states, etc.)
 export const PINK_BUTTON =
-  "bg-brand-gradient text-white shadow-glow hover:opacity-95 hover:shadow-glow-iris active:scale-[0.98] transition-all duration-200";
+  "bg-brand-gradient text-white hover:opacity-90 active:scale-[0.98] transition-all duration-200";
 
 // Page content width
 export const CONTAINER = "mx-auto w-full max-w-[1280px] px-5 sm:px-6";
@@ -21,19 +21,22 @@ export const CONTAINER_BLEED = "-mx-5 px-5 sm:-mx-6 sm:px-6 scroll-px-5 sm:scrol
 
 export const PAGE_BACKGROUND = "bg-cream text-ink";
 
-// White card on cream pages (add the padding)
-export const CARD_SURFACE = "rounded-card border border-line bg-white shadow-card";
+// White card (add the padding). Clickable cards add `surface-lift`
+export const CARD_SURFACE = "rounded-card surface";
 
 // Buttons: one variant + one size, e.g. `${BTN_PLUM} ${BTN_LG}`
 const BTN =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-btn font-semibold transition-all duration-200 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:ring-offset-2";
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-btn font-semibold transition-all duration-300 ease-glide active:scale-[0.97] [&_.lucide-arrow-right]:transition-transform [&_.lucide-arrow-right]:duration-300 hover:[&_.lucide-arrow-right]:translate-x-1 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-2";
 export const BTN_LG = "h-13 px-8 text-base";
 export const BTN_MD = "h-11 px-6 text-sm";
-export const BTN_GRADIENT = `${BTN} bg-brand-gradient text-white shadow-glow hover:opacity-95 hover:shadow-glow-iris`;
-// Plum that fades to the brand gradient on hover
-export const BTN_PLUM = `${BTN} relative isolate overflow-hidden bg-plum-800 text-cream shadow-soft before:absolute before:inset-0 before:-z-10 before:bg-brand-gradient before:opacity-0 before:transition-opacity before:duration-300 hover:before:opacity-100`;
-export const BTN_OUTLINE = `${BTN} border border-line bg-white text-ink hover:border-brand-200 hover:bg-cream`;
-// On plum sections
+// Main action on white
+export const BTN_GRADIENT = `${BTN} sheen bg-brand-gradient text-white shadow-glow hover:shadow-glow-iris`;
+// Main action on light sections; fades to the brand gradient on hover
+export const BTN_PLUM = `${BTN} sheen bg-plum-800 text-cream before:absolute before:inset-0 before:-z-10 before:bg-brand-gradient before:opacity-0 before:transition-opacity before:duration-300 hover:before:opacity-100`;
+// On dark sections
+export const BTN_WHITE = `${BTN} bg-white text-plum-800 hover:bg-blush`;
+export const BTN_OUTLINE = `${BTN} border border-iris-200 bg-white text-ink hover:border-brand-300 hover:bg-cream`;
+// Second action on dark sections
 export const BTN_GHOST_LIGHT = `${BTN} border border-cream/25 text-cream hover:bg-cream/10`;
 
 // Form fields

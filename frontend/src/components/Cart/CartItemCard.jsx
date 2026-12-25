@@ -82,7 +82,7 @@ const CartItemCard = ({ item, onQuantityChange, onRemove, onMoveToWishlist }) =>
   };
 
   return (
-    <article className="flex gap-3 rounded-card border border-line bg-white p-3 shadow-card sm:gap-4 sm:p-4">
+    <article className="spotlight flex gap-3 rounded-card surface p-3 sm:gap-4 sm:p-4">
       <Thumb image={item.image} to={detailPath} dimmed={!item.isAvailable} />
 
       <div className="flex min-w-0 flex-1 flex-col gap-2">
