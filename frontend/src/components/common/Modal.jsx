@@ -61,7 +61,7 @@ const ModalPanel = ({ title, description, size, onClose, children }) => {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
-        className="absolute inset-0 bg-[#1e1a3a]/45 backdrop-blur-sm"
+        className="absolute inset-0 bg-plum-800/45 backdrop-blur-sm"
       />
       <m.div
         ref={panelRef}
@@ -76,13 +76,13 @@ const ModalPanel = ({ title, description, size, onClose, children }) => {
         transition={{ duration: 0.25, ease: "easeOut" }}
         className={`relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl ${SIZES[size] || SIZES.md}`}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6">
+        <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4 sm:px-6">
           <div className="min-w-0">
-            <h2 id={titleId} className="text-[18px] font-extrabold text-[#1e1a3a]">
+            <h2 id={titleId} className="text-[18px] font-display font-medium text-ink">
               {title}
             </h2>
             {description && (
-              <p id={descriptionId} className="mt-0.5 text-[13px] text-slate-500">
+              <p id={descriptionId} className="mt-0.5 text-[13px] text-ink-soft">
                 {description}
               </p>
             )}
@@ -91,7 +91,7 @@ const ModalPanel = ({ title, description, size, onClose, children }) => {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className={`-mr-2 inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-slate-400 hover:bg-[#fff5fa] hover:text-[#d6008a] transition-colors ${FOCUS_RING}`}
+            className={`-mr-2 inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-ink-faint hover:bg-brand-50 hover:text-brand-600 transition-colors ${FOCUS_RING}`}
           >
             <X size={20} aria-hidden="true" />
           </button>

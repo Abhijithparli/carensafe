@@ -1,63 +1,45 @@
-import { useEffect, useState } from "react";
-import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import { Gift } from "lucide-react";
-import { TRUST_POINTS as YEAR_ROUND_POINTS, BRAND_GRADIENT } from "./navConfig";
-import { CHRISTMAS } from "../../../utils/season";
-import { CONTAINER } from "../../../constants/customerTheme";
+import { useState } from "react";
+import { X } from "lucide-react";
+import { SHELL } from "../../../constants/customerTheme";
 import { useShippingOfferData } from "../../../hooks/Store/StoreHooks";
 import { offerBarLabel } from "../../../utils/shippingOffer";
+import { FOCUS_RING } from "./navConfig";
 
-const ROTATE_MS = 3000;
+// Stays dismissed until the page is reloaded (each page renders its own header)
+let isDismissed = false;
 
-// Christmas: a greeting first (in place of "25 Lakh+ Happy Women", to keep one line on laptops), festive red bar
-const SEASON_POINTS = CHRISTMAS
-  ? [{ icon: Gift, label: "Merry Christmas & Happy New Year!" }, ...YEAR_ROUND_POINTS.filter(({ label }) => !label.includes("Happy Women"))]
-  : YEAR_ROUND_POINTS;
-const BAR_GRADIENT = CHRISTMAS ? "bg-gradient-to-r from-[#7a0c1e] via-[#b3132f] to-[#d6008a]" : BRAND_GRADIENT;
-
-// className: extra classes on the root (e.g. hide it on phones)
-const AnnouncementBar = ({ className = "" }) => {
-  const [index, setIndex] = useState(0);
-  const reduceMotion = useReducedMotion();
+// Slim bar on top of every page: the live delivery offer (Admin › Settings)
+const AnnouncementBar = () => {
+  const [isHidden, setIsHidden] = useState(isDismissed);
   const shippingOffer = useShippingOfferData();
-  const TRUST_POINTS = SEASON_POINTS.map((point) => (point.isDeliveryOffer ? { ...point, label: offerBarLabel(shippingOffer) } : point));
+  if (isHidden) return null;
 
-  // Mobile shows one trust point at a time
-  useEffect(() => {
-    if (reduceMotion) return;
-    const id = setInterval(() => setIndex((i) => (i + 1) % SEASON_POINTS.length), ROTATE_MS);
-    return () => clearInterval(id);
-  }, [reduceMotion]);
-
-  const { icon: ActiveIcon, label: activeLabel } = TRUST_POINTS[index];
+  const dismiss = () => {
+    isDismissed = true;
+    setIsHidden(true);
+  };
 
   return (
-    <div className={`${BAR_GRADIENT} text-white/90 text-[11px] font-medium tracking-wide ${className}`}>
-      <div className={`${CONTAINER} h-8 flex items-center justify-center`}>
-        <div className="md:hidden flex items-center justify-center overflow-hidden">
-          <AnimatePresence mode="wait" initial={false}>
-            <m.p
-              key={activeLabel}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.3 }}
-              className="flex items-center gap-1.5 whitespace-nowrap"
-            >
-              <ActiveIcon size={12} aria-hidden="true" />
-              {activeLabel}
-            </m.p>
-          </AnimatePresence>
+    <div className="relative isolate overflow-hidden bg-[linear-gradient(0deg,rgba(36,21,37,0.16),rgba(36,21,37,0.16)),linear-gradient(90deg,#e94f9b_0%,#9a6de8_100%)] text-white">
+      <div className="flex h-9 items-center justify-center px-12">
+        <p className="flex items-center gap-2 truncate text-[11px] font-bold uppercase leading-none tracking-[0.03em] sm:text-xs">
+          <span aria-hidden="true" className="text-white/60">
+            ✦
+          </span>
+          <span className="truncate">{offerBarLabel(shippingOffer)}</span>
+        </p>
+      </div>
+      <div className="pointer-events-none absolute inset-0">
+        <div className={`${SHELL} flex h-full items-center justify-end`}>
+          <button
+            type="button"
+            onClick={dismiss}
+            aria-label="Dismiss announcement"
+            className={`pointer-events-auto -mr-1.5 grid h-9 w-9 place-items-center rounded-full text-white/70 transition-colors hover:text-white ${FOCUS_RING}`}
+          >
+            <X aria-hidden="true" className="h-3.5 w-3.5" />
+          </button>
         </div>
-
-        <ul className="hidden md:flex items-center divide-x divide-white/25">
-          {TRUST_POINTS.map(({ icon: Icon, label }) => (
-            <li key={label} className="flex items-center gap-1.5 px-4 whitespace-nowrap">
-              <Icon size={12} aria-hidden="true" />
-              {label}
-            </li>
-          ))}
-        </ul>
       </div>
     </div>
   );

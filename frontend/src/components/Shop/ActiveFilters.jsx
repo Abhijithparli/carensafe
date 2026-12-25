@@ -30,7 +30,7 @@ const ActiveFilters = ({ filters, categoryLabels, onRemove, onClearAll }) => {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-[12.5px] font-semibold text-slate-500">Filtered by:</span>
+      <span className="text-[12.5px] font-semibold text-ink-soft">Filtered by:</span>
       <ul className="contents">
         {chips.map(({ key, label, updates }) => (
           <li key={key}>
@@ -38,7 +38,7 @@ const ActiveFilters = ({ filters, categoryLabels, onRemove, onClearAll }) => {
               type="button"
               onClick={() => onRemove(updates)}
               aria-label={`Remove filter: ${label}`}
-              className={`inline-flex h-10 items-center gap-1.5 rounded-full border border-pink-200 bg-[#fff5fa] pl-3.5 pr-2.5 text-[12.5px] font-bold text-[#d6008a] hover:border-[#d6008a] hover:bg-white transition-colors ${FOCUS_RING}`}
+              className={`inline-flex h-10 items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 pl-3.5 pr-2.5 text-[12.5px] font-bold text-brand-600 hover:border-brand-500 hover:bg-white transition-colors ${FOCUS_RING}`}
             >
               {label}
               <X size={14} aria-hidden="true" />
@@ -49,7 +49,7 @@ const ActiveFilters = ({ filters, categoryLabels, onRemove, onClearAll }) => {
       <button
         type="button"
         onClick={onClearAll}
-        className={`min-h-10 rounded-md px-1 text-[12.5px] font-bold text-slate-500 hover:text-[#d6008a] hover:underline underline-offset-4 ${FOCUS_RING}`}
+        className={`min-h-10 rounded-md px-1 text-[12.5px] font-bold text-ink-soft hover:text-brand-600 hover:underline underline-offset-4 ${FOCUS_RING}`}
       >
         Clear all
       </button>

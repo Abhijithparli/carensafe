@@ -36,20 +36,20 @@ const ProfileEditPage = () => {
 
         <Panel title="Email">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="flex min-w-0 items-center gap-2 text-[14px] font-semibold text-[#1e1a3a]">
-              <Mail size={17} aria-hidden="true" className="flex-shrink-0 text-[#d6008a]" />
+            <p className="flex min-w-0 items-center gap-2 text-[14px] font-semibold text-ink">
+              <Mail size={17} aria-hidden="true" className="flex-shrink-0 text-brand-600" />
               <span className="truncate">{profile.email}</span>
             </p>
             <button
               type="button"
               disabled
               title="Email changes aren't available from your profile."
-              className="inline-flex h-10 cursor-not-allowed items-center rounded-full border border-slate-200 px-5 text-[13px] font-bold text-slate-400"
+              className="inline-flex h-10 cursor-not-allowed items-center rounded-btn border border-line px-5 text-[13px] font-semibold text-ink-faint"
             >
               Change
             </button>
           </div>
-          <p className="mt-3 flex items-start gap-2 rounded-xl bg-slate-50 px-4 py-2.5 text-[12.5px] text-slate-500">
+          <p className="mt-3 flex items-start gap-2 rounded-xl bg-cream px-4 py-2.5 text-[12.5px] text-ink-soft">
             <ShieldCheck size={15} aria-hidden="true" className="mt-px flex-shrink-0" />
             Email changes aren't available from your profile.
           </p>

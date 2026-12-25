@@ -93,19 +93,19 @@ const OtpModal = ({ isOpen, onClose, email }) => {
                 {/* Close Button */}
                 <button 
                     onClick={onClose}
-                    className="absolute top-5 right-5 text-slate-400 hover:text-slate-600 transition-colors p-2"
+                    className="absolute top-5 right-5 text-ink-faint hover:text-ink-soft transition-colors p-2"
                 >
                     <X size={24} />
                 </button>
 
                 <div className="px-5 pb-8 pt-12 sm:p-10 sm:pt-12 flex flex-col items-center">
-                    <div className="w-14 h-14 bg-pink-50 rounded-full flex items-center justify-center mb-5">
-                        <ShieldCheck className="text-[#d6008a]" size={28} />
+                    <div className="w-14 h-14 bg-brand-50 rounded-full flex items-center justify-center mb-5">
+                        <ShieldCheck className="text-brand-600" size={28} />
                     </div>
                     
-                    <h3 className="text-2xl font-bold text-[#1e1a3a] mb-2 text-center">Verify Your Email</h3>
-                    <p className="text-[13.5px] text-slate-500 text-center mb-8">
-                        We sent a 6-digit code to <span className="font-semibold text-slate-700">{email}</span>
+                    <h3 className="text-2xl font-display font-medium text-ink mb-2 text-center">Verify Your Email</h3>
+                    <p className="text-[13.5px] text-ink-soft text-center mb-8">
+                        We sent a 6-digit code to <span className="font-semibold text-ink">{email}</span>
                     </p>
 
                     {errorMsg && (
@@ -136,7 +136,7 @@ const OtpModal = ({ isOpen, onClose, email }) => {
                                 value={digit}
                                 onChange={(e) => handleChange(e, idx)}
                                 onKeyDown={(e) => handleKeyDown(e, idx)}
-                                className="h-12 w-10 sm:h-14 sm:w-12 text-center text-xl font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#d6008a] focus:ring-1 focus:ring-[#d6008a] transition-all"
+                                className="h-12 w-10 sm:h-14 sm:w-12 text-center text-xl font-bold text-ink bg-cream border border-line rounded-xl focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all"
                             />
                         ))}
                     </div>
@@ -145,9 +145,9 @@ const OtpModal = ({ isOpen, onClose, email }) => {
                         onClick={handleVerify}
                         disabled={otp.join("").length !== 6 || isVerifying}
                         className="w-full py-3.5 rounded-xl text-white text-[14.5px] font-bold tracking-wide
-                        bg-gradient-to-r from-[#3b2a8a] via-[#7c3aed] to-[#d6008a]
-                        shadow-[0_4px_16px_rgba(214,0,138,0.30)]
-                        hover:opacity-90 hover:-translate-y-px hover:shadow-[0_6px_22px_rgba(214,0,138,0.40)]
+                        bg-brand-gradient
+                        shadow-[0_4px_16px_rgba(233,79,155,0.30)]
+                        hover:opacity-90 hover:-translate-y-px hover:shadow-[0_6px_22px_rgba(233,79,155,0.40)]
                         active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed
                         transition-all duration-200 flex items-center justify-center"
                     >
@@ -158,21 +158,21 @@ const OtpModal = ({ isOpen, onClose, email }) => {
                         )}
                     </button>
 
-                    <div className="mt-8 text-center text-[13px] font-medium text-slate-500">
+                    <div className="mt-8 text-center text-[13px] font-medium text-ink-soft">
                         {canResend ? (
                             <p>
                                 Didn't receive code?{" "}
                                 <button 
                                     onClick={handleResend}
                                     disabled={isResending}
-                                    className="text-[#d6008a] font-bold hover:underline disabled:opacity-50"
+                                    className="text-brand-600 font-bold hover:underline disabled:opacity-50"
                                 >
                                     {isResending ? "Resending..." : "Resend OTP"}
                                 </button>
                             </p>
                         ) : (
                             <p>
-                                Resend code in <span className="text-[#d6008a] font-bold">00:{timer < 10 ? `0${timer}` : timer}</span>
+                                Resend code in <span className="text-brand-600 font-bold">00:{timer < 10 ? `0${timer}` : timer}</span>
                             </p>
                         )}
                     </div>

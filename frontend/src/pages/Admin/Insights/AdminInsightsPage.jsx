@@ -100,11 +100,11 @@ const AdminInsightsPage = () => {
   const k = data?.kpis;
 
   return (
-    <div className="mx-auto max-w-7xl p-6">
+    <div className="mx-auto max-w-7xl p-4 sm:p-6">
       {/* Header + period */}
       <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="flex items-center gap-2 text-[26px] font-black tracking-tight text-slate-800">
+          <h1 className="flex items-center gap-2 text-[24px] font-bold leading-tight tracking-tight text-slate-900">
             <Gauge size={24} aria-hidden="true" className="text-indigo-600" /> Insights
           </h1>
           <p className="mt-1 text-[13.5px] text-slate-500">

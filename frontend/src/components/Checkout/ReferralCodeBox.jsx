@@ -23,7 +23,7 @@ const ReferralCodeBox = () => {
 
   if (status.referred) {
     return (
-      <p className="mt-5 flex items-center gap-2 border-t border-slate-100 pt-4 text-[13px] font-semibold text-emerald-700">
+      <p className="mt-5 flex items-center gap-2 border-t border-line pt-4 text-[13px] font-semibold text-emerald-700">
         <BadgeCheck size={17} aria-hidden="true" className="flex-shrink-0" />
         Referred by {status.referrerFirstName || "a Care N Safe member"}
       </p>
@@ -49,9 +49,9 @@ const ReferralCodeBox = () => {
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="mt-5 border-t border-slate-100 pt-4">
-      <label htmlFor={inputId} className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wide text-slate-500">
-        <Gift size={14} aria-hidden="true" className="text-[#d6008a]" />
+    <form onSubmit={handleSubmit} noValidate className="mt-5 border-t border-line pt-4">
+      <label htmlFor={inputId} className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wide text-ink-soft">
+        <Gift size={14} aria-hidden="true" className="text-brand-600" />
         Have a referral code?
       </label>
       <div className="mt-1.5 flex gap-2">
@@ -67,18 +67,18 @@ const ReferralCodeBox = () => {
           maxLength={20}
           aria-invalid={Boolean(error)}
           aria-describedby={hintId}
-          className="h-11 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3.5 font-mono text-[14px] tracking-wider text-slate-800 placeholder:font-sans placeholder:tracking-normal placeholder:text-slate-300 outline-none focus:border-[#d6008a] focus:shadow-[0_0_0_3px_rgba(214,0,138,0.12)] aria-[invalid=true]:border-rose-300"
+          className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-3.5 font-mono text-[14px] tracking-wider text-ink placeholder:font-sans placeholder:tracking-normal placeholder:text-slate-300 outline-none focus:border-brand-500 focus:shadow-[0_0_0_3px_rgba(233,79,155,0.12)] aria-[invalid=true]:border-rose-300"
         />
         <button
           type="submit"
           disabled={isPending}
-          className={`inline-flex h-11 flex-shrink-0 items-center gap-1.5 rounded-xl border border-[#d6008a] px-4 text-[13.5px] font-bold text-[#d6008a] hover:bg-[#fff5fa] hover:text-[#9d0063] disabled:opacity-60 transition-colors ${FOCUS_RING}`}
+          className={`inline-flex h-11 flex-shrink-0 items-center gap-1.5 rounded-xl border border-brand-500 px-4 text-[13.5px] font-bold text-brand-600 hover:bg-brand-50 hover:text-brand-700 disabled:opacity-60 transition-colors ${FOCUS_RING}`}
         >
           {isPending && <Loader2 size={15} aria-hidden="true" className="animate-spin" />}
           Apply
         </button>
       </div>
-      <p id={hintId} className={`mt-1.5 text-[12px] ${error ? "font-medium text-rose-600" : "text-slate-500"}`} role={error ? "alert" : undefined}>
+      <p id={hintId} className={`mt-1.5 text-[12px] ${error ? "font-medium text-rose-600" : "text-ink-soft"}`} role={error ? "alert" : undefined}>
         {error || "Got a code from a friend? Add it once to join their team."}
       </p>
     </form>

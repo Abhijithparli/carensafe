@@ -224,7 +224,8 @@ Joi `.trim()` has no effect and services must still normalize. For a new feature
 ### Uploads
 
 `middlewares/upload.middleware.js` = Multer + `multer-storage-cloudinary` (folder `carensafe/products`,
-jpg/jpeg/png/webp, 5 MB). `upload.any()` → filter `req.files` by `fieldname` (products use `images_<variantIndex>`).
+jpg/jpeg/png/webp, 5 MB). `upload.any()` → filter `req.files` by `fieldname` (products use `images_<variantIndex>`;
+option products also send `images_shared`, used by combinations without their own photos).
 `multer-storage-cloudinary` v2 puts Cloudinary's raw result on the file (`secure_url`, `public_id`; there is no
 `file.path` / `file.filename`): always store images via `cloudinaryUtil.uploadedImage(file)` → `{ url, publicId }`.
 
@@ -327,7 +328,7 @@ Pattern from `components/Auth/LoginForm.jsx`:
 - Submit calls `mutate(data, { onSuccess, onError })`. Show the API error from
   `error?.response?.data?.message`. Disable the submit button and show a spinner while `isPending`.
 - Mirror the backend Joi rules exactly (password: min 8, upper, lower, digit, special char).
-- `AdminAddProductPage` uses a hand-rolled `useState` form. That's legacy; new forms use RHF + zod.
+- The admin product forms (`pages/Admin/Products/`, `components/Admin/Products/`) use hand-rolled `useState`; other new forms use RHF + zod.
 - File uploads: build `FormData` and let the service send it (see `createProduct`, `updateVariant`).
 
 ### Constants
@@ -363,19 +364,23 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
 - **Tailwind utility classes only**, no new CSS files and no inline `style` (except existing gradients).
   Never build class names dynamically (`bg-${color}-50` isn't generated); map to full class strings.
   `tailwind.config.js` is **not** read by Tailwind v4, so don't add theme tokens there.
-- `index.css` sets a dark `body` background, so every page sets its own root background.
-- **Customer theme** (`pages/LandingPage.jsx`, `HomePage.jsx`, auth pages): root
-  `min-h-screen flex flex-col font-sans` + a background, with `<Header />` (floating capsule, `components/Layout/HeaderParts/`)
-  + `<Footer />`. Use the class constants in `constants/customerTheme.js`: `CONTAINER`
-  (`max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8`, shared by header, sections and footer), `CONTAINER_BLEED` for
-  edge-to-edge horizontal scrollers, `PAGE_BACKGROUND` (off-white `#fbf8fc` + soft radial washes), `BRAND_GRADIENT`,
-  `PINK_BUTTON`, `FOCUS_RING`. Alternate section bands (off-white / white / blush gradients) and prefer CSS radial
-  gradients over large `blur-[…]` blobs. Section headings: `components/Home/SectionHeading` (eyebrow pill + one
-  `font-accent italic` serif word). Headings `text-[#1e1a3a] font-extrabold`, accent `#d6008a`, brand gradient
-  `bg-gradient-to-r from-[#3b2a8a] via-[#7c3aed] to-[#d6008a]` (primary buttons, highlighted text with
-  `bg-clip-text text-transparent`). Cards `bg-white border border-slate-100 rounded-2xl` with hover
-  `hover:shadow-[0_8px_24px_rgba(59,42,138,0.10)] hover:-translate-y-1 transition-all duration-200`.
-- **Admin theme** (rendered inside `AdminDashboardLayout`): wrapper `p-6 max-w-7xl mx-auto`, slate text,
+- **Customer theme** (design of carensafe.com: cream pages, plum text, pink→violet accents, light only). Colours, fonts, radii and
+  shadows are `@theme` tokens in `index.css` (`cream`, `plum-*`, `ink*`, `brand-*`, `iris-*`, `blush`, `lavender`, `line`;
+  `font-display` headings, Manrope body at weight 500) plus utilities `eyebrow`, `display-lg`, `display-md`, `py-section`,
+  `text-gradient`, `bg-brand-gradient`, `bg-wellness`. Use the tokens, not hex values.
+  - Page shell: `components/Layout/StorePage.jsx` (header, `LazyMotion`, `<main id="main">`, footer, scroll to top / `#hash`).
+    Title band of inner pages: `Layout/PageHero.jsx` + `Layout/Breadcrumb.jsx`. The footer shows on phones too; there is no bottom tab bar.
+  - `constants/customerTheme.js`: `CONTAINER` (1280px), `SHELL` (1600px: header, shop, heroes), `CARD_SURFACE`, buttons as variant +
+    size (`BTN_GRADIENT` / `BTN_PLUM` / `BTN_OUTLINE` / `BTN_GHOST_LIGHT` + `BTN_LG` 52px / `BTN_MD` 44px), `INPUT_BASE`,
+    `FIELD_LABEL`, `FOCUS_RING`. Pill buttons only on product cards, tabs and filters.
+  - Shared pieces in `components/common/`: `SectionHead`, `FadeIn`, `TextLink`, `EmptyCard`, `StoryHero`, `HomeSectionLink` (link to a
+    home section: `/#why` for guests, `/home#why` for members).
+  - Content lives in constants: `healthGuides.js` + `healthArticleContent.js`, `policyList.js` + `policyContent.js` (update
+    `updated` with the text), `technology.js`, `company.js`. Brand photos: `public/brand/`.
+  - The Christmas extras only show with `VITE_SEASONAL_THEME=christmas`.
+- **Admin theme** (rendered inside `AdminDashboardLayout`): use `PageHeader`, `FormSection`, `Field`, `FieldError`, `StatusPill` from
+  `components/Admin/adminUi.jsx` and the input/button classes in `components/Admin/Orders/adminOrderStyles.js`; menu entries live in
+  `components/Layout/Admin/adminNav.js`. Wrapper `p-6 max-w-7xl mx-auto`, slate text,
   `indigo-600` primary buttons (`rounded-xl font-bold`), cards `bg-white rounded-2xl border border-slate-100 shadow-sm`,
   tables in `overflow-x-auto` with `bg-slate-50/80` uppercase `text-[12px]` headers, status pills
   emerald (active) / rose (blocked/inactive), `components/common/Pagination.jsx` for lists.
@@ -426,8 +431,7 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
 
 **Bugs**
 - Signup zod schema is weaker than Joi (no lowercase/special-char rule), so the server rejects passwords the form accepts.
-- `ProductModal.jsx` calls hooks after an early `return null` (rules-of-hooks) and imports via `'../../../src/hooks/...'`.
-- `AdminProductsPage` calls `toast.error` during render. `keepPreviousData: true` in `AdminHooks.js` is ignored (v5).
+- `keepPreviousData: true` in `AdminHooks.js` is ignored (v5).
 - Cloudinary uploads happen before controller validation; rejected requests and removed variant images are never
   deleted (orphans).
 
@@ -553,6 +557,10 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
   signup `useGuestCartMerge` (mounted in `App.jsx`) sends the lines to `POST /api/user/cart/merge` (`mergeGuestCart`: adds
   each line capped at min(10, stock), skips what can't be added), then empties the guest cart; account cart queries wait
   for it. Never merged while an admin views as a customer; a failed merge keeps the guest cart for the next login.
+- **Option products** (migration 013, `utils/variantOptions.js` on both sides): `products.options` (`[{ name, values }]`, max 3 groups,
+  `[]` = simple product) and one normal `product_variants` row per combination (`option_values`, plus `contents`, `pieces`, `mrp`, `sku`,
+  `note`), so cart, stock, orders and refunds treat it like any other variant. Combinations are switched off, never deleted. The shop
+  lists one card per option product and one per variant of a simple product. Admin edit page: `/admin/products/:id`.
 - The wishlist is per VARIANT (unique `(user_id, product_id, variant_id)`). `/ids` returns `[{ itemId, productId, variantId }]`; remove / move-to-cart use
   the item id (`/items/:itemId`). Frontend `useWishlistIds` is a Map keyed `wishlistKeyOf(productId, variantId)`.
 - Addresses can carry an optional map pin: `location` GeoJSON Point **[lng, lat]** in the API (stored as
@@ -574,10 +582,10 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
 - Service and hook file casing is mixed (`Auth/authService.js`, `AdminService.js`, `AuthHooks.js`).
 - `AdminRoutes.jsx` redefines a local `FRONTEND_ROUTES`. Many paths are hardcoded (`"/home"`, `"/admin/products"`,
   axios `/user/auth/refresh`). `FRONTEND_ROUTES` lacks the admin sub-pages.
-- `pages/Auth/AuthPage.jsx` is unused (not routed) and has lint errors. Login, Signup and Auth pages duplicate the same branding block.
-- Links to routes that don't exist: `/technology`, `/care-shorts`, `/forgot-password` (About is `/about`, Contact `/contact`). Unknown URLs render `pages/NotFound/NotFoundPage.jsx` (catch-all in both route files); admin pages without an
+- `pages/Auth/AuthPage.jsx` is unused (not routed) and has lint errors. Login and Signup share `components/Auth/AuthLayout.jsx`.
+- Track My Order (`/track-order`) searches the customer's own order list (no API lookup by number), so it needs a login. Unknown URLs render `pages/NotFound/NotFoundPage.jsx` (catch-all in both route files); admin pages without an
   admin session render it too (`AdminRoute`), so the admin area isn't advertised. Only `/admin/login` stays reachable. Only `/home` is lazy-loaded.
-- `index.css` has a leftover dark theme, unused `.glass-*`/`.btn-*`/`.input-field` classes and `.Toastify__*`
+- `index.css` has unused `.glass-*`/`.btn-*`/`.input-field` classes and `.Toastify__*`
   overrides (the app uses react-hot-toast). `tailwind.config.js` is ignored by v4, autoprefixer in
   `postcss.config.js` is redundant, and `App.css` is empty.
 - Admin sidebar (`w-64`, open by default) isn't mobile-friendly. `AdminHeader` shows hardcoded "System Admin"

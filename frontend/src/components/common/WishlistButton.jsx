@@ -4,13 +4,13 @@ import { Heart } from "lucide-react";
 import { useWishlistToggle } from "../../hooks/Wishlist/WishlistHooks";
 import { FOCUS_RING } from "../../constants/customerTheme";
 
-const BASE = `inline-flex flex-shrink-0 items-center justify-center rounded-full shadow-sm transition-colors duration-200 aria-disabled:cursor-wait ${FOCUS_RING}`;
+const BASE = `inline-flex flex-shrink-0 items-center justify-center rounded-full transition-colors duration-200 aria-disabled:cursor-wait ${FOCUS_RING}`;
 const REGULAR = "h-10 w-10";
-// Product cards on phones: 32px with a 16px heart (40px from sm); the invisible ::before keeps a 40px tap area
+// Product cards: 32px with a 17px heart; the invisible ::before keeps a 44px tap area
 // (the cards position the button absolutely, which the ::before is placed against)
-const COMPACT = "h-8 w-8 sm:h-10 sm:w-10 before:absolute before:-inset-1 before:rounded-full before:content-['']";
-const ON = "bg-red-50 text-red-500 hover:bg-red-100";
-const OFF = "bg-white text-slate-500 hover:text-red-500";
+const COMPACT = "h-8 w-8 backdrop-blur-sm before:absolute before:-inset-1.5 before:rounded-full before:content-['']";
+const ON = "bg-white/85 text-brand-500";
+const OFF = "bg-white/85 text-plum-800/60 hover:text-brand-500";
 
 /**
  * Heart toggle, look only: `isWishlisted` sets the state, `onClick` does the work.
@@ -50,7 +50,7 @@ export const WishlistHeartButton = ({ isWishlisted, onClick, disabled = false, n
       >
         <Heart
           size={size}
-          className={`${compact ? "h-4 w-4 sm:h-[18px] sm:w-[18px]" : ""} ${isWishlisted ? "fill-red-500 text-red-500" : ""}`}
+          className={`${compact ? "h-[1.05rem] w-[1.05rem]" : ""} ${isWishlisted ? "fill-brand-500 text-brand-500" : ""}`}
         />
       </m.span>
     </button>

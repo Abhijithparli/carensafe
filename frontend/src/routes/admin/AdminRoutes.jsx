@@ -7,6 +7,7 @@ import AdminRoute from "../AdminRoute";
 import AdminUsersPage from "../../pages/Admin/Users/AdminUsersPage";
 import AdminProductsPage from "../../pages/Admin/Products/AdminProductsPage";
 import AdminAddProductPage from "../../pages/Admin/Products/AdminAddProductPage";
+import AdminEditProductPage from "../../pages/Admin/Products/AdminEditProductPage";
 import { FRONTEND_ROUTES } from "../../constants/frontendRoutes";
 
 const AdminDashboardPage = lazy(() => import("../../pages/Admin/Dashboard/AdminDashboardPage"));
@@ -51,6 +52,7 @@ const AdminRoutes = () => {
           <Route path={toRelative(FRONTEND_ROUTES.ADMIN_INSIGHTS)} element={withLoader(<AdminInsightsPage />)} />
           <Route path={toRelative(FRONTEND_ROUTES.ADMIN_USERS)} element={<AdminUsersPage />} />
           <Route path={toRelative(FRONTEND_ROUTES.ADMIN_PRODUCTS)} element={<AdminProductsPage />} />
+          <Route path={toRelative(FRONTEND_ROUTES.ADMIN_EDIT_PRODUCT)} element={<AdminEditProductPage />} />
           <Route path={toRelative(FRONTEND_ROUTES.ADMIN_ADD_PRODUCTS)} element={<AdminAddProductPage />} />
           <Route path={toRelative(FRONTEND_ROUTES.ADMIN_ORDERS)} element={withLoader(<AdminOrdersPage />)} />
           <Route path={toRelative(FRONTEND_ROUTES.ADMIN_ORDER_DETAIL)} element={withLoader(<AdminOrderDetailPage />)} />

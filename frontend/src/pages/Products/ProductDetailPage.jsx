@@ -1,22 +1,21 @@
-import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
-import { LazyMotion, MotionConfig, domAnimation, m } from "framer-motion";
-import Header from "../../components/Layout/Header";
-import Footer from "../../components/Layout/Footer";
+import { m } from "framer-motion";
+import PageHero from "../../components/Layout/PageHero";
+import StorePage from "../../components/Layout/StorePage";
 import SectionError from "../../components/Home/SectionError";
-import ProductBreadcrumb from "../../components/ProductDetail/ProductBreadcrumb";
 import ProductGallery from "../../components/ProductDetail/ProductGallery";
 import ProductInfo from "../../components/ProductDetail/ProductInfo";
 import ProductDetailTabs from "../../components/ProductDetail/ProductDetailTabs";
-import ProductReviews from "../../components/ProductDetail/ProductReviews";
 import SimilarProducts from "../../components/ProductDetail/SimilarProducts";
 import StickyPurchaseBar from "../../components/ProductDetail/StickyPurchaseBar";
 import ProductDetailSkeleton from "../../components/ProductDetail/ProductDetailSkeleton";
 import ProductNotFound from "../../components/ProductDetail/ProductNotFound";
 import { useGetProductById } from "../../hooks/Products/ProductHooks";
 import { useCartActions } from "../../hooks/Cart/CartHooks";
-import { CONTAINER, PAGE_BACKGROUND } from "../../constants/customerTheme";
-import { MAX_ORDER_QUANTITY, categoryOf, cleanName, isPadProduct } from "../../utils/product";
+import { FRONTEND_ROUTES } from "../../constants/frontendRoutes";
+import { CONTAINER } from "../../constants/customerTheme";
+import { MAX_ORDER_QUANTITY, cleanName, isPadProduct, productTitle } from "../../utils/product";
 import { usePageTitle } from "../../hooks/common/usePageTitle";
 
 const NOT_FOUND_STATUSES = [400, 404];
@@ -27,7 +26,6 @@ const getDefaultVariant = (variants) => variants.find((variant) => variant.stock
 const ProductDetailPage = () => {
   const { id } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
-  const titleId = useId();
   const { data, isLoading, isError, error, isFetching, refetch } = useGetProductById(id);
   const { addToCart, buyNow, isPending } = useCartActions();
   const [quantity, setQuantity] = useState(1);
@@ -48,10 +46,6 @@ const ProductDetailPage = () => {
   const variant = variants.find((v) => v._id === searchParams.get("variant")) || getDefaultVariant(variants);
   const maxQuantity = variant ? Math.max(1, Math.min(variant.stock, MAX_ORDER_QUANTITY)) : 1;
   const safeQuantity = Math.min(quantity, maxQuantity);
-
-  useEffect(() => {
-    window.scrollTo({ top: 0 });
-  }, [id]);
 
   usePageTitle(productName || "Product");
 
@@ -85,6 +79,8 @@ const ProductDetailPage = () => {
   const handleBuyNow = () => buyNow(lineItem());
 
   const isLoaded = Boolean(product && variant);
+  // Sold in option combinations: the title is the product, the choices are shown below it
+  const title = isLoaded ? (product.options?.length > 0 ? productName : productTitle(product.name, variant.name)) : "";
 
   let content;
   if (isLoading) {
@@ -96,16 +92,16 @@ const ProductDetailPage = () => {
   } else if (isLoaded) {
     content = (
       <>
-        <div className={`${CONTAINER} pt-6 pb-12 md:pb-16`}>
-          <ProductBreadcrumb category={categoryOf(product)} isCombo={product.isCombo} name={product.name} />
+        <PageHero title={title} crumbs={[{ label: "Shop", to: FRONTEND_ROUTES.SHOP }, { label: productName }]} />
+        <div className={`${CONTAINER} py-10 sm:py-14`}>
           <m.section
-            aria-labelledby={titleId}
+            aria-label={title}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="mt-4 grid gap-8 lg:max-w-[1240px] lg:grid-cols-2 lg:gap-12"
+            className="grid gap-8 lg:grid-cols-2 lg:gap-12"
           >
-            <div className="w-full max-w-[600px] lg:sticky lg:top-28 lg:self-start">
+            <div className="mx-auto w-full max-w-[620px] lg:sticky lg:top-28 lg:self-start">
               <ProductGallery
                 images={variant.images}
                 name={cleanName(variant.name)}
@@ -116,7 +112,7 @@ const ProductDetailPage = () => {
             <ProductInfo
               product={product}
               variant={variant}
-              titleId={titleId}
+              title={title}
               quantity={safeQuantity}
               maxQuantity={maxQuantity}
               onQuantityChange={setQuantity}
@@ -130,7 +126,6 @@ const ProductDetailPage = () => {
         </div>
 
         <ProductDetailTabs product={product} selectedId={variant._id} />
-        {isPadProduct(product) && <ProductReviews />}
         <SimilarProducts productId={product._id} />
       </>
     );
@@ -149,31 +144,20 @@ const ProductDetailPage = () => {
   }
 
   return (
-    <div className={`min-h-screen flex flex-col font-sans ${PAGE_BACKGROUND}`}>
-      <Header />
-
-      <LazyMotion features={domAnimation} strict>
-        <MotionConfig reducedMotion="user">
-          <main className="flex-1 overflow-x-clip">{content}</main>
-
-          {isLoaded && (
-            <StickyPurchaseBar
-              isVisible={showStickyBar}
-              variant={variant}
-              showSize={isPadProduct(product) || variants.length > 1}
-              quantity={safeQuantity}
-              isPending={isPending}
-              onAddToCart={handleAddToCart}
-              onBuyNow={handleBuyNow}
-            />
-          )}
-        </MotionConfig>
-      </LazyMotion>
-
-      <Footer />
-      {/* Keeps the page end reachable above the mobile sticky bar (phones; no footer there) */}
-      {isLoaded && showStickyBar && <div aria-hidden="true" className="h-20 md:hidden" />}
-    </div>
+    <StorePage>
+      {content}
+      {isLoaded && (
+        <StickyPurchaseBar
+          isVisible={showStickyBar}
+          variant={variant}
+          showSize={isPadProduct(product) || variants.length > 1}
+          quantity={safeQuantity}
+          isPending={isPending}
+          onAddToCart={handleAddToCart}
+          onBuyNow={handleBuyNow}
+        />
+      )}
+    </StorePage>
   );
 };
 

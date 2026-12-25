@@ -40,7 +40,7 @@ const PaymentStep = ({ method, onChange, useWallet, onUseWalletChange, balancePa
               <div
                 key={id}
                 className={`rounded-2xl border transition-colors ${
-                  disabled ? "border-slate-200 bg-slate-50 opacity-70" : checked ? "border-[#d6008a] bg-[#fff5fa]" : "border-slate-200 bg-white hover:border-pink-200"
+                  disabled ? "border-line bg-cream opacity-70" : checked ? "border-brand-500 bg-brand-50" : "border-line bg-white hover:border-brand-200"
                 }`}
               >
                 <label className={`flex min-h-14 items-center gap-3 p-3.5 sm:p-4 ${disabled ? "cursor-not-allowed" : "cursor-pointer"}`}>
@@ -51,15 +51,15 @@ const PaymentStep = ({ method, onChange, useWallet, onUseWalletChange, balancePa
                     checked={checked}
                     disabled={disabled}
                     onChange={() => onChange(id)}
-                    className="h-4 w-4 flex-shrink-0 accent-[#d6008a]"
+                    className="h-4 w-4 flex-shrink-0 accent-brand-500"
                   />
                   <span
-                    className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl ${checked ? "bg-white text-[#d6008a]" : "bg-slate-100 text-slate-500"}`}
+                    className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl ${checked ? "bg-white text-brand-600" : "bg-lavender text-ink-soft"}`}
                   >
                     <Icon size={19} aria-hidden="true" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-2 text-[14.5px] font-bold text-[#1e1a3a]">
+                    <span className="flex flex-wrap items-center gap-2 text-[14.5px] font-bold text-ink">
                       {label}
                       {id === "razorpay" && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
@@ -67,21 +67,21 @@ const PaymentStep = ({ method, onChange, useWallet, onUseWalletChange, balancePa
                         </span>
                       )}
                     </span>
-                    <span className="block text-[12.5px] text-slate-500">
+                    <span className="block text-[12.5px] text-ink-soft">
                       {id === "wallet" ? `Balance ${formatPaise(balancePaise)}${disabled ? " · Insufficient balance" : ""}` : hint}
                     </span>
                   </span>
                 </label>
 
                 {checked && id === "razorpay" && balancePaise > 0 && (
-                  <div className="border-t border-pink-100 px-3.5 pb-3.5 pt-3 sm:px-4">
-                    <label htmlFor={walletCheckboxId} className="flex min-h-10 cursor-pointer items-center gap-2.5 text-[13.5px] font-semibold text-[#1e1a3a]">
+                  <div className="border-t border-line px-3.5 pb-3.5 pt-3 sm:px-4">
+                    <label htmlFor={walletCheckboxId} className="flex min-h-10 cursor-pointer items-center gap-2.5 text-[13.5px] font-semibold text-ink">
                       <input
                         id={walletCheckboxId}
                         type="checkbox"
                         checked={useWallet}
                         onChange={(event) => onUseWalletChange(event.target.checked)}
-                        className="h-4 w-4 accent-[#d6008a]"
+                        className="h-4 w-4 accent-brand-500"
                       />
                       Use wallet balance ({formatPaise(Math.min(balancePaise, totalPaise))})
                     </label>

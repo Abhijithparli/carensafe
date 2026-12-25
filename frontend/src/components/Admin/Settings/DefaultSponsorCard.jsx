@@ -75,7 +75,7 @@ const DefaultSponsorCard = () => {
           <p className="mt-0.5 text-[13px] text-slate-500">
             Customers who sign up without a referral link are placed under the default sponsor with the referral role, so their orders earn level
             bonuses like referred customers&apos; orders. A referral link always wins. The sponsor must rank above the referral role. Existing customers
-            can be assigned one by one from User Management.
+            can be assigned one by one from Users.
           </p>
         </div>
       </div>

@@ -1,16 +1,16 @@
-const Bar = ({ className }) => <div className={`rounded-full bg-slate-100 ${className}`} />;
+const Bar = ({ className }) => <div className={`rounded-full bg-lavender ${className}`} />;
 
 // Mirrors the gallery + info panel layout so nothing jumps when the product arrives
 const ProductDetailSkeleton = () => (
   <div role="status" className="animate-pulse">
     <span className="sr-only">Loading product…</span>
     <Bar className="my-3 h-4 w-56" />
-    <div className="mt-4 grid gap-8 lg:max-w-[1240px] lg:grid-cols-2 lg:gap-12">
+    <div className="mt-4 grid gap-8 lg:grid-cols-2 lg:gap-12">
       <div aria-hidden="true" className="w-full max-w-[600px]">
-        <div className="aspect-square w-full rounded-3xl bg-[#fff5fa]" />
+        <div className="aspect-square w-full rounded-panel bg-brand-50" />
         <div className="mt-3 flex gap-2.5">
           {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className="h-16 w-16 rounded-xl bg-[#fff5fa] sm:h-20 sm:w-20" />
+            <div key={i} className="h-16 w-16 rounded-xl bg-brand-50 sm:h-20 sm:w-20" />
           ))}
         </div>
       </div>

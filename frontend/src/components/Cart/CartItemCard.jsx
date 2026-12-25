@@ -5,7 +5,7 @@ import QuantityStepper from "../ProductDetail/QuantityStepper";
 import { productDetailPath } from "../../constants/frontendRoutes";
 import { FOCUS_RING } from "../../constants/customerTheme";
 import { cloudinaryUrl } from "../../utils/cloudinary";
-import { formatPrice, productTitle, LOW_STOCK_LIMIT } from "../../utils/product";
+import { formatPrice, itemMeta, percentOff, productTitle, LOW_STOCK_LIMIT } from "../../utils/product";
 
 // Rapid stepper clicks show at once and go to the API as one update
 const QUANTITY_DEBOUNCE_MS = 400;
@@ -16,7 +16,7 @@ const ISSUE_BANNERS = {
     text: () => "Out of stock. Not included in your total.",
   },
   unavailable: {
-    className: "border-slate-200 bg-slate-100 text-slate-600",
+    className: "border-line bg-lavender text-ink-soft",
     text: () => "No longer available. Not included in your total.",
   },
   quantity_reduced: {
@@ -25,13 +25,11 @@ const ISSUE_BANNERS = {
   },
 };
 
-const TEXT_BUTTON = `inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold text-slate-500 hover:bg-[#fff5fa] hover:text-[#d6008a] transition-colors ${FOCUS_RING}`;
-
-const percentOff = (price, mrp) => (mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0);
+const TEXT_BUTTON = `inline-flex h-10 items-center gap-1.5 rounded-btn px-3 text-[12.5px] font-semibold text-ink-soft hover:bg-brand-50 hover:text-brand-600 transition-colors ${FOCUS_RING}`;
 
 // Decorative (the title is the link people use); greyed out when the line can't be bought
 const Thumb = ({ image, to, dimmed }) => {
-  const className = `flex h-20 w-20 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-b from-[#fff5fa] to-[#f5effd] sm:h-28 sm:w-28 ${dimmed ? "opacity-50 grayscale" : ""}`;
+  const className = `flex h-20 w-20 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-b from-brand-50 to-lavender sm:h-28 sm:w-28 ${dimmed ? "opacity-50 grayscale" : ""}`;
   const content = image ? (
     <img
       src={cloudinaryUrl(image, 240)}
@@ -43,7 +41,7 @@ const Thumb = ({ image, to, dimmed }) => {
       className="h-full w-full object-contain p-1.5 mix-blend-multiply"
     />
   ) : (
-    <Package size={28} aria-hidden="true" className="text-pink-200" />
+    <Package size={28} aria-hidden="true" className="text-brand-200" />
   );
 
   return to ? (
@@ -70,7 +68,7 @@ const CartItemCard = ({ item, onQuantityChange, onRemove, onMoveToWishlist }) =>
   const quantity = draftQuantity ?? item.quantity;
   const off = percentOff(item.price, item.mrp);
   const detailPath = isGone ? null : productDetailPath(item.productId, item.variantId);
-  const meta = [item.size && `Size ${item.size}`, item.pieces && `${item.pieces} pcs`].filter(Boolean).join(" · ");
+  const meta = itemMeta(item);
   const banner = ISSUE_BANNERS[item.issue];
   const isLowStock = !item.issue && item.stock <= LOW_STOCK_LIMIT;
 
@@ -84,25 +82,25 @@ const CartItemCard = ({ item, onQuantityChange, onRemove, onMoveToWishlist }) =>
   };
 
   return (
-    <article className="flex gap-3 rounded-2xl border border-slate-100 bg-white p-3 shadow-[0_4px_18px_-12px_rgba(59,42,138,0.18)] sm:gap-4 sm:p-4">
+    <article className="flex gap-3 rounded-card border border-line bg-white p-3 shadow-card sm:gap-4 sm:p-4">
       <Thumb image={item.image} to={detailPath} dimmed={!item.isAvailable} />
 
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="line-clamp-2 text-[14px] font-semibold leading-snug text-[#1e1a3a] sm:text-[15px]">
+            <h3 className="line-clamp-2 text-[14px] font-semibold leading-snug text-ink sm:text-[15px]">
               {detailPath ? (
-                <Link to={detailPath} className={`rounded hover:text-[#d6008a] transition-colors ${FOCUS_RING}`}>
+                <Link to={detailPath} className={`rounded hover:text-brand-600 transition-colors ${FOCUS_RING}`}>
                   {name}
                 </Link>
               ) : (
-                <span className="text-slate-400">{name}</span>
+                <span className="text-ink-faint">{name}</span>
               )}
             </h3>
-            {meta && <p className="mt-0.5 text-[12.5px] text-slate-500">{meta}</p>}
+            {meta && <p className="mt-0.5 text-[12.5px] text-ink-soft">{meta}</p>}
           </div>
           {item.isAvailable && (
-            <p className="flex-shrink-0 text-[15px] font-extrabold text-[#1e1a3a] sm:text-[16px]">
+            <p className="flex-shrink-0 text-[15px] font-bold text-ink sm:text-[16px]">
               {formatPrice(item.price * quantity)}
             </p>
           )}
@@ -110,10 +108,10 @@ const CartItemCard = ({ item, onQuantityChange, onRemove, onMoveToWishlist }) =>
 
         {item.price !== null && (
           <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[13px]">
-            <span className={`font-bold ${item.isAvailable ? "text-[#1e1a3a]" : "text-slate-400"}`}>{formatPrice(item.price)}</span>
+            <span className={`font-bold ${item.isAvailable ? "text-ink" : "text-ink-faint"}`}>{formatPrice(item.price)}</span>
             {off > 0 && (
               <>
-                <s className="text-slate-400">{formatPrice(item.mrp)}</s>
+                <s className="text-ink-faint">{formatPrice(item.mrp)}</s>
                 <span className="font-bold text-emerald-600">{off}% off</span>
               </>
             )}

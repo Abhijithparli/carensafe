@@ -1,4 +1,4 @@
-const Block = ({ className = "" }) => <div className={`animate-pulse rounded-lg bg-slate-100 ${className}`} />;
+const Block = ({ className = "" }) => <div className={`animate-pulse rounded-lg bg-lavender ${className}`} />;
 
 const LINE_COUNT = 3;
 
@@ -8,7 +8,7 @@ const CartSkeleton = () => (
     <div className="flex flex-col gap-3">
       <Block className="h-12 rounded-2xl" />
       {Array.from({ length: LINE_COUNT }, (_, i) => (
-        <div key={i} className="flex gap-3 rounded-2xl border border-slate-100 bg-white p-3 sm:gap-4 sm:p-4">
+        <div key={i} className="flex gap-3 rounded-2xl border border-line bg-white p-3 sm:gap-4 sm:p-4">
           <Block className="h-20 w-20 flex-shrink-0 rounded-xl sm:h-28 sm:w-28" />
           <div className="flex flex-1 flex-col gap-2">
             <Block className="h-4 w-3/4" />
@@ -19,7 +19,7 @@ const CartSkeleton = () => (
         </div>
       ))}
     </div>
-    <div className="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-white p-5 sm:p-6">
+    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-5 sm:p-6">
       <Block className="h-5 w-1/2" />
       <Block className="h-4" />
       <Block className="h-4" />

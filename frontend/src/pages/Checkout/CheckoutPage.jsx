@@ -132,7 +132,7 @@ const CheckoutPage = () => {
   if (cartQuery.isLoading) {
     content = (
       <div className="flex justify-center py-24">
-        <Loader2 size={32} aria-label="Loading checkout" className="animate-spin text-[#d6008a]" />
+        <Loader2 size={32} aria-label="Loading checkout" className="animate-spin text-brand-600" />
       </div>
     );
   } else if (cartQuery.isError) {
@@ -147,12 +147,12 @@ const CheckoutPage = () => {
             onClick={() => setIsSummaryOpen((open) => !open)}
             aria-expanded={isSummaryOpen}
             aria-controls={summaryId}
-            className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl border border-pink-100 bg-white px-4 text-[14px] font-bold text-[#1e1a3a] lg:hidden ${FOCUS_RING}`}
+            className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl border border-line bg-white px-4 text-[14px] font-bold text-ink lg:hidden ${FOCUS_RING}`}
           >
             <span>
               {isSummaryOpen ? "Hide" : "Show"} order summary · {formatPrice(totals.total)}
             </span>
-            <ChevronDown size={18} aria-hidden="true" className={`text-[#d6008a] transition-transform ${isSummaryOpen ? "rotate-180" : ""}`} />
+            <ChevronDown size={18} aria-hidden="true" className={`text-brand-600 transition-transform ${isSummaryOpen ? "rotate-180" : ""}`} />
           </button>
           <div id={summaryId} className={`mt-3 lg:mt-0 lg:block ${isSummaryOpen ? "block" : "hidden"}`}>
             <CheckoutSummary
@@ -203,8 +203,8 @@ const CheckoutPage = () => {
                 transition={{ duration: 0.25, ease: "easeOut" }}
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <h1 id={headingId} className="text-[30px] font-extrabold leading-tight tracking-tight text-[#1e1a3a] sm:text-[40px]">
-                    <span className="font-accent font-medium italic text-[#d6008a]">Checkout</span>
+                  <h1 id={headingId} className="font-display text-3xl text-ink">
+                    Checkout
                   </h1>
                   <CheckoutSteps current={selectedAddress ? 2 : 1} />
                 </div>
@@ -231,8 +231,8 @@ const CheckoutPage = () => {
       <VerifyingOverlay show={isVerifying} />
 
       <Footer />
-      {/* Keeps the page end reachable above the mobile bar (footer-coloured where the footer shows, tablets) */}
-      {showBar && <div aria-hidden="true" className="h-24 md:bg-[#2c265a] lg:hidden" />}
+      {/* Keeps the page end reachable above the mobile bar (footer-coloured) */}
+      {showBar && <div aria-hidden="true" className="h-24 bg-cream lg:hidden" />}
     </div>
   );
 };

@@ -13,8 +13,8 @@ import { SERIES_COLORS, formatCompactPrice, formatMoney, formatRange } from "../
 import { formatPaise } from "../../utils/wallet";
 import { formatDate } from "../../utils/date";
 
-const CARD = "rounded-2xl border border-slate-100 bg-white shadow-[0_4px_18px_-12px_rgba(59,42,138,0.18)]";
-const PANEL_LINK = `inline-flex min-h-10 items-center gap-1 rounded-full px-2 text-[13px] font-bold text-[#d6008a] hover:text-[#9d0063] ${FOCUS_RING}`;
+const CARD = "rounded-card border border-line bg-white shadow-card";
+const PANEL_LINK = `inline-flex min-h-10 items-center gap-1 rounded-btn px-2 text-[13px] font-semibold text-brand-600 hover:text-brand-700 ${FOCUS_RING}`;
 
 const PERIODS = [
   { value: "7d", label: "7 days" },
@@ -46,7 +46,7 @@ const Hero = ({ me, sponsor, lifetime, words, viewer }) => (
       <div className="flex min-w-0 items-center gap-4 sm:gap-5">
         <UserAvatar user={me} className="h-16 w-16 text-[22px] ring-4 ring-white/30 sm:h-20 sm:w-20 sm:text-[26px]" />
         <div className="min-w-0">
-          <h1 className="text-[22px] font-extrabold leading-tight sm:text-[28px]">{viewer ? fullName(me) : `Hello, ${me.firstName}`}</h1>
+          <h1 className="text-[22px] font-display font-medium leading-tight sm:text-[28px]">{viewer ? fullName(me) : `Hello, ${me.firstName}`}</h1>
           <p className="mt-1.5 flex flex-wrap gap-1.5">
             <span className="rounded-full bg-white/20 px-3 py-1 text-[12px] font-bold">{me.role.name}</span>
             {viewer && <span className="rounded-full bg-white/20 px-3 py-1 text-[12px] font-bold">Level {viewer.level} in your team</span>}
@@ -73,15 +73,15 @@ const Hero = ({ me, sponsor, lifetime, words, viewer }) => (
       <div className="grid grid-cols-3 gap-2 rounded-2xl bg-white/10 p-3 sm:gap-4 sm:p-4 lg:min-w-[420px]">
         <div className="min-w-0">
           <p className="text-[11.5px] font-semibold text-white/75 sm:text-[12px]">{words.owed}</p>
-          <p className="truncate text-[20px] font-extrabold tabular-nums sm:text-[26px]">{formatPaise(lifetime.owedPaise)}</p>
+          <p className="truncate text-[20px] font-bold tabular-nums sm:text-[26px]">{formatPaise(lifetime.owedPaise)}</p>
         </div>
         <div className="min-w-0">
           <p className="text-[11.5px] font-semibold text-white/75 sm:text-[12px]">Paid out</p>
-          <p className="truncate text-[20px] font-extrabold tabular-nums sm:text-[26px]">{formatPaise(lifetime.paidPaise)}</p>
+          <p className="truncate text-[20px] font-bold tabular-nums sm:text-[26px]">{formatPaise(lifetime.paidPaise)}</p>
         </div>
         <div className="min-w-0">
           <p className="text-[11.5px] font-semibold text-white/75 sm:text-[12px]">Earned in all</p>
-          <p className="truncate text-[20px] font-extrabold tabular-nums sm:text-[26px]">{formatPaise(lifetime.earnedPaise)}</p>
+          <p className="truncate text-[20px] font-bold tabular-nums sm:text-[26px]">{formatPaise(lifetime.earnedPaise)}</p>
         </div>
       </div>
     </div>
@@ -89,7 +89,7 @@ const Hero = ({ me, sponsor, lifetime, words, viewer }) => (
 );
 
 const PeriodSwitch = ({ period, onChange }) => (
-  <div role="radiogroup" aria-label="Period" className="grid flex-1 grid-cols-4 rounded-full border border-pink-100 bg-white p-1 sm:inline-flex sm:flex-none">
+  <div role="radiogroup" aria-label="Period" className="grid flex-1 grid-cols-4 rounded-full border border-line bg-white p-1 sm:inline-flex sm:flex-none">
     {PERIODS.map((option) => (
       <button
         key={option.value}
@@ -98,7 +98,7 @@ const PeriodSwitch = ({ period, onChange }) => (
         aria-checked={period === option.value}
         onClick={() => onChange(option.value)}
         className={`min-h-9 whitespace-nowrap rounded-full px-2 text-[12.5px] font-bold transition-colors sm:px-3.5 sm:text-[13px] ${FOCUS_RING} ${
-          period === option.value ? `${BRAND_GRADIENT} text-white shadow-sm` : "text-slate-500 hover:text-[#d6008a]"
+          period === option.value ? `${BRAND_GRADIENT} text-white shadow-sm` : "text-ink-soft hover:text-brand-600"
         }`}
       >
         {option.label}
@@ -110,23 +110,23 @@ const PeriodSwitch = ({ period, onChange }) => (
 const KpiTile = ({ icon: Icon, label, hint, value, kpi, previousLabel }) => (
   <div className={`${CARD} min-w-0 p-4`}>
     <div className="flex items-center justify-between gap-2">
-      <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full bg-[#fff5fa] text-[#d6008a]">
+      <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-600">
         <Icon size={19} />
       </span>
       {kpi && <ChangePill change={kpi.change} previousLabel={previousLabel} />}
     </div>
-    <p className="mt-3 truncate text-[22px] font-extrabold leading-none tabular-nums text-[#1e1a3a]">{value}</p>
-    <p className="mt-2 text-[12.5px] font-semibold text-slate-500">{label}</p>
-    {hint && <p className="text-[11.5px] leading-snug text-slate-400">{hint}</p>}
+    <p className="mt-3 truncate text-[22px] font-bold leading-none tabular-nums text-ink">{value}</p>
+    <p className="mt-2 text-[12.5px] font-semibold text-ink-soft">{label}</p>
+    {hint && <p className="text-[11.5px] leading-snug text-ink-faint">{hint}</p>}
   </div>
 );
 
 // A short list of people / bonuses / payouts
 const ListRows = ({ rows, emptyText }) =>
   rows.length ? (
-    <ul className="divide-y divide-slate-100">{rows}</ul>
+    <ul className="divide-y divide-line">{rows}</ul>
   ) : (
-    <p className="py-6 text-center text-[13px] text-slate-400">{emptyText}</p>
+    <p className="py-6 text-center text-[13px] text-ink-faint">{emptyText}</p>
   );
 
 // A team member row that opens their dashboard
@@ -135,10 +135,10 @@ const MemberLink = ({ member, children }) => (
     <Link
       to={memberDashboardPath(member.userId)}
       aria-label={`Open ${fullName(member)}'s dashboard`}
-      className={`group -mx-2 flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-[#fff5fa] ${FOCUS_RING}`}
+      className={`group -mx-2 flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-brand-50 ${FOCUS_RING}`}
     >
       {children}
-      <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-slate-300 transition-colors group-hover:text-[#d6008a]" />
+      <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-slate-300 transition-colors group-hover:text-brand-600" />
     </Link>
   </li>
 );
@@ -152,10 +152,10 @@ const BonusStatus = ({ status }) =>
 
 export const DashboardSkeleton = () => (
   <div className="flex flex-col gap-4">
-    <div className="h-44 animate-pulse rounded-3xl bg-slate-100" />
+    <div className="h-44 animate-pulse rounded-3xl bg-lavender" />
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {Array.from({ length: 4 }, (_, i) => (
-        <div key={i} className="h-32 animate-pulse rounded-2xl bg-slate-100" />
+        <div key={i} className="h-32 animate-pulse rounded-2xl bg-lavender" />
       ))}
     </div>
     <PanelSkeleton lines={5} />
@@ -164,9 +164,9 @@ export const DashboardSkeleton = () => (
 
 export const NotInNetwork = ({ title, hint }) => (
   <div className={`${CARD} flex flex-col items-center px-6 py-14 text-center`}>
-    <Network size={36} className="text-pink-300" aria-hidden="true" />
-    <p className="mt-3 text-[16px] font-extrabold text-[#1e1a3a]">{title}</p>
-    {hint && <p className="mt-1 text-[13px] text-slate-500">{hint}</p>}
+    <Network size={36} className="text-brand-300" aria-hidden="true" />
+    <p className="mt-3 text-[16px] font-bold text-ink">{title}</p>
+    {hint && <p className="mt-1 text-[13px] text-ink-soft">{hint}</p>}
   </div>
 );
 
@@ -202,8 +202,8 @@ const MemberDashboardView = ({ data, period, onPeriodChange, isFetching, onRefre
       {/* Period */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-[18px] font-extrabold text-[#1e1a3a]">{w.numbers}</h2>
-          <p className="text-[12.5px] text-slate-500">
+          <h2 className="text-[18px] font-display font-medium text-ink">{w.numbers}</h2>
+          <p className="text-[12.5px] text-ink-soft">
             {formatRange(data.range)} · compared with {formatRange(data.previousRange)}
           </p>
         </div>
@@ -214,7 +214,7 @@ const MemberDashboardView = ({ data, period, onPeriodChange, isFetching, onRefre
             onClick={onRefresh}
             disabled={isFetching}
             aria-label="Refresh"
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-pink-100 bg-white text-[#d6008a] hover:bg-[#fff5fa] disabled:opacity-60 ${FOCUS_RING}`}
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-white text-brand-600 hover:bg-brand-50 disabled:opacity-60 ${FOCUS_RING}`}
           >
             <RefreshCw size={16} aria-hidden="true" className={isFetching ? "animate-spin" : ""} />
           </button>
@@ -248,10 +248,10 @@ const MemberDashboardView = ({ data, period, onPeriodChange, isFetching, onRefre
               rows={earnings.payouts.map((payout) => (
                 <li key={payout._id} className="flex items-center justify-between gap-3 py-2.5">
                   <span className="min-w-0">
-                    <span className="block text-[13.5px] font-semibold text-[#1e1a3a]">{formatDate(payout.createdAt)}</span>
-                    <span className="block text-[12px] text-slate-500">{plural(payout.bonusCount, "bonus")}</span>
+                    <span className="block text-[13.5px] font-semibold text-ink">{formatDate(payout.createdAt)}</span>
+                    <span className="block text-[12px] text-ink-soft">{plural(payout.bonusCount, "bonus")}</span>
                   </span>
-                  <span className="text-[14px] font-extrabold tabular-nums text-[#1e1a3a]">{formatPaise(payout.amountPaise)}</span>
+                  <span className="text-[14px] font-bold tabular-nums text-ink">{formatPaise(payout.amountPaise)}</span>
                 </li>
               ))}
             />
@@ -323,11 +323,11 @@ const MemberDashboardView = ({ data, period, onPeriodChange, isFetching, onRefre
                   <span className="flex min-w-0 flex-1 items-center gap-2.5">
                     <RoleDot role={member.role} />
                     <span className="min-w-0">
-                      <span className="block truncate text-[13.5px] font-semibold text-[#1e1a3a]">{fullName(member)}</span>
-                      <span className="block truncate text-[12px] text-slate-500">{member.role.name}</span>
+                      <span className="block truncate text-[13.5px] font-semibold text-ink">{fullName(member)}</span>
+                      <span className="block truncate text-[12px] text-ink-soft">{member.role.name}</span>
                     </span>
                   </span>
-                  <span className="whitespace-nowrap text-[12.5px] font-bold tabular-nums text-slate-600">Team of {count(member.team)}</span>
+                  <span className="whitespace-nowrap text-[12.5px] font-bold tabular-nums text-ink-soft">Team of {count(member.team)}</span>
                 </MemberLink>
               ))}
             />
@@ -339,8 +339,8 @@ const MemberDashboardView = ({ data, period, onPeriodChange, isFetching, onRefre
                 <MemberLink key={member.userId} member={member}>
                   <UserAvatar user={member} className="h-9 w-9 text-[12px]" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13.5px] font-semibold text-[#1e1a3a]">{fullName(member)}</span>
-                    <span className="flex flex-wrap items-center gap-x-1.5 text-[12px] text-slate-500">
+                    <span className="block truncate text-[13.5px] font-semibold text-ink">{fullName(member)}</span>
+                    <span className="flex flex-wrap items-center gap-x-1.5 text-[12px] text-ink-soft">
                       <RoleDot role={member.role} /> {member.role.name} · Level {member.level} · {formatDate(member.joinedAt)}
                     </span>
                   </span>
@@ -355,20 +355,20 @@ const MemberDashboardView = ({ data, period, onPeriodChange, isFetching, onRefre
             emptyText={`No bonuses yet. ${w.earn} when people in ${w.your} team buy.`}
             rows={earnings.recent.map((bonus) => (
               <li key={bonus._id} className="flex items-center gap-3 py-2.5">
-                <span aria-hidden="true" className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#fff5fa] text-[#d6008a] sm:flex">
+                <span aria-hidden="true" className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600 sm:flex">
                   <IndianRupee size={16} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[13.5px] font-semibold text-[#1e1a3a]">
+                  <span className="block truncate text-[13.5px] font-semibold text-ink">
                     {bonus.productName} × {bonus.quantity}
                   </span>
-                  <span className="block truncate text-[12px] text-slate-500">
+                  <span className="block truncate text-[12px] text-ink-soft">
                     {bonus.ownOrder ? `${w.Your} own order` : bonus.buyerFirstName ? `Bought by ${bonus.buyerFirstName}` : "Team purchase"} · {formatDate(bonus.createdAt)}
                     {bonus.compressedPaise > 0 && ` · incl. ${formatPaise(bonus.compressedPaise)} passed up`}
                   </span>
                 </span>
                 <span className="flex flex-col items-end gap-1">
-                  <span className="text-[14px] font-extrabold tabular-nums text-[#1e1a3a]">{formatPaise(bonus.amountPaise)}</span>
+                  <span className="text-[14px] font-bold tabular-nums text-ink">{formatPaise(bonus.amountPaise)}</span>
                   <BonusStatus status={bonus.status} />
                 </span>
               </li>

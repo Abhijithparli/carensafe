@@ -19,7 +19,7 @@ const profileSchema = z.object({
 });
 
 const INPUT =
-  "h-11 w-full rounded-xl border bg-white px-3.5 text-[14px] text-slate-800 placeholder:text-slate-300 outline-none transition-colors focus:border-[#d6008a] focus:shadow-[0_0_0_3px_rgba(214,0,138,0.12)]";
+  "h-11 w-full rounded-xl border bg-white px-3.5 text-[14px] text-ink placeholder:text-slate-300 outline-none transition-colors focus:border-brand-500 focus:shadow-[0_0_0_3px_rgba(233,79,155,0.12)]";
 
 const toFormValues = (profile) => ({
   firstName: profile.firstName || "",
@@ -29,7 +29,7 @@ const toFormValues = (profile) => ({
 
 const Field = ({ id, label, hint, error, children }) => (
   <div className="flex flex-col gap-1.5">
-    <label htmlFor={id} className="text-[12px] font-bold uppercase tracking-wide text-slate-500">
+    <label htmlFor={id} className="text-[12px] font-bold uppercase tracking-wide text-ink-soft">
       {label}
     </label>
     {children}
@@ -39,7 +39,7 @@ const Field = ({ id, label, hint, error, children }) => (
         {error.message}
       </p>
     ) : (
-      hint && <p className="text-[12px] text-slate-400">{hint}</p>
+      hint && <p className="text-[12px] text-ink-faint">{hint}</p>
     )}
   </div>
 );
@@ -64,7 +64,7 @@ const ProfileForm = ({ profile }) => {
       },
     });
 
-  const inputClass = (fieldError) => `${INPUT} ${fieldError ? "border-rose-400" : "border-slate-200"}`;
+  const inputClass = (fieldError) => `${INPUT} ${fieldError ? "border-rose-400" : "border-line"}`;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
@@ -97,7 +97,7 @@ const ProfileForm = ({ profile }) => {
         <button
           type="submit"
           disabled={!isDirty || isPending}
-          className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-full px-8 text-[14.5px] font-bold text-white sm:w-auto ${BRAND_GRADIENT} shadow-[0_6px_18px_rgba(124,58,237,0.28)] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none transition-all ${FOCUS_RING}`}
+          className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-btn px-8 text-[14.5px] font-semibold text-white sm:w-auto ${BRAND_GRADIENT} shadow-glow hover:opacity-95 hover:shadow-glow-iris disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none transition-all ${FOCUS_RING}`}
         >
           {isPending && <Loader2 size={17} aria-hidden="true" className="animate-spin" />}
           Save Changes

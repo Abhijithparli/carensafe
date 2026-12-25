@@ -110,9 +110,9 @@ const AdminAuditLogPage = () => {
   const isFiltered = Object.values(filters).some(Boolean) || searchInput;
 
   return (
-    <div className="p-6 max-w-7xl mx-auto flex flex-col gap-6">
+    <div className="mx-auto max-w-7xl p-4 sm:p-6 flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-[24px] font-extrabold text-slate-800 flex items-center gap-2">
+        <h1 className="flex items-center gap-2 text-[24px] font-bold leading-tight tracking-tight text-slate-900">
           <ShieldCheck size={24} className="text-indigo-600" aria-hidden="true" /> Audit log
         </h1>
         <p className="text-[14px] text-slate-500">

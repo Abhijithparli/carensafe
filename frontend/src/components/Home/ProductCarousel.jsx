@@ -2,7 +2,7 @@ import { Children, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { CONTAINER_BLEED, FOCUS_RING } from "../../constants/customerTheme";
 
-const NAV_BUTTON = `absolute top-[38%] z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-pink-100 bg-white text-[#1e1a3a] shadow-[0_6px_18px_rgba(59,42,138,0.12)] hover:text-[#d6008a] disabled:pointer-events-none disabled:opacity-0 transition-all md:inline-flex ${FOCUS_RING}`;
+const NAV_BUTTON = `absolute top-[38%] z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-white text-ink shadow-[0_6px_18px_rgba(36,21,37,0.12)] hover:text-brand-600 disabled:pointer-events-none disabled:opacity-0 transition-all md:inline-flex ${FOCUS_RING}`;
 
 // Horizontal snap-scroll row: swipe on touch, prev/next buttons from md up (shown only when it overflows)
 const ProductCarousel = ({ label, children }) => {
@@ -51,7 +51,7 @@ const ProductCarousel = ({ label, children }) => {
         className={`${CONTAINER_BLEED} flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
       >
         {Children.map(children, (child) => (
-          <li className="w-[78%] flex-shrink-0 snap-start sm:w-[46%] md:w-[31%] lg:w-[calc((100%-48px)/4)] xl:w-[calc((100%-64px)/5)] 2xl:w-[calc((100%-80px)/6)]">
+          <li className="w-[78%] flex-shrink-0 snap-start sm:w-[46%] md:w-[31%] lg:w-[calc((100%-48px)/4)]">
             {child}
           </li>
         ))}

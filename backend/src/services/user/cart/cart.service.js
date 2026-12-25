@@ -53,7 +53,7 @@ const buildLine = (item) => {
     const isAvailable = issue === null || issue === 'quantity_reduced';
     const quantity = issue === 'quantity_reduced' ? stock : item.quantity;
     const price = variant ? variant.price : null;
-    // Variants have no MRP yet: it falls back to the price (no discount shown) until they do
+    // No MRP set on the variant: it falls back to the price (no discount shown)
     const mrp = variant ? Math.max(variant.mrp || 0, variant.price) : null;
     const imageVariant = variant || variants[0];
 
@@ -66,6 +66,7 @@ const buildLine = (item) => {
         image: imageVariant?.images?.[0]?.url || null,
         size: variant ? variant.size : null,
         pieces: variant?.pieces ?? null,
+        contents: variant?.contents ?? null,
         price,
         mrp,
         quantity,
@@ -128,11 +129,17 @@ const buildGuestCart = async (items) => {
     };
 };
 
+// Recommendable variants of one product: each its own card (like the shop), but only the first of an option product
+const recommendable = (product, isRecommendable) => {
+    const variants = product.variants.filter(isRecommendable);
+    return product.options?.length > 0 ? variants.slice(0, 1) : variants;
+};
+
 const variantCard = (product, variant) => ({
     ...productsService.buildProductCard(product, variant._id),
     minPrice: variant.price,
     maxPrice: variant.price,
-    sizes: [variant.size]
+    sizes: [variant.size].filter(Boolean)
 });
 
 class CartService {
@@ -336,14 +343,13 @@ class CartService {
         cartProducts.forEach((product) => {
             if (!product.isActive || seenProducts.has(String(product._id))) return;
             seenProducts.add(String(product._id));
-            product.variants.filter(isRecommendable).forEach((variant) => cards.push(variantCard(product, variant)));
+            recommendable(product, isRecommendable).forEach((variant) => cards.push(variantCard(product, variant)));
         });
 
         const cartKinds = new Set(cartProducts.map((product) => productsService.buildProductCard(product).isCombo));
-        // Every variant is its own card (like the shop)
         const others = newest
             .filter((product) => !cartProductIds.has(String(product._id)))
-            .flatMap((product) => product.variants.filter(isRecommendable).map((variant) => variantCard(product, variant)));
+            .flatMap((product) => recommendable(product, isRecommendable).map((variant) => variantCard(product, variant)));
         const sameKind = others.filter((card) => cartKinds.has(card.isCombo));
         const otherKind = others.filter((card) => !cartKinds.has(card.isCombo));
 

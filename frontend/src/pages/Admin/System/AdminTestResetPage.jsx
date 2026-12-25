@@ -39,7 +39,7 @@ const AdminTestResetPage = () => {
           <RefreshCcwDot size={18} />
         </span>
         <div>
-          <h1 className="text-[24px] font-semibold tracking-tight text-slate-900">Test reset</h1>
+          <h1 className="text-[24px] font-bold leading-tight tracking-tight text-slate-900">Test reset</h1>
           <p className="text-[13px] text-slate-500">Start testing from a clean slate. Admin accounts and the store setup stay.</p>
         </div>
       </div>

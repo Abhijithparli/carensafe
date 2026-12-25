@@ -75,3 +75,20 @@ export const useCancelOrder = () => useOrderMutation(cancelOrder);
 
 // { orderId, itemId?, note, packUnopenedConfirmed }
 export const useRequestReturn = () => useOrderMutation(requestReturn);
+
+const FIND_PAGE_SIZE = 50;
+
+// Track My Order: the logged-in customer's own order by its number, null when there's none. The API has no lookup by
+// number, so this goes through their order list page by page.
+export const useFindMyOrder = () =>
+    useMutation({
+        mutationFn: async (orderNumber) => {
+            for (let page = 1, totalPages = 1; page <= totalPages; page += 1) {
+                const response = await getMyOrders({ page, limit: FIND_PAGE_SIZE });
+                const order = response.data.find((item) => item.orderNumber === orderNumber);
+                if (order) return order;
+                totalPages = response.pagination?.totalPages || 1;
+            }
+            return null;
+        },
+    });

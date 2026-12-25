@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getAllUsers, blockUser, unblockUser, getAllProducts, createProduct, updateProductStatus, updateVariant } from "../../services/AdminService";
+import { getAllUsers, blockUser, unblockUser, getAllProducts, createProduct, updateProductStatus, updateVariant, getProduct, addVariant } from "../../services/AdminService";
 
 export const useGetAllUsers = (page = 1, limit = 10, search = '') => {
     return useQuery({
@@ -63,6 +63,24 @@ export const useUpdateVariant = () => {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: ({ id, variantId, formData }) => updateVariant(id, variantId, formData),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["admin_products"] });
+        },
+    });
+};
+
+// One product for its edit page; every product mutation invalidates it with the list
+export const useGetAdminProduct = (id) => {
+    return useQuery({
+        queryKey: ["admin_products", "detail", id],
+        queryFn: () => getProduct(id),
+    });
+};
+
+export const useAddVariant = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: ({ id, formData }) => addVariant(id, formData),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["admin_products"] });
         },

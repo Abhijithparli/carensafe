@@ -1,4 +1,5 @@
 const productRepository = require('../../../repositories/user/product.repository');
+const { compact } = require('../../../db/helpers');
 
 // TODO: replace name matching with real `category` / `isCombo` fields on the product model
 const COMBO_PATTERN = /combo/i;
@@ -32,7 +33,7 @@ const sortSizes = (sizes) => [...sizes].sort((a, b) => sizeRank(a) - sizeRank(b)
 // Storefront card (one active product) + derived fields
 const toCardItem = (item) => ({
     ...item,
-    sizes: [...new Set(item.sizes)],
+    sizes: item.optionCount ? sortSizes(new Set(item.sizes.flatMap(splitSize))) : [...new Set(item.sizes)].filter(Boolean),
     category: categoryOf(item.name).value,
     isCombo: isComboName(item.name),
     isNew: isNewProduct(item.createdAt)
@@ -83,11 +84,12 @@ class ProductsService {
             const variants = product.variants.filter((variant) => variant.isActive);
             if (variants.length === 0) return;
 
-            // The shop lists every variant as its own card, so counts are per variant
-            productCount += variants.length;
+            // Counts are per shop card: one per variant, or one for a whole product sold in option combinations
+            const cards = product.options.length > 0 ? 1 : variants.length;
+            productCount += cards;
             const category = categoryOf(product.name).value;
-            categoryCounts[category] = (categoryCounts[category] || 0) + variants.length;
-            if (isComboName(product.name)) comboCount += variants.length;
+            categoryCounts[category] = (categoryCounts[category] || 0) + cards;
+            if (isComboName(product.name)) comboCount += cards;
             variants.forEach((variant) => {
                 splitSize(variant.size).forEach((size) => sizes.add(size));
                 minPrice = Math.min(minPrice, variant.price);
@@ -122,13 +124,20 @@ class ProductsService {
             isCombo: isComboName(product.name),
             isNew: isNewProduct(product.createdAt),
             createdAt: product.createdAt,
+            // Only choices some active combination uses, in the admin's order; [] for simple products
+            options: product.options.map((group, index) => ({
+                name: group.name,
+                values: group.values.filter((value) => variants.some((variant) => variant.optionValues[index] === value))
+            })),
             variants: variants.map((variant) => ({
                 _id: variant._id,
                 name: variant.name,
                 size: variant.size,
                 price: variant.price,
                 stock: variant.stock,
-                images: variant.images.map((image) => image.url)
+                images: variant.images.map((image) => image.url),
+                ...(variant.optionValues.length > 0 && { optionValues: variant.optionValues }),
+                ...compact({ mrp: variant.mrp, pieces: variant.pieces, contents: variant.contents, note: variant.note })
             }))
         };
     }
@@ -190,6 +199,7 @@ class ProductsService {
                     name: defaultVariant.name,
                     size: defaultVariant.size,
                     price: defaultVariant.price,
+                    ...compact({ mrp: defaultVariant.mrp }),
                     stock: defaultVariant.stock,
                     images: defaultVariant.images.slice(0, 2).map((image) => image.url)
                 }

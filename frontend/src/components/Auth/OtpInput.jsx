@@ -79,7 +79,7 @@ const OtpInput = ({ value, onChange, disabled = false, hasError = false, label =
           onKeyDown={(e) => handleKeyDown(e, index)}
           onPaste={handlePaste}
           onFocus={(e) => e.target.select()}
-          className={`h-12 w-10 rounded-xl border bg-slate-50 text-center text-[20px] font-bold text-slate-800 outline-none transition-all focus:border-[#d6008a] focus:bg-white focus:ring-1 focus:ring-[#d6008a] disabled:opacity-60 sm:h-14 sm:w-12 ${hasError ? "border-rose-400" : "border-slate-200"}`}
+          className={`h-12 w-10 rounded-xl border bg-cream text-center text-[20px] font-bold text-ink outline-none transition-all focus:border-brand-500 focus:bg-white focus:ring-1 focus:ring-brand-500 disabled:opacity-60 sm:h-14 sm:w-12 ${hasError ? "border-rose-400" : "border-line"}`}
         />
       ))}
     </div>

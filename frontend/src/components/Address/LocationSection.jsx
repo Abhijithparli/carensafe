@@ -87,14 +87,14 @@ const LocationSection = ({ initialCoords, initialFormattedAddress, onCoordsChang
   const message = locateError || geocodeError;
 
   return (
-    <section aria-label="Delivery location" className="flex flex-col gap-3 rounded-2xl border border-pink-100 bg-[#fff5fa]/60 p-3 sm:p-4">
+    <section aria-label="Delivery location" className="flex flex-col gap-3 rounded-2xl border border-line bg-brand-50/60 p-3 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[12px] font-bold uppercase tracking-wide text-slate-500">Delivery location</p>
+        <p className="text-[12px] font-bold uppercase tracking-wide text-ink-soft">Delivery location</p>
         <button
           type="button"
           onClick={handleLocate}
           disabled={isLocating}
-          className={`inline-flex h-10 items-center gap-2 rounded-full border border-[#d6008a] bg-white px-4 text-[13px] font-bold text-[#d6008a] hover:bg-[#fff5fa] hover:text-[#9d0063] disabled:cursor-wait disabled:opacity-70 transition-colors ${FOCUS_RING}`}
+          className={`inline-flex h-10 items-center gap-2 rounded-btn border border-line bg-white px-4 text-[13px] font-semibold text-ink hover:border-brand-200 hover:bg-cream disabled:cursor-wait disabled:opacity-70 transition-colors ${FOCUS_RING}`}
         >
           {isLocating ? <Loader2 size={16} aria-hidden="true" className="animate-spin" /> : <LocateFixed size={16} aria-hidden="true" />}
           {isLocating ? "Finding you…" : "Use my current location"}
@@ -103,7 +103,7 @@ const LocationSection = ({ initialCoords, initialFormattedAddress, onCoordsChang
 
       {!mapFailed && (
         <MapBoundary onError={() => setMapFailed(true)}>
-          <Suspense fallback={<div aria-hidden="true" className="h-60 w-full animate-pulse rounded-2xl bg-slate-100" />}>
+          <Suspense fallback={<div aria-hidden="true" className="h-60 w-full animate-pulse rounded-2xl bg-lavender" />}>
             <LocationPicker initialCoords={initialCoords} target={target} onPick={handlePick} onError={() => setMapFailed(true)} />
           </Suspense>
         </MapBoundary>
@@ -111,13 +111,13 @@ const LocationSection = ({ initialCoords, initialFormattedAddress, onCoordsChang
 
       <div aria-live="polite" className="flex flex-col gap-1.5 empty:hidden">
         {isGeocoding && (
-          <p className="flex items-center gap-1.5 text-[12.5px] text-slate-500">
+          <p className="flex items-center gap-1.5 text-[12.5px] text-ink-soft">
             <Loader2 size={13} aria-hidden="true" className="animate-spin" />
             Finding the address…
           </p>
         )}
         {!isGeocoding && formattedAddress && (
-          <p className="text-[12.5px] leading-relaxed text-slate-600">
+          <p className="text-[12.5px] leading-relaxed text-ink-soft">
             <span aria-hidden="true">📍 </span>
             {formattedAddress}
           </p>

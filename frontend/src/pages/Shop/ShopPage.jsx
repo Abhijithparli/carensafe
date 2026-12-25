@@ -1,72 +1,41 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { useSelector } from "react-redux";
-import { AnimatePresence, LazyMotion, MotionConfig, domAnimation } from "framer-motion";
-import { ChevronRight, PackageSearch } from "lucide-react";
-import Header from "../../components/Layout/Header";
-import Footer from "../../components/Layout/Footer";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence } from "framer-motion";
+import { PackageSearch } from "lucide-react";
+import StorePage from "../../components/Layout/StorePage";
+import Breadcrumb from "../../components/Layout/Breadcrumb";
 import ProductCard from "../../components/Products/ProductCard";
 import ProductCardSkeleton from "../../components/Products/ProductCardSkeleton";
 import SectionError from "../../components/Home/SectionError";
 import ShopToolbar from "../../components/Shop/ShopToolbar";
-import CategoryChips from "../../components/Shop/CategoryChips";
-import FilterPanel from "../../components/Shop/FilterPanel";
+import CategoryTabs from "../../components/Shop/CategoryTabs";
 import FilterDrawer from "../../components/Shop/FilterDrawer";
 import ActiveFilters from "../../components/Shop/ActiveFilters";
 import ShopPagination from "../../components/Shop/ShopPagination";
+import ShopGuide from "../../components/Shop/ShopGuide";
 import DeliveryOfferStrip from "../../components/common/DeliveryOfferStrip";
 import { useGetProductFilters, useGetProducts, usePrefetchProducts } from "../../hooks/Products/ProductHooks";
 import { useShopParams } from "../../hooks/Shop/ShopHooks";
-import { FRONTEND_ROUTES } from "../../constants/frontendRoutes";
-import { CONTAINER, FOCUS_RING, PAGE_BACKGROUND } from "../../constants/customerTheme";
+import { BTN_MD, BTN_OUTLINE, SHELL } from "../../constants/customerTheme";
 import { CATEGORY_LABELS } from "../../utils/product";
 import { usePageTitle } from "../../hooks/common/usePageTitle";
 
 const SKELETON_COUNT = 8;
-// 2 per row on phones, 3 on tablets / small laptops (next to the sidebar from lg), 4 from xl
-const GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4";
-
-const ShopBreadcrumb = () => {
-  const isLoggedIn = useSelector((s) => Boolean(s.token.accessToken));
-  return (
-    <nav aria-label="Breadcrumb">
-      <ol className="flex items-center gap-1.5 text-[12.5px] font-medium text-slate-500">
-        <li className="flex items-center gap-1.5">
-          <Link
-            to={isLoggedIn ? FRONTEND_ROUTES.HOME : FRONTEND_ROUTES.LANDING}
-            className={`inline-flex min-h-10 items-center rounded-md hover:text-[#d6008a] transition-colors ${FOCUS_RING}`}
-          >
-            Home
-          </Link>
-          <ChevronRight size={14} aria-hidden="true" className="text-slate-300" />
-        </li>
-        <li aria-current="page" className="font-semibold text-[#1e1a3a]">
-          Shop
-        </li>
-      </ol>
-    </nav>
-  );
-};
+const GRID = "grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4";
 
 const EmptyState = ({ onClear }) => (
-  <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-pink-200 bg-white px-6 py-14 text-center">
-    <span className="mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-[#fff5fa] text-[#d6008a]">
-      <PackageSearch size={26} aria-hidden="true" />
+  <div className="flex flex-col items-center rounded-card border border-line bg-white px-6 py-16 text-center">
+    <span className="grid h-14 w-14 place-items-center rounded-full bg-brand-50 text-brand-500">
+      <PackageSearch aria-hidden="true" className="h-6 w-6" />
     </span>
-    <p className="text-[16px] font-bold text-[#1e1a3a]">No products match your filters</p>
-    <p className="max-w-[340px] text-[13.5px] text-slate-500">Try another size or price range, or clear the filters to see everything.</p>
-    <button
-      type="button"
-      onClick={onClear}
-      className={`mt-3 inline-flex h-10 items-center rounded-full border border-pink-200 bg-white px-5 text-[13px] font-bold text-[#d6008a] hover:bg-[#fff5fa] transition-colors ${FOCUS_RING}`}
-    >
+    <p className="mt-6 font-display text-2xl text-ink">No products match your filters</p>
+    <p className="mt-2 max-w-sm text-ink-soft">Try another size or price range, or clear the filters to see everything.</p>
+    <button type="button" onClick={onClear} className={`${BTN_OUTLINE} ${BTN_MD} mt-7`}>
       Clear filters
     </button>
   </div>
 );
 
 const ShopPage = () => {
-  const headingId = useId();
   const gridTopRef = useRef(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const { filters, apiParams, updateFilters, clearFilters } = useShopParams();
@@ -87,11 +56,6 @@ const ShopPage = () => {
   const drawerFilterCount =
     filters.sizes.length + (filters.minPrice || filters.maxPrice ? 1 : 0) + (filters.combo ? 1 : 0) + (filters.inStock ? 1 : 0);
 
-  // Open at the top (the previous page may have been scrolled); before paint so there's no jump
-  useLayoutEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
   usePageTitle("Shop");
 
   // Next page in the background so paging feels instant
@@ -111,19 +75,14 @@ const ShopPage = () => {
   const handleSearch = useCallback((term) => updateFilters({ search: term }, { replace: true }), [updateFilters]);
   const closeDrawer = useCallback(() => setIsDrawerOpen(false), []);
 
+  const scrollToGrid = () => gridTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   const handlePageChange = (page) => {
     updateFilters({ page });
-    gridTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    scrollToGrid();
   };
 
   let resultText = "Loading products…";
-  if (pagination && total > 0) {
-    const start = (pagination.page - 1) * pagination.limit + 1;
-    const end = Math.min(pagination.page * pagination.limit, total);
-    resultText = `Showing ${start}–${end} of ${total} ${total === 1 ? "product" : "products"}`;
-  } else if (pagination) {
-    resultText = "No products found";
-  }
+  if (pagination) resultText = total > 0 ? `${total} ${total === 1 ? "Product" : "Products"}` : "No products found";
 
   let content;
   if (isLoading) {
@@ -156,92 +115,54 @@ const ShopPage = () => {
   }
 
   return (
-    <div className={`min-h-screen flex flex-col font-sans ${PAGE_BACKGROUND}`}>
-      <Header />
+    <StorePage>
+      <section className="relative overflow-hidden border-b border-plum-800/7 bg-shop-hero">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-brand-200/25 blur-3xl" />
+        <div className={`${SHELL} relative flex min-h-[228px] flex-col justify-center py-11 sm:min-h-[248px] sm:py-12`}>
+          <Breadcrumb items={[{ label: "Shop" }]} />
+          <p className="eyebrow mt-5 text-ink-soft">Shop Care N Safe</p>
+          <h1 className="mt-2.5 font-display text-[clamp(2rem,4.2vw,3.25rem)] leading-[1.05] text-ink">Protection made for her.</h1>
+          <p className="mt-3 max-w-xl text-[0.9375rem] text-ink-soft sm:text-base">
+            Find the comfort and protection that fits your everyday needs.
+          </p>
+        </div>
+      </section>
 
-      <LazyMotion features={domAnimation} strict>
-        <MotionConfig reducedMotion="user">
-          <main className="flex-1 overflow-x-clip">
-            <DeliveryOfferStrip />
-            <section aria-labelledby={headingId} className={`${CONTAINER} pt-6 pb-16`}>
-              <ShopBreadcrumb />
+      <CategoryTabs options={filterOptions} category={filters.category} combo={filters.combo} onChange={updateFilters} />
 
-              <div className="mt-2 max-w-[640px]">
-                <span className="inline-flex items-center rounded-full border border-pink-100 bg-white px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#d6008a]">
-                  Our Collection
-                </span>
-                <h1
-                  id={headingId}
-                  className="mt-3 text-[30px] font-extrabold leading-tight tracking-tight text-[#1e1a3a] sm:text-[40px]"
-                >
-                  Shop <span className="font-accent font-medium italic text-[#d6008a]">All Products</span>
-                </h1>
-                <p className="mt-2 text-[14.5px] leading-relaxed text-slate-500">
-                  Organic cotton pads and value combo packs, filtered your way.
-                </p>
-              </div>
+      <section aria-label="Products" className={`${SHELL} space-y-5 pb-16 pt-6`}>
+        <DeliveryOfferStrip />
+        <ShopToolbar
+          search={filters.search}
+          onSearch={handleSearch}
+          sort={filters.sort}
+          onSortChange={(sort) => updateFilters({ sort })}
+          resultText={resultText}
+          isUpdating={isFetching && isPlaceholderData}
+          activeFilterCount={drawerFilterCount}
+          onOpenFilters={() => setIsDrawerOpen(true)}
+        />
+        <ActiveFilters filters={filters} categoryLabels={categoryLabels} onRemove={updateFilters} onClearAll={clearFilters} />
+        <div ref={gridTopRef} className="scroll-mt-24 pt-2">
+          {content}
+        </div>
+      </section>
 
-              <div className="mt-8 flex gap-6 xl:gap-8">
-                <aside aria-label="Product filters" className="sticky top-28 hidden w-[240px] flex-shrink-0 self-start lg:block">
-                  <div className="max-h-[calc(100vh-8rem)] overflow-y-auto rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_4px_18px_-12px_rgba(59,42,138,0.18)]">
-                    <FilterPanel
-                      options={filterOptions}
-                      isLoading={filtersQuery.isLoading}
-                      value={filters}
-                      onChange={updateFilters}
-                      onClear={clearFilters}
-                    />
-                  </div>
-                </aside>
+      <ShopGuide onFindProducts={scrollToGrid} />
 
-                <div className="min-w-0 flex-1 space-y-4">
-                  <ShopToolbar
-                    search={filters.search}
-                    onSearch={handleSearch}
-                    sort={filters.sort}
-                    onSortChange={(sort) => updateFilters({ sort })}
-                    resultText={resultText}
-                    isUpdating={isFetching && isPlaceholderData}
-                    activeFilterCount={drawerFilterCount}
-                    onOpenFilters={() => setIsDrawerOpen(true)}
-                  />
-                  <CategoryChips
-                    options={filterOptions}
-                    category={filters.category}
-                    combo={filters.combo}
-                    onChange={updateFilters}
-                  />
-                  <ActiveFilters
-                    filters={filters}
-                    categoryLabels={categoryLabels}
-                    onRemove={updateFilters}
-                    onClearAll={clearFilters}
-                  />
-                  <div ref={gridTopRef} className="scroll-mt-28 pt-2">
-                    {content}
-                  </div>
-                </div>
-              </div>
-            </section>
-          </main>
-
-          <AnimatePresence>
-            {isDrawerOpen && (
-              <FilterDrawer
-                key="filters"
-                options={filterOptions}
-                isLoading={filtersQuery.isLoading}
-                filters={filters}
-                onApply={updateFilters}
-                onClose={closeDrawer}
-              />
-            )}
-          </AnimatePresence>
-        </MotionConfig>
-      </LazyMotion>
-
-      <Footer />
-    </div>
+      <AnimatePresence>
+        {isDrawerOpen && (
+          <FilterDrawer
+            key="filters"
+            options={filterOptions}
+            isLoading={filtersQuery.isLoading}
+            filters={filters}
+            onApply={updateFilters}
+            onClose={closeDrawer}
+          />
+        )}
+      </AnimatePresence>
+    </StorePage>
   );
 };
 

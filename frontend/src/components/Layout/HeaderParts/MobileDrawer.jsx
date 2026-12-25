@@ -15,11 +15,11 @@ import UserAvatar from "../../common/UserAvatar";
 import { useWalletBalance } from "../../../hooks/Wallet/WalletHooks";
 import { formatPaise } from "../../../utils/wallet";
 
-// The footer's info / help links (phones don't show the footer), minus the ones Explore already lists (About Us)
-const DRAWER_INFO_LINKS = INFO_LINKS.filter((info) => !NAV_LINKS.some((link) => link.label === info.label));
+// Help links, minus the pages Explore already lists (Contact)
+const DRAWER_INFO_LINKS = INFO_LINKS.filter((info) => !NAV_LINKS.some((link) => link.to === info.to));
 
 const SectionTitle = ({ children }) => (
-  <p className="px-3 mb-1.5 text-[10.5px] font-bold uppercase tracking-widest text-slate-400">{children}</p>
+  <p className="px-3 mb-1.5 text-[10.5px] font-bold uppercase tracking-widest text-ink-faint">{children}</p>
 );
 
 const MobileDrawer = ({ id, isLoggedIn, user, onClose, onLogout }) => {
@@ -66,7 +66,7 @@ const MobileDrawer = ({ id, isLoggedIn, user, onClose, onLogout }) => {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
-        className="fixed inset-0 z-[150] bg-[#1e1a3a]/40 backdrop-blur-sm lg:hidden"
+        className="fixed inset-0 z-[150] bg-plum-800/40 backdrop-blur-sm xl:hidden"
       />
 
       <m.aside
@@ -78,16 +78,16 @@ const MobileDrawer = ({ id, isLoggedIn, user, onClose, onLogout }) => {
         animate={{ x: 0 }}
         exit={{ x: "100%" }}
         transition={{ type: "tween", duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
-        className="fixed inset-y-0 right-0 z-[160] w-[86%] max-w-[360px] bg-[#fdfbff] shadow-2xl flex flex-col lg:hidden"
+        className="fixed inset-y-0 right-0 z-[160] w-[86%] max-w-[360px] bg-cream shadow-2xl flex flex-col xl:hidden"
       >
-        <div className="flex items-center justify-between h-16 px-5 border-b border-violet-100 bg-white">
-          <img src="/logo.webp" alt="Care N Safe" width={62} height={40} className="h-10 w-[62px] object-contain" />
+        <div className="flex items-center justify-between h-16 px-5 border-b border-line bg-white">
+          <img src="/brand/logo-mark.png" alt="Care N Safe" width={360} height={285} className="h-12 w-auto" />
           <button
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="Close menu"
-            className={`inline-flex items-center justify-center w-10 h-10 rounded-full text-slate-500 hover:text-[#d6008a] hover:bg-pink-50 transition-colors ${FOCUS_RING}`}
+            className={`inline-flex items-center justify-center w-10 h-10 rounded-full text-ink-soft hover:text-brand-600 hover:bg-brand-50 transition-colors ${FOCUS_RING}`}
           >
             <X size={20} />
           </button>
@@ -98,25 +98,25 @@ const MobileDrawer = ({ id, isLoggedIn, user, onClose, onLogout }) => {
             <label htmlFor={`${id}-search`} className="sr-only">
               Search products
             </label>
-            <div className="flex items-center gap-2.5 h-11 px-4 rounded-full border border-slate-200 bg-white focus-within:border-[#d6008a] focus-within:shadow-[0_0_0_3px_rgba(214,0,138,0.12)] transition-all">
-              <Search size={17} aria-hidden="true" className="text-slate-400 flex-shrink-0" />
+            <div className="flex items-center gap-2.5 h-11 px-4 rounded-full border border-line bg-white focus-within:border-brand-500 focus-within:shadow-[0_0_0_3px_rgba(233,79,155,0.12)] transition-all">
+              <Search size={17} aria-hidden="true" className="text-ink-faint flex-shrink-0" />
               <input
                 id={`${id}-search`}
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search products…"
-                className="flex-1 min-w-0 bg-transparent outline-none text-[14px] text-slate-800 placeholder:text-slate-400"
+                className="flex-1 min-w-0 bg-transparent outline-none text-[14px] text-ink placeholder:text-ink-faint"
               />
             </div>
           </form>
 
           {isLoggedIn && (
-            <div className="flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-br from-violet-50 to-pink-50 border border-violet-100">
+            <div className="flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-br from-lavender to-brand-50 border border-line">
               <UserAvatar user={user} className="w-11 h-11 text-[14px]" />
               <div className="min-w-0">
-                <p className="text-[14.5px] font-bold text-[#1e1a3a] truncate">{fullName}</p>
-                {user?.email && <p className="text-[12px] text-slate-500 truncate">{user.email}</p>}
+                <p className="text-[14.5px] font-bold text-ink truncate">{fullName}</p>
+                {user?.email && <p className="text-[12px] text-ink-soft truncate">{user.email}</p>}
               </div>
             </div>
           )}
@@ -128,13 +128,12 @@ const MobileDrawer = ({ id, isLoggedIn, user, onClose, onLogout }) => {
                 <li key={link.label}>
                   <NavLink
                     to={resolveNavPath(link, isLoggedIn)}
-                    end
                     onClick={onClose}
                     className={({ isActive }) =>
                       `${linkClass} ${
                         isActive
-                          ? "bg-white text-[#d6008a] font-semibold shadow-sm border border-pink-100"
-                          : "text-slate-600 font-medium hover:bg-white hover:text-[#7c3aed]"
+                          ? "bg-white text-brand-600 font-semibold shadow-sm border border-line"
+                          : "text-ink-soft font-medium hover:bg-white hover:text-iris-600"
                       }`
                     }
                   >
@@ -154,12 +153,12 @@ const MobileDrawer = ({ id, isLoggedIn, user, onClose, onLogout }) => {
                     <Link
                       to={to}
                       onClick={onClose}
-                      className={`${linkClass} font-medium text-slate-600 hover:bg-white hover:text-[#1e1a3a]`}
+                      className={`${linkClass} font-medium text-ink-soft hover:bg-white hover:text-ink`}
                     >
-                      <Icon size={17} aria-hidden="true" className="text-[#7c3aed]" />
+                      <Icon size={17} aria-hidden="true" className="text-iris-600" />
                       <span className="flex-1">{label}</span>
                       {showsWalletBalance && walletBalance !== undefined && (
-                      <span className="text-[13px] font-bold text-[#d6008a]">{formatPaise(walletBalance)}</span>
+                      <span className="text-[13px] font-bold text-brand-600">{formatPaise(walletBalance)}</span>
                     )}
                     </Link>
                   </li>
@@ -177,9 +176,9 @@ const MobileDrawer = ({ id, isLoggedIn, user, onClose, onLogout }) => {
                     <Link
                       to={to}
                       onClick={onClose}
-                      className={`${linkClass} font-medium text-slate-600 hover:bg-white hover:text-[#1e1a3a]`}
+                      className={`${linkClass} font-medium text-ink-soft hover:bg-white hover:text-ink`}
                     >
-                      <Icon size={17} aria-hidden="true" className="text-[#7c3aed]" />
+                      <Icon size={17} aria-hidden="true" className="text-iris-600" />
                       {label}
                     </Link>
                   </li>
@@ -190,7 +189,7 @@ const MobileDrawer = ({ id, isLoggedIn, user, onClose, onLogout }) => {
         </div>
 
         {/* Bottom bar: Logout for members, Login / Sign Up for guests */}
-        <div className="p-4 border-t border-violet-100 bg-white">
+        <div className="p-4 border-t border-line bg-white">
           {isLoggedIn ? (
             <button
               type="button"
@@ -208,14 +207,14 @@ const MobileDrawer = ({ id, isLoggedIn, user, onClose, onLogout }) => {
               <Link
                 to={FRONTEND_ROUTES.LOGIN}
                 onClick={onClose}
-                className={`flex items-center justify-center h-11 rounded-full border border-slate-200 bg-white text-[14px] font-semibold text-[#1e1a3a] hover:border-[#d6008a] hover:text-[#d6008a] transition-colors ${FOCUS_RING}`}
+                className={`flex items-center justify-center h-11 rounded-btn border border-line bg-white text-[14px] font-semibold text-ink hover:border-brand-500 hover:text-brand-600 transition-colors ${FOCUS_RING}`}
               >
-                Login
+                Sign In
               </Link>
               <Link
                 to={FRONTEND_ROUTES.SIGNUP}
                 onClick={onClose}
-                className={`flex items-center justify-center h-11 rounded-full text-[14px] font-bold text-white ${BRAND_GRADIENT} shadow-[0_4px_14px_rgba(214,0,138,0.25)] ${FOCUS_RING}`}
+                className={`flex items-center justify-center h-11 rounded-btn text-[14px] font-semibold text-white ${BRAND_GRADIENT} shadow-[0_4px_14px_rgba(233,79,155,0.25)] ${FOCUS_RING}`}
               >
                 Sign Up
               </Link>

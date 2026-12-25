@@ -1,13 +1,13 @@
 const { query, withTransaction } = require('../../db');
-const { containsPattern, paginated, offsetOf, newObjectId } = require('../../db/helpers');
+const { compact, containsPattern, paginated, offsetOf, newObjectId } = require('../../db/helpers');
 
 // Storefront sort keys → ORDER BY (case-insensitive names; ties broken by product id, then variant id)
 const SORTS = {
     newest: 'p.created_at DESC, p.id ASC',
     name_asc: 'lower(p.name) ASC, p.id ASC',
     name_desc: 'lower(p.name) DESC, p.id ASC',
-    price_asc: 'v.price ASC, p.id ASC',
-    price_desc: 'v.price DESC, p.id ASC'
+    price_asc: 'min_price ASC, p.id ASC',
+    price_desc: 'max_price DESC, p.id ASC'
 };
 
 const toImage = (image) => ({ _id: image._id || newObjectId(), url: image.url, publicId: image.publicId });
@@ -19,14 +19,43 @@ const toVariant = (row) => ({
     price: row.price,
     stock: row.stock,
     images: row.images || [],
-    isActive: row.is_active
+    isActive: row.is_active,
+    // One choice per group of the product's `options`; [] on simple products (migration 013)
+    optionValues: row.option_values || [],
+    ...compact({ contents: row.contents, pieces: row.pieces, mrp: row.mrp, sku: row.sku, note: row.note })
 });
+
+const insertVariant = (productId, position, variant, session) =>
+    query(
+        `INSERT INTO product_variants (product_id, position, name, size, price, stock, images, is_active,
+                                       option_values, contents, pieces, mrp, sku, note)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
+        [
+            productId,
+            position,
+            variant.name.trim(),
+            variant.size.trim(),
+            variant.price,
+            variant.stock || 0,
+            JSON.stringify((variant.images || []).map(toImage)),
+            variant.isActive !== false,
+            variant.optionValues || [],
+            variant.contents || null,
+            variant.pieces || null,
+            variant.mrp ?? null,
+            variant.sku || null,
+            variant.note || null
+        ],
+        session
+    );
 
 const toProduct = (row, variants = []) => ({
     _id: row.id,
     name: row.name,
     description: row.description,
     isActive: row.is_active,
+    // [{ name, values }] when sold in option combinations, [] for simple products
+    options: row.options || [],
     // Off: this product never makes an order pay the shipping fee (migration 008)
     chargesShipping: row.charges_shipping !== false,
     createdAt: row.created_at,
@@ -51,34 +80,40 @@ const withVariants = async (productRows, session) => {
 };
 
 class ProductRepository {
-    // { name, description, variants: [{ name, size, price, stock, images: [{ url, publicId }] }] }
-    create({ name, description, variants = [] }) {
+    // { name, description, options?: [{ name, values }], variants: [{ name, size, price, stock, images: [{ url, publicId }],
+    //   optionValues?, contents?, pieces?, mrp?, sku?, note? }] }
+    create({ name, description, options = [], variants = [] }) {
         return withTransaction(async (session) => {
             const { rows } = await query(
-                'INSERT INTO products (name, description) VALUES ($1, $2) RETURNING *',
-                [name.trim(), description.trim()],
+                'INSERT INTO products (name, description, options) VALUES ($1, $2, $3) RETURNING *',
+                [name.trim(), description.trim(), JSON.stringify(options)],
                 session
             );
             const product = rows[0];
             for (const [position, variant] of variants.entries()) {
-                await query(
-                    `INSERT INTO product_variants (product_id, position, name, size, price, stock, images, is_active)
-                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-                    [
-                        product.id,
-                        position,
-                        variant.name.trim(),
-                        variant.size.trim(),
-                        variant.price,
-                        variant.stock || 0,
-                        JSON.stringify((variant.images || []).map(toImage)),
-                        variant.isActive !== false
-                    ],
-                    session
-                );
+                await insertVariant(product.id, position, variant, session);
             }
             const [created] = await withVariants([product], session);
             return created;
+        });
+    }
+
+    // Adds one combination at the end; `buildVariant(product)` returns { options, variant } from the locked product, so two
+    // admins adding choices at once can't overwrite each other. null if the product doesn't exist.
+    addVariant(productId, buildVariant) {
+        return withTransaction(async (session) => {
+            const { rows } = await query('SELECT * FROM products WHERE id = $1 FOR UPDATE', [String(productId)], session);
+            const [product] = await withVariants(rows, session);
+            if (!product) return null;
+            const { options, variant } = buildVariant(product);
+            await query('UPDATE products SET options = $2 WHERE id = $1', [product._id, JSON.stringify(options)], session);
+            const { rows: last } = await query(
+                'SELECT COALESCE(max(position), -1) AS position FROM product_variants WHERE product_id = $1',
+                [product._id],
+                session
+            );
+            await insertVariant(product._id, last[0].position + 1, variant, session);
+            return this.findById(product._id, session);
         });
     }
 
@@ -88,14 +123,14 @@ class ProductRepository {
         return product || null;
     }
 
-    // Admin list, newest first; search: product name or any variant name (literal text)
+    // Admin list, newest first; search: product name, any variant name or SKU (literal text)
     async findAll({ search = '' } = {}, page = 1, limit = 10) {
         const params = [];
         let where = 'TRUE';
         const text = String(search).trim();
         if (text) {
             params.push(containsPattern(text));
-            where = `(p.name ILIKE $1 OR EXISTS (SELECT 1 FROM product_variants sv WHERE sv.product_id = p.id AND sv.name ILIKE $1))`;
+            where = `(p.name ILIKE $1 OR EXISTS (SELECT 1 FROM product_variants sv WHERE sv.product_id = p.id AND (sv.name ILIKE $1 OR sv.sku ILIKE $1)))`;
         }
         const [list, count] = await Promise.all([
             query(
@@ -110,7 +145,8 @@ class ProductRepository {
 
     /**
      * One card per active variant of an active product, so every size / pack is listed on its own with its own price,
-     * stock and images. Variant-level filters (sizes, price, stock) must all hold for the same variant.
+     * stock and images. A product sold in option combinations is ONE card instead: its first matching in-stock combination,
+     * with the price range and sizes of all matching ones. Variant-level filters (sizes, price, stock) must all hold for the same variant.
      * filters: { combo: true | false | undefined, razor: true | false | undefined, search, sizes: ['XL'], minPrice, maxPrice, inStock, excludeProductId }
      * sort: a key of SORTS
      */
@@ -141,11 +177,20 @@ class ProductRepository {
         if (filters.maxPrice !== undefined) where.push(`v.price <= ${add(filters.maxPrice)}`);
         if (filters.inStock) where.push('v.stock > 0');
 
-        const from = `FROM products p JOIN product_variants v ON v.product_id = p.id WHERE ${where.join(' AND ')}`;
+        // `card`: rows sharing it collapse into one (a simple product's variants each have their own)
+        const matching = `SELECT v.*, count(*) OVER card AS card_variants, min(v.price) OVER card AS min_price,
+                max(v.price) OVER card AS max_price, bool_or(v.stock > 0) OVER card AS any_stock,
+                string_agg(v.size, '/') OVER card AS card_sizes,
+                row_number() OVER (PARTITION BY p.id, CASE WHEN p.options = '[]'::jsonb THEN v.id END
+                                   ORDER BY (v.stock > 0) DESC, v.position, v.id) AS card_rank
+            FROM products p JOIN product_variants v ON v.product_id = p.id WHERE ${where.join(' AND ')}
+            WINDOW card AS (PARTITION BY p.id, CASE WHEN p.options = '[]'::jsonb THEN v.id END)`;
+        const from = `FROM (${matching}) v JOIN products p ON p.id = v.product_id WHERE v.card_rank = 1`;
         const orderBy = `${SORTS[sort] || SORTS.newest}, v.id ASC`;
         const [list, count] = await Promise.all([
             query(
-                `SELECT p.id, p.name, p.created_at, v.id AS variant_id, v.name AS variant_name, v.size, v.price, v.stock, v.images
+                `SELECT p.id, p.name, p.created_at, p.options, v.id AS variant_id, v.name AS variant_name, v.size, v.price, v.mrp,
+                        v.stock, v.images, v.min_price, v.max_price, v.any_stock, v.card_sizes, v.card_variants
                  ${from} ORDER BY ${orderBy} LIMIT ${add(limit)} OFFSET ${add(offsetOf(page, limit))}`,
                 params
             ),
@@ -156,15 +201,18 @@ class ProductRepository {
             _id: row.id,
             name: row.name,
             createdAt: row.created_at,
-            minPrice: row.price,
-            maxPrice: row.price,
-            sizes: [row.size],
-            inStock: row.stock > 0,
+            minPrice: row.min_price,
+            maxPrice: row.max_price,
+            sizes: row.options.length > 0 ? row.card_sizes.split('/') : [row.size],
+            inStock: row.any_stock,
+            // Set on combination products only: the card links to the page where the options are chosen
+            ...(row.options.length > 0 && { optionCount: Number(row.card_variants) }),
             defaultVariant: {
                 _id: row.variant_id,
                 name: row.variant_name,
                 size: row.size,
                 price: row.price,
+                ...(row.mrp !== null && { mrp: row.mrp }),
                 stock: row.stock,
                 images: (row.images || []).slice(0, 2).map((image) => image.url)
             }
@@ -202,9 +250,13 @@ class ProductRepository {
         return product || null;
     }
 
-    // variantData: any of { name, size, price, stock, isActive, images }. Returns the product, or null if not found.
+    // variantData: any of { name, size, price, stock, isActive, images, contents, pieces, mrp, sku, note } (null clears the
+    // optional ones). Returns the product, or null if not found.
     async updateVariant(productId, variantId, variantData) {
-        const columns = { name: 'name', size: 'size', price: 'price', stock: 'stock', isActive: 'is_active', images: 'images' };
+        const columns = {
+            name: 'name', size: 'size', price: 'price', stock: 'stock', isActive: 'is_active', images: 'images',
+            contents: 'contents', pieces: 'pieces', mrp: 'mrp', sku: 'sku', note: 'note'
+        };
         const params = [String(productId), String(variantId)];
         const assignments = [];
         for (const [field, column] of Object.entries(columns)) {

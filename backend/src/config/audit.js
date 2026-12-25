@@ -21,6 +21,7 @@ const ROUTES = {
     'POST /api/admin/products/': { action: 'product.create', label: 'Created a product', target: 'product' },
     'PATCH /api/admin/products/:id/status': { action: 'product.status', label: 'Changed product status', target: 'product', param: 'id' },
     'PATCH /api/admin/products/:id/shipping': { action: 'product.shipping', label: 'Changed product shipping fee', target: 'product', param: 'id' },
+    'POST /api/admin/products/:id/variants': { action: 'product.variant_create', label: 'Added a product combination', target: 'product', param: 'id' },
     'PUT /api/admin/products/:id/variants/:variantId': { action: 'product.variant_update', label: 'Edited a product variant', target: 'product', param: 'id' },
 
     // Orders

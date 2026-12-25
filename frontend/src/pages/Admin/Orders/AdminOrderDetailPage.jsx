@@ -56,7 +56,7 @@ const AdminOrderDetailPage = () => {
   }
   if (isError || !order) {
     return (
-      <div className="p-6 max-w-7xl mx-auto">
+      <div className="mx-auto max-w-7xl p-4 sm:p-6">
         <div className={`${ADMIN_CARD} p-8 text-center`}>
           <p className="font-bold text-rose-500">Couldn&apos;t load this order.</p>
           <button type="button" onClick={() => refetch()} disabled={isFetching} className="mt-2 text-[13px] font-bold text-indigo-600 hover:underline">
@@ -71,14 +71,14 @@ const AdminOrderDetailPage = () => {
   const customerName = [customer?.firstName, customer?.lastName].filter(Boolean).join(" ");
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
+    <div className="mx-auto max-w-7xl p-4 sm:p-6">
       <Link to={FRONTEND_ROUTES.ADMIN_ORDERS} className="mb-4 inline-flex min-h-10 items-center gap-1.5 text-[13px] font-bold text-slate-500 hover:text-indigo-600">
         <ArrowLeft size={16} aria-hidden="true" /> All orders
       </Link>
 
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-800">Order {order.orderNumber}</h1>
+          <h1 className="text-[24px] font-bold leading-tight tracking-tight text-slate-900">Order {order.orderNumber}</h1>
           <p className="mt-1 text-[13px] text-slate-500">Placed {formatDateTime(order.createdAt)}</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             <OrderStatusPill status={order.orderStatus} />

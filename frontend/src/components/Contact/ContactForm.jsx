@@ -6,7 +6,7 @@ import { z } from "zod";
 import { AlertCircle, CheckCircle2, Loader2, Send } from "lucide-react";
 import { useSendContactMessage } from "../../hooks/Contact/ContactHooks";
 import { CONTACT_TOPICS } from "../../constants/company";
-import { BRAND_GRADIENT, FOCUS_RING } from "../../constants/customerTheme";
+import { BTN_GRADIENT, BTN_LG, BTN_MD, BTN_OUTLINE, FIELD_LABEL, INPUT_BASE } from "../../constants/customerTheme";
 import { getErrorMessage } from "../../utils/errorMessage";
 
 const MESSAGE_MAX = 2000;
@@ -25,19 +25,17 @@ const contactSchema = z.object({
   website: z.string(), // honeypot
 });
 
-const INPUT =
-  "w-full rounded-xl border bg-white px-3.5 text-[14px] text-slate-800 placeholder:text-slate-300 outline-none transition-colors focus:border-[#d6008a] focus:shadow-[0_0_0_3px_rgba(214,0,138,0.12)]";
-const inputClass = (error) => `${INPUT} ${error ? "border-rose-400" : "border-slate-200"}`;
+const inputClass = (error) => `${INPUT_BASE} ${error ? "border-rose-400" : "border-line"}`;
 
 const Field = ({ id, label, optional, error, children }) => (
-  <div className="flex flex-col gap-1.5">
-    <label htmlFor={id} className="text-[12px] font-bold uppercase tracking-wide text-slate-500">
+  <div>
+    <label htmlFor={id} className={FIELD_LABEL}>
       {label}
-      {optional && <span className="ml-1 font-medium normal-case tracking-normal text-slate-400">(optional)</span>}
+      {optional && <span className="ml-1 font-medium normal-case tracking-normal text-ink-faint">(optional)</span>}
     </label>
     {children}
     {error && (
-      <p className="flex items-center gap-1 text-[12px] font-semibold text-rose-500">
+      <p className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-rose-600">
         <AlertCircle size={13} aria-hidden="true" />
         {error.message}
       </p>
@@ -50,14 +48,14 @@ const SuccessPanel = ({ onAgain }) => (
     <span className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
       <CheckCircle2 size={32} aria-hidden="true" />
     </span>
-    <p className="text-[20px] font-extrabold text-[#1e1a3a]">Message sent!</p>
-    <p className="max-w-[360px] text-[14px] leading-relaxed text-slate-500">
+    <p className="font-display text-2xl text-ink">Message sent!</p>
+    <p className="max-w-[360px] text-[14px] leading-relaxed text-ink-soft">
       Thanks for writing to us. We&apos;ve emailed you a confirmation and will reply within 1 working day.
     </p>
     <button
       type="button"
       onClick={onAgain}
-      className={`mt-2 inline-flex h-10 items-center rounded-full border border-pink-200 px-5 text-[13.5px] font-bold text-[#d6008a] hover:bg-[#fff5fa] ${FOCUS_RING}`}
+      className={`${BTN_OUTLINE} ${BTN_MD} mt-2`}
     >
       Send another message
     </button>
@@ -111,10 +109,10 @@ const ContactForm = () => {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id={id("name")} label="Your name" error={errors.name}>
-          <input id={id("name")} autoComplete="name" className={`${inputClass(errors.name)} h-11`} {...register("name")} />
+          <input id={id("name")} autoComplete="name" className={`${inputClass(errors.name)} h-12`} {...register("name")} />
         </Field>
         <Field id={id("email")} label="Email" error={errors.email}>
-          <input id={id("email")} type="email" autoComplete="email" className={`${inputClass(errors.email)} h-11`} {...register("email")} />
+          <input id={id("email")} type="email" autoComplete="email" className={`${inputClass(errors.email)} h-12`} {...register("email")} />
         </Field>
         <Field id={id("phone")} label="Phone" optional error={errors.phone}>
           <input
@@ -124,12 +122,12 @@ const ContactForm = () => {
             maxLength={10}
             autoComplete="tel-national"
             placeholder="9876543210"
-            className={`${inputClass(errors.phone)} h-11`}
+            className={`${inputClass(errors.phone)} h-12`}
             {...register("phone")}
           />
         </Field>
         <Field id={id("topic")} label="Topic" error={errors.topic}>
-          <select id={id("topic")} className={`${inputClass(errors.topic)} h-11`} {...register("topic")}>
+          <select id={id("topic")} className={`${inputClass(errors.topic)} h-12`} {...register("topic")}>
             <option value="">Choose a topic</option>
             {CONTACT_TOPICS.map(({ value, label }) => (
               <option key={value} value={value}>
@@ -142,7 +140,7 @@ const ContactForm = () => {
 
       {topic === "order" && (
         <Field id={id("orderNumber")} label="Order number" optional error={errors.orderNumber}>
-          <input id={id("orderNumber")} placeholder="CNS-20261004-4821" className={`${inputClass(errors.orderNumber)} h-11 uppercase`} {...register("orderNumber")} />
+          <input id={id("orderNumber")} placeholder="CNS-20261004-4821" className={`${inputClass(errors.orderNumber)} h-12 uppercase`} {...register("orderNumber")} />
         </Field>
       )}
 
@@ -155,7 +153,7 @@ const ContactForm = () => {
           className={`${inputClass(errors.message)} resize-y py-3`}
           {...register("message")}
         />
-        <p className="self-end text-[11.5px] text-slate-400" aria-live="off">
+        <p className="mt-1 text-right text-xs text-ink-faint" aria-live="off">
           {message.length}/{MESSAGE_MAX}
         </p>
       </Field>
@@ -169,10 +167,10 @@ const ContactForm = () => {
       <button
         type="submit"
         disabled={send.isPending}
-        className={`inline-flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-bold text-white ${BRAND_GRADIENT} shadow-[0_6px_18px_rgba(124,58,237,0.28)] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60 transition-all sm:w-auto sm:self-start sm:px-8 ${FOCUS_RING}`}
+        className={`${BTN_GRADIENT} ${BTN_LG} w-full`}
       >
         {send.isPending ? <Loader2 size={18} aria-hidden="true" className="animate-spin" /> : <Send size={17} aria-hidden="true" />}
-        Send message
+        Submit Message
       </button>
     </form>
   );

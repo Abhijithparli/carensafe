@@ -12,7 +12,7 @@ const SectionError = ({ message = "We couldn't load products right now.", onRetr
       type="button"
       onClick={() => onRetry()}
       disabled={isRetrying}
-      className={`inline-flex h-10 items-center gap-2 rounded-full border border-rose-200 bg-white px-5 text-[13px] font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-60 transition-colors ${FOCUS_RING}`}
+      className={`inline-flex h-10 items-center gap-2 rounded-btn border border-rose-200 bg-white px-5 text-[13px] font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-60 transition-colors ${FOCUS_RING}`}
     >
       <RefreshCw size={15} aria-hidden="true" className={isRetrying ? "animate-spin" : ""} />
       {isRetrying ? "Retrying…" : "Try again"}

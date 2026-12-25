@@ -1,8 +1,15 @@
 import { useState, useRef, useEffect } from "react";
 import { useSelector } from "react-redux";
-import { LogOut, ChevronDown } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { ChevronDown, ChevronRight, ExternalLink, LogOut, Menu, PanelLeft } from "lucide-react";
+import { FRONTEND_ROUTES } from "../../../constants/frontendRoutes";
+import { activeNavItem } from "./adminNav";
 
-const AdminHeader = ({ isSidebarOpen, setIsSidebarOpen, handleLogout }) => {
+const ICON_BUTTON =
+  "h-10 w-10 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
+
+const AdminHeader = ({ onOpenMenu, onToggleSidebar, handleLogout }) => {
+  const current = activeNavItem(useLocation().pathname);
   const admin = useSelector((state) => state.adminSession?.user);
   const adminName = [admin?.firstName, admin?.lastName].filter(Boolean).join(" ") || "Admin";
   const initial = adminName[0].toUpperCase();
@@ -20,30 +27,42 @@ const AdminHeader = ({ isSidebarOpen, setIsSidebarOpen, handleLogout }) => {
   }, []);
 
   return (
-    <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6 flex-shrink-0 relative z-30">
-      <div className="flex items-center gap-4">
-        <button 
-          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          className="text-slate-500 hover:text-indigo-600 focus:outline-none bg-transparent border-none cursor-pointer"
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="3" y1="12" x2="21" y2="12"></line>
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <line x1="3" y1="18" x2="21" y2="18"></line>
-          </svg>
+    <header className="sticky top-0 z-30 flex h-16 flex-shrink-0 items-center justify-between border-b border-slate-200 bg-white/90 px-3 backdrop-blur-md sm:px-6">
+      <div className="flex min-w-0 items-center gap-2">
+        <button type="button" onClick={onOpenMenu} aria-label="Open menu" className={`flex lg:hidden ${ICON_BUTTON}`}>
+          <Menu size={20} aria-hidden="true" />
         </button>
-        <span className="text-[13px] font-semibold text-slate-500">Command Center</span>
+        <button type="button" onClick={onToggleSidebar} aria-label="Show or hide the menu" className={`-ml-2 hidden lg:flex ${ICON_BUTTON}`}>
+          <PanelLeft size={19} aria-hidden="true" />
+        </button>
+        {current && (
+          <p className="flex min-w-0 items-center gap-1.5 text-[14px]">
+            <span className="hidden text-slate-400 sm:inline">{current.group}</span>
+            <ChevronRight size={14} aria-hidden="true" className="hidden text-slate-300 sm:block" />
+            <span className="truncate font-semibold text-slate-700">{current.label}</span>
+          </p>
+        )}
       </div>
 
-      <div className="relative" ref={dropdownRef}>
-        <button 
-          onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-          className="flex items-center gap-2 focus:outline-none bg-transparent border-none cursor-pointer p-1 rounded-full hover:bg-slate-50 transition-colors"
+      <div className="flex items-center gap-1 sm:gap-2">
+        <Link
+          to={FRONTEND_ROUTES.HOME}
+          target="_blank"
+          rel="noreferrer"
+          className="hidden h-10 items-center gap-2 rounded-xl px-3 text-[13.5px] font-medium text-slate-600 no-underline hover:bg-slate-100 sm:flex"
         >
-          <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold text-[12px]">
-            {initial}
-          </div>
-          <ChevronDown size={14} className="text-slate-500" />
+          View store <ExternalLink size={15} aria-hidden="true" />
+        </Link>
+      <div className="relative" ref={dropdownRef}>
+        <button
+          type="button"
+          onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+          aria-label="Account menu"
+          aria-expanded={isDropdownOpen}
+          className="flex h-10 items-center gap-2 rounded-xl px-1.5 hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        >
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 text-[13px] font-bold text-white">{initial}</span>
+          <ChevronDown size={14} aria-hidden="true" className="text-slate-500" />
         </button>
 
         {isDropdownOpen && (
@@ -66,6 +85,7 @@ const AdminHeader = ({ isSidebarOpen, setIsSidebarOpen, handleLogout }) => {
             </button>
           </div>
         )}
+      </div>
       </div>
     </header>
   );

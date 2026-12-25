@@ -17,16 +17,16 @@ export const ORDER_STATUS_LABELS = {
 };
 
 export const ORDER_STATUS_STYLES = {
-  pending: "border-slate-200 bg-slate-50 text-slate-600",
+  pending: "border-line bg-cream text-ink-soft",
   confirmed: "border-sky-100 bg-sky-50 text-sky-700",
   shipped: "border-indigo-100 bg-indigo-50 text-indigo-700",
-  out_for_delivery: "border-violet-100 bg-violet-50 text-violet-700",
+  out_for_delivery: "border-line bg-lavender text-violet-700",
   delivered: "border-emerald-100 bg-emerald-50 text-emerald-700",
   cancelled: "border-rose-100 bg-rose-50 text-rose-600",
   partially_cancelled: "border-rose-100 bg-rose-50 text-rose-600",
   return_requested: "border-amber-100 bg-amber-50 text-amber-700",
-  returned: "border-slate-200 bg-slate-100 text-slate-700",
-  partially_returned: "border-slate-200 bg-slate-100 text-slate-700",
+  returned: "border-line bg-lavender text-ink",
+  partially_returned: "border-line bg-lavender text-ink",
   pending_payment: "border-amber-100 bg-amber-50 text-amber-700",
   payment_failed: "border-rose-100 bg-rose-50 text-rose-600",
   payment_expired: "border-rose-100 bg-rose-50 text-rose-600",
@@ -49,15 +49,15 @@ export const ITEM_STATUS_STYLES = {
   return_requested: "border-amber-100 bg-amber-50 text-amber-700",
   return_approved: "border-emerald-100 bg-emerald-50 text-emerald-700",
   return_rejected: "border-rose-100 bg-rose-50 text-rose-600",
-  returned: "border-slate-200 bg-slate-100 text-slate-700",
+  returned: "border-line bg-lavender text-ink",
 };
 
 export const PAYMENT_STATUS_STYLES = {
   pending: "border-amber-100 bg-amber-50 text-amber-700",
   paid: "border-emerald-100 bg-emerald-50 text-emerald-700",
   failed: "border-rose-100 bg-rose-50 text-rose-600",
-  refunded: "border-slate-200 bg-slate-100 text-slate-700",
-  partially_refunded: "border-slate-200 bg-slate-100 text-slate-700",
+  refunded: "border-line bg-lavender text-ink",
+  partially_refunded: "border-line bg-lavender text-ink",
 };
 
 export const PAYMENT_STATUS_LABELS = {

@@ -11,7 +11,7 @@ const ADMIN_FEATURES = [
 const AdminLoginPage = () => {
   usePageTitle("Admin Login");
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 font-sans p-6 overflow-hidden relative">
+    <div data-admin className="min-h-screen flex items-center justify-center bg-slate-50 font-sans p-6 overflow-hidden relative">
       
       {/* Background decoration */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">

@@ -21,7 +21,7 @@ import PayoutAccountSection from "../../../components/Admin/Network/PayoutAccoun
 const PAGE_SIZE = 20;
 const CARD = "rounded-2xl border border-slate-200 bg-white";
 const DARK_BUTTON =
-  "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3 text-[12.5px] font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400";
+  "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3 text-[12.5px] font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
 const STATUS_STYLES = {
   credited: "bg-amber-50 text-amber-800",
   paid: "bg-emerald-50 text-emerald-700",
@@ -210,11 +210,11 @@ const PayoutModal = ({ earner, onClose }) => {
             their wallet. Pay them outside the app (bank transfer, UPI…) before or after marking it here.
           </p>
           <div className="flex flex-col gap-1.5">
-            <span className="text-[12px] font-semibold uppercase tracking-wide text-slate-500">Pay to</span>
+            <span className="text-[13px] font-semibold text-slate-700">Pay to</span>
             <PayoutAccountSection key={earner.userId} userId={earner.userId} memberFirstName={earner.firstName} />
           </div>
           <label className="flex flex-col gap-1.5">
-            <span className="text-[12px] font-semibold uppercase tracking-wide text-slate-500">Note (optional)</span>
+            <span className="text-[13px] font-semibold text-slate-700">Note (optional)</span>
             <input
               value={note}
               onChange={(e) => setNote(e.target.value)}
@@ -369,10 +369,10 @@ const AdminBonusPayoutsPage = () => {
   const amountHint = hasRange ? (dateField === "paid" ? "paid out in period" : "earned in period") : null;
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
+    <div className="mx-auto max-w-7xl p-4 sm:p-6">
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-[26px] font-semibold tracking-tight text-slate-900">Bonus payouts</h1>
+          <h1 className="text-[24px] font-bold leading-tight tracking-tight text-slate-900">Bonus payouts</h1>
           <p className="mt-1 text-[13.5px] text-slate-500">Level bonus credited to members, and what you've paid them.</p>
         </div>
         <Link

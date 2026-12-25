@@ -5,11 +5,11 @@ import { FOCUS_RING } from "../../constants/customerTheme";
 const PILL_BASE = `inline-flex h-10 items-center justify-center rounded-full border-2 font-bold transition-colors ${FOCUS_RING}`;
 const PILL = `${PILL_BASE} px-4 text-[13px]`;
 const PRESET_PILL = `${PILL_BASE} px-3 text-[12.5px]`;
-const PILL_ON = "border-[#d6008a] bg-[#fff5fa] text-[#d6008a]";
-const PILL_OFF = "border-slate-200 bg-white text-[#1e1a3a] hover:border-pink-300 hover:text-[#d6008a]";
+const PILL_ON = "border-brand-500 bg-brand-50 text-brand-600";
+const PILL_OFF = "border-line bg-white text-ink hover:border-brand-300 hover:text-brand-600";
 
 const SectionTitle = ({ children }) => (
-  <h3 className="text-[12px] font-bold uppercase tracking-[0.14em] text-slate-400">{children}</h3>
+  <h3 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-faint">{children}</h3>
 );
 
 const Toggle = ({ label, hint, checked, onToggle }) => (
@@ -21,13 +21,13 @@ const Toggle = ({ label, hint, checked, onToggle }) => (
     className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-xl text-left ${FOCUS_RING}`}
   >
     <span>
-      <span className="block text-[13.5px] font-semibold text-[#1e1a3a]">{label}</span>
-      {hint && <span className="block text-[12px] text-slate-500">{hint}</span>}
+      <span className="block text-[13.5px] font-semibold text-ink">{label}</span>
+      {hint && <span className="block text-[12px] text-ink-soft">{hint}</span>}
     </span>
     <span
       aria-hidden="true"
       className={`inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full p-0.5 transition-colors ${
-        checked ? "bg-[#d6008a]" : "bg-slate-200"
+        checked ? "bg-brand-500" : "bg-slate-200"
       }`}
     >
       <span
@@ -75,11 +75,11 @@ const PriceFilter = ({ minPrice, maxPrice, priceRange, onChange }) => {
 
   const input = (id, key, label, placeholder) => (
     <div className="min-w-0 flex-1">
-      <label htmlFor={id} className="mb-1 block text-[12px] font-semibold text-slate-500">
+      <label htmlFor={id} className="mb-1 block text-[12px] font-semibold text-ink-soft">
         {label}
       </label>
       <div className="relative">
-        <span aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[13px] text-slate-400">
+        <span aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[13px] text-ink-faint">
           ₹
         </span>
         <input
@@ -93,8 +93,8 @@ const PriceFilter = ({ minPrice, maxPrice, priceRange, onChange }) => {
           placeholder={placeholder}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
-          className={`h-10 w-full rounded-xl border bg-white pl-7 pr-2 text-[13.5px] text-[#1e1a3a] placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-[#d6008a]/20 ${
-            error ? "border-rose-300" : "border-slate-200 focus:border-[#d6008a]"
+          className={`h-10 w-full rounded-xl border bg-white pl-7 pr-2 text-[13.5px] text-ink placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 ${
+            error ? "border-rose-300" : "border-line focus:border-brand-500"
           }`}
         />
       </div>
@@ -154,11 +154,11 @@ const FilterPanel = ({ options, isLoading, value, onChange, onClear }) => {
     <div className="space-y-6">
       {onClear && (
         <div className="flex items-center justify-between">
-          <h2 className="text-[16px] font-extrabold text-[#1e1a3a]">Filters</h2>
+          <h2 className="text-[16px] font-semibold text-ink">Filters</h2>
           <button
             type="button"
             onClick={onClear}
-            className={`min-h-10 rounded-md text-[13px] font-bold text-[#d6008a] hover:text-[#9d0063] hover:underline underline-offset-4 ${FOCUS_RING}`}
+            className={`min-h-10 rounded-md text-[13px] font-bold text-brand-600 hover:text-brand-700 hover:underline underline-offset-4 ${FOCUS_RING}`}
           >
             Clear all
           </button>
@@ -170,9 +170,9 @@ const FilterPanel = ({ options, isLoading, value, onChange, onClear }) => {
           <SectionTitle>Size</SectionTitle>
           {isLoading ? (
             <div aria-hidden="true" className="flex animate-pulse gap-2">
-              <div className="h-10 w-14 rounded-full bg-slate-100" />
-              <div className="h-10 w-14 rounded-full bg-slate-100" />
-              <div className="h-10 w-14 rounded-full bg-slate-100" />
+              <div className="h-10 w-14 rounded-full bg-lavender" />
+              <div className="h-10 w-14 rounded-full bg-lavender" />
+              <div className="h-10 w-14 rounded-full bg-lavender" />
             </div>
           ) : (
             <div role="group" aria-label="Size" className="flex flex-wrap gap-2">

@@ -11,7 +11,7 @@ const COLUMNS = 8;
 const SalesTable = ({ rows, isLoading, isError, isFetching, onRetry }) => (
   <div className="overflow-x-auto">
     <table className="w-full min-w-[920px] text-left text-sm text-slate-600">
-      <thead className="border-b border-slate-100 bg-slate-50/80 text-[12px] font-bold uppercase tracking-wider text-slate-500">
+      <thead className="border-b border-slate-100 bg-slate-50/80 text-[13px] font-semibold text-slate-500">
         <tr>
           <th className="px-5 py-3.5">Order</th>
           <th className="px-5 py-3.5">Delivered</th>

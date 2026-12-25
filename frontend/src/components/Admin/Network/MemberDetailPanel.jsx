@@ -29,7 +29,7 @@ import { TAG_STYLES, initials, memberName, roleCode, roleStyle } from "./network
 
 // Neutral (reference) look for this panel
 const DARK_BUTTON =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-[13px] font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-slate-400/40";
+  "inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 text-[13px] font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/30";
 const LIGHT_BUTTON =
   "inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-slate-100 px-4 text-[13px] font-semibold text-slate-700 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-slate-400/40";
 const SECTION_TITLE = "text-[12px] font-semibold uppercase tracking-wide text-slate-400";

@@ -150,11 +150,11 @@ const AdminSettingsPage = () => {
   const { data, isLoading, isError, refetch } = useGetShippingSettings();
 
   return (
-    <div className="mx-auto max-w-7xl p-6">
+    <div className="mx-auto max-w-7xl p-4 sm:p-6">
       <div className="mb-6 flex items-center gap-3">
         <Settings size={24} className="text-indigo-600" aria-hidden="true" />
         <div>
-          <h1 className="text-[22px] font-extrabold text-slate-800">Settings</h1>
+          <h1 className="text-[24px] font-bold leading-tight tracking-tight text-slate-900">Settings</h1>
           <p className="text-[13px] text-slate-500">Store-wide settings. Changes apply right away and are recorded in the audit log.</p>
         </div>
       </div>

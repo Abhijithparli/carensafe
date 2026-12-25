@@ -6,12 +6,19 @@ export const FRONTEND_ROUTES = {
   LOGIN: "/login",
   HOME: "/home",
 
-  // Storefront & account (pages not built yet; linked from the header)
+  // Storefront & account
   SHOP: "/shop",
   PRODUCT_DETAIL: "/product/:id", // build links with productDetailPath()
   CARE_SHORTS: "/care-shorts",
   ABOUT: "/about",
   CONTACT: "/contact",
+  MENSTRUAL_HEALTH: "/menstrual-health",
+  HEALTH_ARTICLE: "/menstrual-health/:slug", // build links with healthArticlePath()
+  DISCOVER: "/discover",
+  TRACK_ORDER: "/track-order",
+  AFFILIATE: "/affiliate",
+  POLICIES: "/policies",
+  POLICY: "/policies/:slug", // build links with policyPath()
   CART: "/cart",
   CHECKOUT: "/checkout",
   ORDER_SUCCESS: "/order-success/:id", // build links with orderSuccessPath()
@@ -37,6 +44,7 @@ export const FRONTEND_ROUTES = {
   ADMIN_AUDIT_LOG: "/admin/audit-log",
   ADMIN_SETTINGS: "/admin/settings",
   ADMIN_PRODUCTS: "/admin/products",
+  ADMIN_EDIT_PRODUCT: "/admin/products/:id", // build links with adminProductPath()
   ADMIN_ADD_PRODUCTS: "/admin/add-products",
   ADMIN_ORDERS: "/admin/orders",
   ADMIN_ORDER_DETAIL: "/admin/orders/:id", // build links with adminOrderDetailPath()
@@ -79,7 +87,14 @@ export const productDetailPath = (id, variantId) => {
   return variantId ? `${path}?variant=${variantId}` : path;
 };
 
+// A section of the home page ("why", "layers", "technology", "responsibility"…). "/" sends members to /home, which would
+// drop the #hash, so the link depends on being logged in.
+export const homeSectionPath = (id, isLoggedIn) => `${isLoggedIn ? FRONTEND_ROUTES.HOME : FRONTEND_ROUTES.LANDING}#${id}`;
+
+export const healthArticlePath = (slug) => generatePath(FRONTEND_ROUTES.HEALTH_ARTICLE, { slug });
+export const policyPath = (slug) => generatePath(FRONTEND_ROUTES.POLICY, { slug });
 export const memberDashboardPath = (userId) => generatePath(FRONTEND_ROUTES.MEMBER_DASHBOARD, { userId });
 export const orderDetailPath = (id) => generatePath(FRONTEND_ROUTES.ORDER_DETAIL, { id });
 export const orderSuccessPath = (id) => generatePath(FRONTEND_ROUTES.ORDER_SUCCESS, { id });
+export const adminProductPath = (id) => generatePath(FRONTEND_ROUTES.ADMIN_EDIT_PRODUCT, { id });
 export const adminOrderDetailPath = (id) => generatePath(FRONTEND_ROUTES.ADMIN_ORDER_DETAIL, { id });

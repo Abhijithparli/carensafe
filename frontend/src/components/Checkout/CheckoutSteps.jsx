@@ -8,11 +8,11 @@ const STEPS = ["Cart", "Address", "Payment"];
 
 // Full class strings per state (no dynamic Tailwind names)
 const DOT = {
-  done: "bg-[#d6008a] text-white",
-  current: "border-2 border-[#d6008a] bg-white text-[#d6008a]",
-  upcoming: "border border-slate-200 bg-white text-slate-400",
+  done: "bg-brand-500 text-white",
+  current: "border-2 border-brand-500 bg-white text-brand-600",
+  upcoming: "border border-line bg-white text-ink-faint",
 };
-const LABEL = { done: "text-[#1e1a3a]", current: "text-[#d6008a]", upcoming: "text-slate-400" };
+const LABEL = { done: "text-ink", current: "text-brand-600", upcoming: "text-ink-faint" };
 
 const stepState = (index, current) => {
   if (index < current) return "done";
@@ -35,7 +35,7 @@ const CheckoutSteps = ({ current }) => (
       return (
         <Fragment key={label}>
           {index > 0 && (
-            <li aria-hidden="true" className={`h-0.5 w-6 flex-shrink rounded-full sm:w-12 ${index <= current ? "bg-[#d6008a]" : "bg-slate-200"}`} />
+            <li aria-hidden="true" className={`h-0.5 w-6 flex-shrink rounded-full sm:w-12 ${index <= current ? "bg-brand-500" : "bg-slate-200"}`} />
           )}
           <li aria-current={state === "current" ? "step" : undefined}>
             {index === 0 ? (

@@ -44,7 +44,7 @@ const ProfileAddressesPage = () => {
       type="button"
       onClick={() => setEditing(null)}
       disabled={isFull || isLoading}
-      className={`inline-flex h-11 items-center gap-2 rounded-full px-5 text-[14px] font-bold text-white ${BRAND_GRADIENT} shadow-[0_6px_18px_rgba(124,58,237,0.28)] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 transition-all ${FOCUS_RING}`}
+      className={`inline-flex h-11 items-center gap-2 rounded-btn px-5 text-[14px] font-semibold text-white ${BRAND_GRADIENT} shadow-glow hover:opacity-95 hover:shadow-glow-iris disabled:cursor-not-allowed disabled:opacity-50 transition-all ${FOCUS_RING}`}
     >
       <Plus size={17} aria-hidden="true" />
       Add New Address
@@ -63,16 +63,16 @@ const ProfileAddressesPage = () => {
     content = <SectionError message="We couldn't load your addresses." onRetry={refetch} isRetrying={isFetching} />;
   } else if (addresses.length === 0) {
     content = (
-      <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-pink-200 bg-white px-6 py-14 text-center">
-        <span className="mb-3 flex h-20 w-20 items-center justify-center rounded-full bg-[#fff5fa]">
-          <MapPin size={38} strokeWidth={1.6} aria-hidden="true" className="text-pink-300" />
+      <div className="flex flex-col items-center gap-2 rounded-2xl border border-line bg-white px-6 py-14 text-center">
+        <span className="mb-3 flex h-20 w-20 items-center justify-center rounded-full bg-brand-50">
+          <MapPin size={38} strokeWidth={1.6} aria-hidden="true" className="text-brand-300" />
         </span>
-        <p className="text-[17px] font-extrabold text-[#1e1a3a]">No saved addresses</p>
-        <p className="text-[13.5px] text-slate-500">Add an address for faster checkout.</p>
+        <p className="text-[17px] font-bold text-ink">No saved addresses</p>
+        <p className="text-[13.5px] text-ink-soft">Add an address for faster checkout.</p>
         <button
           type="button"
           onClick={() => setEditing(null)}
-          className={`mt-3 inline-flex h-11 items-center gap-2 rounded-full px-6 text-[14px] font-bold ${PINK_BUTTON} ${FOCUS_RING}`}
+          className={`mt-3 inline-flex h-11 items-center gap-2 rounded-btn px-6 text-[14px] font-semibold ${PINK_BUTTON} ${FOCUS_RING}`}
         >
           <Plus size={16} aria-hidden="true" />
           Add Address
@@ -90,7 +90,7 @@ const ProfileAddressesPage = () => {
           ))}
         </ul>
         {isFull && (
-          <p className="mt-4 text-[12.5px] text-slate-500">
+          <p className="mt-4 text-[12.5px] text-ink-soft">
             You&apos;ve saved the maximum of {MAX_ADDRESSES} addresses. Delete one to add another.
           </p>
         )}

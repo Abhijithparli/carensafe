@@ -52,20 +52,20 @@ const CancelForm = ({ order, item, onDone, onKeep }) => {
         </p>
       )}
 
-      <div className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3">
-        <p className="text-[12px] font-bold uppercase tracking-wide text-slate-500">You&apos;re cancelling</p>
+      <div className="rounded-2xl border border-line bg-cream px-4 py-3">
+        <p className="text-[12px] font-bold uppercase tracking-wide text-ink-soft">You&apos;re cancelling</p>
         <ul className="mt-2 flex flex-col gap-1.5">
           {targets.map((line) => (
             <li key={line._id} className="flex justify-between gap-3 text-[13px]">
-              <span className="min-w-0 text-slate-700">
-                {line.name} <span className="text-slate-400">× {line.quantity}</span>
+              <span className="min-w-0 text-ink">
+                {line.name} <span className="text-ink-faint">× {line.quantity}</span>
               </span>
-              <span className="flex-shrink-0 font-semibold text-[#1e1a3a]">{formatPrice(line.lineTotal)}</span>
+              <span className="flex-shrink-0 font-semibold text-ink">{formatPrice(line.lineTotal)}</span>
             </li>
           ))}
         </ul>
         {targets.length > 1 && (
-          <p className="mt-2 flex justify-between border-t border-slate-200 pt-2 text-[13px] font-bold text-[#1e1a3a]">
+          <p className="mt-2 flex justify-between border-t border-line pt-2 text-[13px] font-bold text-ink">
             <span>Total</span>
             <span>{formatPrice(amount)}</span>
           </p>
@@ -73,14 +73,14 @@ const CancelForm = ({ order, item, onDone, onKeep }) => {
       </div>
 
       <fieldset>
-        <legend className="mb-2 text-[12px] font-bold uppercase tracking-wide text-slate-500">Why are you cancelling?</legend>
+        <legend className="mb-2 text-[12px] font-bold uppercase tracking-wide text-ink-soft">Why are you cancelling?</legend>
         <div className="flex flex-col gap-2">
           {CANCEL_REASONS.map((reason) => (
             <label
               key={reason.value}
-              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-slate-200 px-3.5 text-[13.5px] font-medium text-slate-700 has-[:checked]:border-[#d6008a] has-[:checked]:bg-[#fff5fa]"
+              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-line px-3.5 text-[13.5px] font-medium text-ink has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50"
             >
-              <input type="radio" value={reason.value} className="h-4 w-4 accent-[#d6008a]" {...register("reason")} />
+              <input type="radio" value={reason.value} className="h-4 w-4 accent-brand-500" {...register("reason")} />
               {reason.label}
             </label>
           ))}
@@ -94,14 +94,14 @@ const CancelForm = ({ order, item, onDone, onKeep }) => {
       </fieldset>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${formId}-note`} className="text-[12px] font-bold uppercase tracking-wide text-slate-500">
-          Note <span className="font-medium normal-case tracking-normal text-slate-400">(optional)</span>
+        <label htmlFor={`${formId}-note`} className="text-[12px] font-bold uppercase tracking-wide text-ink-soft">
+          Note <span className="font-medium normal-case tracking-normal text-ink-faint">(optional)</span>
         </label>
         <textarea
           id={`${formId}-note`}
           rows={2}
           maxLength={300}
-          className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-[14px] text-slate-800 outline-none focus:border-[#d6008a] focus:shadow-[0_0_0_3px_rgba(214,0,138,0.12)]"
+          className="w-full resize-none rounded-xl border border-line bg-white px-3.5 py-2.5 text-[14px] text-ink outline-none focus:border-brand-500 focus:shadow-[0_0_0_3px_rgba(233,79,155,0.12)]"
           {...register("note")}
         />
         {errors.note && <p className="text-[12px] font-semibold text-rose-500">{errors.note.message}</p>}
@@ -111,14 +111,14 @@ const CancelForm = ({ order, item, onDone, onKeep }) => {
         <button
           type="button"
           onClick={onKeep}
-          className={`inline-flex h-11 items-center justify-center rounded-full border border-slate-200 bg-white px-5 text-[14px] font-bold text-slate-600 hover:bg-slate-50 ${FOCUS_RING}`}
+          className={`inline-flex h-11 items-center justify-center rounded-btn border border-line bg-white px-5 text-[14px] font-semibold text-ink-soft hover:bg-cream ${FOCUS_RING}`}
         >
           Keep order
         </button>
         <button
           type="submit"
           disabled={cancel.isPending}
-          className={`inline-flex h-11 items-center justify-center gap-2 rounded-full bg-rose-600 px-5 text-[14px] font-bold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS_RING}`}
+          className={`inline-flex h-11 items-center justify-center gap-2 rounded-btn bg-rose-600 px-5 text-[14px] font-semibold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS_RING}`}
         >
           {cancel.isPending && <Loader2 size={16} aria-hidden="true" className="animate-spin" />}
           Yes, cancel

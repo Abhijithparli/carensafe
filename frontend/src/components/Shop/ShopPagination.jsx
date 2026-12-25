@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { FOCUS_RING } from "../../constants/customerTheme";
 
 const BUTTON = `inline-flex h-10 min-w-10 items-center justify-center rounded-full text-[13.5px] font-bold transition-colors ${FOCUS_RING}`;
-const ARROW = `${BUTTON} border border-slate-200 bg-white text-[#1e1a3a] hover:border-pink-200 hover:text-[#d6008a] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-slate-200 disabled:hover:text-[#1e1a3a]`;
+const ARROW = `${BUTTON} border border-line bg-white text-ink hover:border-brand-200 hover:text-brand-600 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line disabled:hover:text-ink`;
 
 // Up to 7 slots: 1 2 3 4 5 … 10 / 1 … 4 5 6 … 10 / 1 … 6 7 8 9 10
 const pageItems = (page, totalPages) => {
@@ -28,14 +28,14 @@ const ShopPagination = ({ page, totalPages, onPageChange }) => {
         <ChevronLeft size={18} />
       </button>
 
-      <p className="px-2 text-[13px] font-semibold text-slate-500 sm:hidden">
-        Page <span className="text-[#1e1a3a]">{page}</span> of {totalPages}
+      <p className="px-2 text-[13px] font-semibold text-ink-soft sm:hidden">
+        Page <span className="text-ink">{page}</span> of {totalPages}
       </p>
 
       <ul className="hidden items-center gap-1 sm:flex">
         {pageItems(page, totalPages).map((item) =>
           typeof item === "string" ? (
-            <li key={item} aria-hidden="true" className="w-8 text-center text-slate-400">
+            <li key={item} aria-hidden="true" className="w-8 text-center text-ink-faint">
               …
             </li>
           ) : (
@@ -47,8 +47,8 @@ const ShopPagination = ({ page, totalPages, onPageChange }) => {
                 aria-current={item === page ? "page" : undefined}
                 className={`${BUTTON} px-2 ${
                   item === page
-                    ? "bg-[#d6008a] text-white shadow-[0_4px_14px_rgba(214,0,138,0.28)]"
-                    : "text-slate-600 hover:bg-[#fff5fa] hover:text-[#d6008a]"
+                    ? "bg-brand-500 text-white shadow-[0_4px_14px_rgba(233,79,155,0.28)]"
+                    : "text-ink-soft hover:bg-brand-50 hover:text-brand-600"
                 }`}
               >
                 {item}

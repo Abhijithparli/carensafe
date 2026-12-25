@@ -15,7 +15,7 @@ const VIEWS = [
 ];
 
 const DARK_BUTTON =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-[13.5px] font-semibold text-white hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-slate-400/40";
+  "inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 text-[13.5px] font-semibold text-white hover:bg-indigo-700 transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/30";
 const LIGHT_BUTTON =
   "inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-[13.5px] font-semibold text-slate-700 no-underline hover:bg-slate-50 transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-slate-400/30";
 
@@ -43,10 +43,10 @@ const AdminNetworkPage = () => {
   const isAddOpen = addUnder !== undefined;
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
+    <div className="mx-auto max-w-7xl p-4 sm:p-6">
       <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
-          <h1 className="text-[26px] font-semibold tracking-tight text-slate-900">Network</h1>
+          <h1 className="text-[24px] font-bold leading-tight tracking-tight text-slate-900">Network</h1>
           <div role="tablist" aria-label="Network view" className="inline-flex rounded-xl bg-slate-100 p-1">
             {VIEWS.map(({ key, label }) => (
               <button

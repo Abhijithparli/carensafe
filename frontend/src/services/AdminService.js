@@ -49,3 +49,17 @@ export const updateVariant = async (id, variantId, formData) => {
     });
     return response.data;
 };
+
+export const getProduct = async (id) => {
+    const response = await AxiosInstance.get(API_ROUTES.ADMIN_PRODUCTS.GET_ONE(id));
+    return response.data;
+};
+
+export const addVariant = async (id, formData) => {
+    const response = await AxiosInstance.post(API_ROUTES.ADMIN_PRODUCTS.ADD_VARIANT(id), formData, {
+        headers: {
+            "Content-Type": "multipart/form-data",
+        },
+    });
+    return response.data;
+};

@@ -38,16 +38,16 @@ const addressSchema = z.object({
 });
 
 const INPUT =
-  "h-11 w-full rounded-xl border bg-white px-3.5 text-[14px] text-slate-800 placeholder:text-slate-300 outline-none transition-colors focus:border-[#d6008a] focus:shadow-[0_0_0_3px_rgba(214,0,138,0.12)]";
+  "h-11 w-full rounded-xl border bg-white px-3.5 text-[14px] text-ink placeholder:text-slate-300 outline-none transition-colors focus:border-brand-500 focus:shadow-[0_0_0_3px_rgba(233,79,155,0.12)]";
 
-const inputClass = (error) => `${INPUT} ${error ? "border-rose-400" : "border-slate-200"}`;
+const inputClass = (error) => `${INPUT} ${error ? "border-rose-400" : "border-line"}`;
 
 // Label + control + error under it
 const Field = ({ id, label, optional = false, error, children }) => (
   <div className="flex flex-col gap-1.5">
-    <label htmlFor={id} className="text-[12px] font-bold uppercase tracking-wide text-slate-500">
+    <label htmlFor={id} className="text-[12px] font-bold uppercase tracking-wide text-ink-soft">
       {label}
-      {optional && <span className="ml-1 font-medium normal-case tracking-normal text-slate-400">(optional)</span>}
+      {optional && <span className="ml-1 font-medium normal-case tracking-normal text-ink-faint">(optional)</span>}
     </label>
     {children}
     {error && (
@@ -201,23 +201,23 @@ export const AddressForm = ({ address, isFirst, onDone }) => {
       />
 
       {pendingFill && (
-        <div role="alertdialog" aria-label="Replace address" className="flex flex-col gap-3 rounded-2xl border border-pink-200 bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="flex items-start gap-2 text-[13px] font-semibold text-[#1e1a3a]">
-            <MapPin size={16} aria-hidden="true" className="mt-0.5 flex-shrink-0 text-[#d6008a]" />
+        <div role="alertdialog" aria-label="Replace address" className="flex flex-col gap-3 rounded-2xl border border-brand-200 bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-start gap-2 text-[13px] font-semibold text-ink">
+            <MapPin size={16} aria-hidden="true" className="mt-0.5 flex-shrink-0 text-brand-600" />
             Replace the address with your current location?
           </p>
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => applyFill(pendingFill, false)}
-              className={`inline-flex h-10 items-center rounded-full border border-slate-200 bg-white px-4 text-[13px] font-semibold text-slate-600 hover:bg-slate-50 ${FOCUS_RING}`}
+              className={`inline-flex h-10 items-center rounded-btn border border-line bg-white px-4 text-[13px] font-semibold text-ink-soft hover:bg-cream ${FOCUS_RING}`}
             >
               Keep mine
             </button>
             <button
               type="button"
               onClick={() => applyFill(pendingFill, true)}
-              className={`inline-flex h-10 items-center rounded-full bg-[#d6008a] px-4 text-[13px] font-bold text-white hover:bg-[#9d0063] ${FOCUS_RING}`}
+              className={`inline-flex h-10 items-center rounded-btn bg-brand-500 px-4 text-[13px] font-semibold text-white hover:bg-brand-700 ${FOCUS_RING}`}
             >
               Replace
             </button>
@@ -246,7 +246,7 @@ export const AddressForm = ({ address, isFirst, onDone }) => {
       <Field id={fieldId("line1")} label="House / flat / building" error={errors.line1}>
         <input id={fieldId("line1")} autoComplete="address-line1" className={inputClass(errors.line1)} {...register("line1")} />
         {showLine1Hint && !line1.trim() && !errors.line1 && (
-          <p className="text-[12px] font-semibold text-[#d6008a]">Add your house / flat number</p>
+          <p className="text-[12px] font-semibold text-brand-600">Add your house / flat number</p>
         )}
       </Field>
       <Field id={fieldId("line2")} label="Area / street" optional error={errors.line2}>
@@ -269,7 +269,7 @@ export const AddressForm = ({ address, isFirst, onDone }) => {
           />
           <div id={fieldId("pincode-status")} aria-live="polite" className="empty:hidden">
             {!errors.pincode && isCheckingPincode && (
-              <p className="flex items-center gap-1 text-[12px] text-slate-500">
+              <p className="flex items-center gap-1 text-[12px] text-ink-soft">
                 <Loader2 size={13} aria-hidden="true" className="animate-spin" />
                 Checking pincode…
               </p>
@@ -316,12 +316,12 @@ export const AddressForm = ({ address, isFirst, onDone }) => {
       </div>
 
       <fieldset>
-        <legend className="mb-1.5 text-[12px] font-bold uppercase tracking-wide text-slate-500">Address type</legend>
+        <legend className="mb-1.5 text-[12px] font-bold uppercase tracking-wide text-ink-soft">Address type</legend>
         <div className="flex flex-wrap gap-2">
           {ADDRESS_TYPES.map((type) => (
             <label key={type} className="cursor-pointer">
               <input type="radio" value={type} className="peer sr-only" {...register("type")} />
-              <span className="inline-flex h-10 items-center rounded-full border border-slate-200 bg-white px-4 text-[13px] font-semibold text-slate-600 transition-colors peer-checked:border-pink-200 peer-checked:bg-[#fff5fa] peer-checked:text-[#d6008a] peer-focus-visible:ring-2 peer-focus-visible:ring-[#d6008a]/30">
+              <span className="inline-flex h-10 items-center rounded-full border border-line bg-white px-4 text-[13px] font-semibold text-ink-soft transition-colors peer-checked:border-brand-200 peer-checked:bg-brand-50 peer-checked:text-brand-600 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500/30">
                 {type}
               </span>
             </label>
@@ -330,12 +330,12 @@ export const AddressForm = ({ address, isFirst, onDone }) => {
       </fieldset>
 
       {address?.isDefault || isFirst ? (
-        <p className="text-[12.5px] text-slate-500">
+        <p className="text-[12.5px] text-ink-soft">
           {isFirst ? "Your first address becomes your default." : "This is your default address."}
         </p>
       ) : (
-        <label className="flex min-h-10 cursor-pointer items-center gap-2.5 text-[13.5px] font-medium text-slate-700">
-          <input type="checkbox" className="h-4 w-4 accent-[#d6008a]" {...register("isDefault")} />
+        <label className="flex min-h-10 cursor-pointer items-center gap-2.5 text-[13.5px] font-medium text-ink">
+          <input type="checkbox" className="h-4 w-4 accent-brand-500" {...register("isDefault")} />
           Make this my default address
         </label>
       )}
@@ -343,7 +343,7 @@ export const AddressForm = ({ address, isFirst, onDone }) => {
       <button
         type="submit"
         disabled={mutation.isPending || stateMismatch}
-        className={`mt-1 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-bold text-white ${BRAND_GRADIENT} shadow-[0_6px_18px_rgba(124,58,237,0.28)] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60 transition-all ${FOCUS_RING}`}
+        className={`mt-1 inline-flex h-13 w-full items-center justify-center gap-2 rounded-btn text-base font-semibold text-white ${BRAND_GRADIENT} shadow-glow hover:opacity-95 hover:shadow-glow-iris disabled:cursor-not-allowed disabled:opacity-60 transition-all ${FOCUS_RING}`}
       >
         {mutation.isPending && <Loader2 size={18} aria-hidden="true" className="animate-spin" />}
         {isEdit ? "Save Address" : "Add Address"}

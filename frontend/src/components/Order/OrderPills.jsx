@@ -8,7 +8,7 @@ import {
 } from "../../utils/order";
 
 const PILL = "inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11.5px] font-bold";
-const FALLBACK = "border-slate-200 bg-slate-50 text-slate-600";
+const FALLBACK = "border-line bg-cream text-ink-soft";
 
 export const OrderStatusPill = ({ status }) => (
   <span className={`${PILL} ${ORDER_STATUS_STYLES[status] || FALLBACK}`}>{ORDER_STATUS_LABELS[status] || status}</span>

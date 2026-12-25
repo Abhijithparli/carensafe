@@ -7,7 +7,7 @@ import { useGoogleAuth } from "../../hooks/Auth/AuthHooks";
 import { setAccessToken } from "../../store/slices/tokenSlice";
 import { setAuthUser } from "../../store/slices/authSlice";
 import { postLoginPath } from "../../constants/frontendRoutes";
-import { FOCUS_RING } from "../../constants/customerTheme";
+import { BTN_LG, BTN_OUTLINE } from "../../constants/customerTheme";
 import { getErrorMessage } from "../../utils/errorMessage";
 
 // main.jsx only mounts GoogleOAuthProvider when this is set, and useGoogleLogin needs the provider
@@ -58,18 +58,18 @@ const GoogleLoginButtonInner = () => {
         <>
             {/* ── OR divider ── */}
             <div className="flex items-center gap-3 my-1">
-                <div className="flex-1 h-px bg-slate-100" />
-                <span className="text-[12px] text-slate-400 font-medium">or continue with</span>
-                <div className="flex-1 h-px bg-slate-100" />
+                <div className="flex-1 h-px bg-lavender" />
+                <span className="text-xs text-ink-faint">or continue with</span>
+                <div className="flex-1 h-px bg-lavender" />
             </div>
 
             <button
                 type="button"
                 onClick={() => openGooglePopup()}
                 disabled={isPending}
-                className={`w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl border border-slate-200 bg-white text-slate-700 text-[14px] font-semibold shadow-sm hover:bg-slate-50 hover:border-slate-300 hover:shadow-md active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-200 ${FOCUS_RING}`}
+                className={`${BTN_OUTLINE} ${BTN_LG} w-full`}
             >
-                {isPending ? <Loader2 size={20} className="animate-spin text-slate-500" /> : <GoogleIcon />}
+                {isPending ? <Loader2 size={20} className="animate-spin text-ink-soft" /> : <GoogleIcon />}
                 Continue with Google
             </button>
         </>

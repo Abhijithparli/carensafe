@@ -1,12 +1,49 @@
 /* ─── Google Fonts (must be first) ──────────────────────────────────────── */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@300;400;500;600;700;800&family=Manrope:wght@400..800&display=swap');
 
 /* Tailwind CSS v4 — single import replaces the old @import "tailwindcss/base|components|utilities" */
 @import "tailwindcss";
 
-/* Tailwind theme tokens → generates the `font-accent` utility (italic serif accent words) */
+/* Customer theme (carensafe.com look): cream pages, plum ink, rose → violet gradient. The admin panel keeps its own
+   slate / indigo classes. `iris` is the brand violet (Tailwind's own `violet` is left alone for the admin). */
 @theme {
-  --font-accent: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Manrope", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Archivo", system-ui, sans-serif;
+
+  --color-brand-50: #fff1f7;
+  --color-brand-100: #fde0ee;
+  --color-brand-200: #fac2dc;
+  --color-brand-300: #f59bc4;
+  --color-brand-400: #f073ae;
+  --color-brand-500: #e94f9b;
+  --color-brand-600: #d23784;
+  --color-brand-700: #ae276b;
+  --color-iris-50: #f1ecf8;
+  --color-iris-100: #e7def7;
+  --color-iris-200: #d4c4f2;
+  --color-iris-300: #bfa5ec;
+  --color-iris-500: #9a6de8;
+  --color-iris-600: #8452d4;
+  --color-iris-700: #6c3fb2;
+  --color-plum-700: #2f1c33;
+  --color-plum-800: #241525;
+  --color-plum-900: #170d18;
+  --color-cream: #fff9f7;
+  --color-blush: #f9d8e9;
+  --color-lavender: #f1ecf8;
+  --color-ink: #241525;
+  --color-ink-soft: #6a5a6e;
+  --color-ink-faint: #8b7d8f;
+  --color-line: #efe6f0;
+
+  --radius-btn: 12px;
+  --radius-card: 24px;
+  --radius-panel: 32px;
+  --shadow-card: 0 1px 2px rgba(36, 21, 37, 0.04), 0 8px 24px -8px rgba(36, 21, 37, 0.1);
+  --shadow-soft: 0 4px 24px -8px rgba(36, 21, 37, 0.12);
+  --shadow-glow: 0 8px 40px -12px rgba(233, 79, 155, 0.35);
+  --shadow-glow-iris: 0 8px 40px -12px rgba(154, 109, 232, 0.45);
+
   /* `animate-toast-progress`: the toast's time-left bar (AppToast sets the length) */
   --animate-toast-progress: toast-progress 3s linear forwards;
 
@@ -18,9 +55,6 @@
 
 /* ─── CSS Custom Properties / Design Tokens ─────────────────────────────── */
 :root {
-  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-display: 'Outfit', 'Inter', sans-serif;
-
   /* Brand Palette */
   --color-primary-50:  #eff6ff;
   --color-primary-100: #dbeafe;
@@ -41,10 +75,6 @@
   --glass-card-border: rgba(255, 255, 255, 0.08);
   --glass-blur: 16px;
   --glass-card-blur: 12px;
-
-  /* Shadows */
-  --shadow-glow: 0 0 40px rgba(99, 102, 241, 0.15);
-  --shadow-card: 0 10px 40px rgba(0, 0, 0, 0.4);
 }
 
 /* ─── Base Styles ────────────────────────────────────────────────────────── */
@@ -85,21 +115,108 @@ body {
   }
 }
 
+/* The admin panel (AdminDashboardLayout, admin login) keeps Inter; :has() also reaches its dialogs, which render in <body> */
+:root:has([data-admin]) {
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
 body {
   font-family: var(--font-sans);
-  background-color: #020917;
-  color: #f1f5f9;
+  background-color: var(--color-cream);
+  color: var(--color-ink);
   min-height: 100dvh;
+  line-height: 1.5;
+  font-weight: 500;
+  text-rendering: optimizeLegibility;
+}
+:root:has([data-admin]) body {
+  font-weight: 400;
   line-height: 1.6;
-  background-image:
-    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(59, 130, 246, 0.12) 0%, transparent 60%),
-    radial-gradient(ellipse 40% 40% at 80% 80%, rgba(139, 92, 246, 0.08) 0%, transparent 50%);
-  background-attachment: fixed;
+}
+
+/* Customer headings: medium weight unless a class says otherwise */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-weight: 500;
+    font-variant-numeric: lining-nums;
+  }
 }
 
 ::selection {
-  background-color: #6366f1;
+  background-color: var(--color-brand-500);
   color: #fff;
+}
+
+/* ─── Customer theme helpers ─────────────────────────────────────────────── */
+@utility bg-brand-gradient {
+  background-image: linear-gradient(135deg, #e94f9b 0%, #9a6de8 100%);
+}
+@utility bg-brand-gradient-soft {
+  background-image: linear-gradient(135deg, #f9d8e9 0%, #f1ecf8 100%);
+}
+/* Title band on top of inner pages (PageHero) */
+@utility bg-wellness {
+  background-image: linear-gradient(135deg, #fff9f7 0%, #f9d8e9 50%, #f1ecf8 100%);
+}
+@utility text-gradient {
+  color: transparent;
+  background-image: linear-gradient(100deg, #e94f9b 0%, #9a6de8 100%);
+  background-clip: text;
+}
+@utility text-gradient-light {
+  color: transparent;
+  background-image: linear-gradient(100deg, #f27ab5 0%, #b998f0 100%);
+  background-clip: text;
+}
+@utility eyebrow {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+/* Big section headings */
+@utility display-lg {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.875rem;
+  line-height: 1.08;
+  @media (width >= 40rem) {
+    font-size: 2.25rem;
+  }
+  @media (width >= 64rem) {
+    font-size: 3rem;
+    line-height: 1;
+  }
+}
+
+@utility display-md {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  @media (width >= 40rem) {
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+  }
+}
+/* Vertical rhythm of page sections: 72px, 96px from sm, 112px from lg */
+@utility py-section {
+  padding-block: 4.5rem;
+  @media (width >= 40rem) {
+    padding-block: 6rem;
+  }
+  @media (width >= 64rem) {
+    padding-block: 7rem;
+  }
+}
+@utility bg-shop-hero {
+  background-image: linear-gradient(118deg, #fff9f7 0%, #fdeef5 44%, #f4eefb 100%);
+}
+@utility bg-plum-gradient {
+  background-image: linear-gradient(150deg, #241525 0%, #3e2843 60%, #241525 100%);
 }
 
 /* ─── Glassmorphism Components ───────────────────────────────────────────── */
@@ -218,7 +335,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(99, 102, 241, 0.3);
+  background: rgba(154, 109, 232, 0.35);
   border-radius: 3px;
 }
 

@@ -51,7 +51,7 @@ const AvatarUploader = ({ user }) => {
           <UserAvatar user={user} className="h-24 w-24 text-[28px]" />
         )}
         {isPending && (
-          <span className="absolute inset-0 flex items-center justify-center rounded-full bg-[#1e1a3a]/45">
+          <span className="absolute inset-0 flex items-center justify-center rounded-full bg-plum-800/45">
             <Loader2 size={26} aria-hidden="true" className="animate-spin text-white" />
           </span>
         )}
@@ -66,16 +66,16 @@ const AvatarUploader = ({ user }) => {
         <label
           htmlFor={inputId}
           title="Change photo"
-          className="absolute -bottom-1 -right-1 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-gradient-to-r from-[#d6008a] to-[#9d0063] text-white shadow-md hover:brightness-110 peer-disabled:cursor-wait peer-disabled:opacity-70 peer-focus-visible:ring-2 peer-focus-visible:ring-[#d6008a]/40 peer-focus-visible:ring-offset-2"
+          className="absolute -bottom-1 -right-1 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-brand-gradient text-white shadow-md hover:brightness-110 peer-disabled:cursor-wait peer-disabled:opacity-70 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500/40 peer-focus-visible:ring-offset-2"
         >
           <Camera size={17} aria-hidden="true" />
           <span className="sr-only">Change profile photo</span>
         </label>
       </div>
       <div className="text-center sm:text-left">
-        <p className="text-[14px] font-bold text-[#1e1a3a]">Profile photo</p>
-        <p className="text-[12.5px] text-slate-500">JPG, PNG or WEBP, up to 5 MB.</p>
-        {isPending && <p className="mt-1 text-[12.5px] font-semibold text-[#d6008a]">Uploading…</p>}
+        <p className="text-[14px] font-bold text-ink">Profile photo</p>
+        <p className="text-[12.5px] text-ink-soft">JPG, PNG or WEBP, up to 5 MB.</p>
+        {isPending && <p className="mt-1 text-[12.5px] font-semibold text-brand-600">Uploading…</p>}
         {fileError && (
           <p role="alert" className="mt-1 flex items-center justify-center gap-1 text-[12.5px] font-semibold text-rose-500 sm:justify-start">
             <AlertCircle size={13} aria-hidden="true" />

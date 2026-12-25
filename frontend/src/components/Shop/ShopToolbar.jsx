@@ -5,10 +5,11 @@ import { FOCUS_RING } from "../../constants/customerTheme";
 
 const SEARCH_DEBOUNCE_MS = 400;
 
-const CONTROL = "h-11 rounded-full border border-slate-200 bg-white text-[#1e1a3a] transition-colors";
+const CONTROL =
+  "h-11 rounded-full border border-plum-800/10 bg-transparent text-[0.8125rem] font-medium text-ink-soft transition-colors hover:border-brand-200 hover:text-ink sm:h-9";
 
 /**
- * Search (debounced 400ms, clear button), result count, mobile "Filters" button and sort menu.
+ * Result count, search (debounced 400ms, clear button), Filter button (opens the drawer) and sort menu.
  * `onSearch` must be stable (useCallback): it runs from a debounce effect.
  */
 const ShopToolbar = ({ search, onSearch, sort, onSortChange, resultText, isUpdating, activeFilterCount, onOpenFilters }) => {
@@ -41,80 +42,73 @@ const ShopToolbar = ({ search, onSearch, sort, onSortChange, resultText, isUpdat
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <form role="search" onSubmit={handleSubmit} className="relative order-1 w-full lg:w-[380px] xl:w-[440px]">
-        <label htmlFor={searchId} className="sr-only">
-          Search products
-        </label>
-        <Search size={18} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-        <input
-          id={searchId}
-          type="search"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Search pads, sizes, combos…"
-          maxLength={100}
-          autoComplete="off"
-          className={`${CONTROL} w-full pl-11 pr-12 text-[14px] placeholder:text-slate-400 focus:border-[#d6008a] focus:outline-none focus:ring-2 focus:ring-[#d6008a]/20 [&::-webkit-search-cancel-button]:hidden`}
-        />
-        {input && (
-          <button
-            type="button"
-            onClick={clearSearch}
-            aria-label="Clear search"
-            className={`absolute right-1 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:bg-[#fff5fa] hover:text-[#d6008a] transition-colors ${FOCUS_RING}`}
-          >
-            <X size={17} />
-          </button>
-        )}
-      </form>
-
-      <p
-        aria-live="polite"
-        className="order-3 flex w-full items-center gap-2 text-[13px] font-medium text-slate-500 lg:order-2 lg:w-auto lg:flex-1 lg:justify-end"
-      >
-        {isUpdating && <Loader2 size={15} aria-hidden="true" className="animate-spin text-[#d6008a]" />}
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      <p aria-live="polite" className="flex items-center gap-2 text-[0.8125rem] font-medium text-ink-soft">
         {resultText}
+        {isUpdating && <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin text-brand-500" />}
       </p>
 
-      <div className="order-2 flex w-full items-center gap-2 lg:order-3 lg:w-auto">
+      <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
+        <form role="search" onSubmit={handleSubmit} className="relative w-full sm:w-60">
+          <label htmlFor={searchId} className="sr-only">
+            Search products
+          </label>
+          <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-faint" />
+          <input
+            id={searchId}
+            type="search"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Search products"
+            maxLength={100}
+            autoComplete="off"
+            className={`${CONTROL} w-full pl-9 pr-10 placeholder:text-ink-faint focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 [&::-webkit-search-cancel-button]:hidden`}
+          />
+          {input && (
+            <button
+              type="button"
+              onClick={clearSearch}
+              aria-label="Clear search"
+              className={`absolute right-0.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-ink-faint transition-colors hover:text-brand-600 ${FOCUS_RING}`}
+            >
+              <X aria-hidden="true" className="h-4 w-4" />
+            </button>
+          )}
+        </form>
+
         <button
           type="button"
           onClick={onOpenFilters}
           aria-haspopup="dialog"
-          className={`${CONTROL} inline-flex flex-shrink-0 items-center gap-2 px-4 text-[13.5px] font-semibold hover:border-pink-200 hover:text-[#d6008a] lg:hidden ${FOCUS_RING}`}
+          className={`${CONTROL} flex items-center gap-2 px-3.5 ${FOCUS_RING}`}
         >
-          <SlidersHorizontal size={16} aria-hidden="true" />
-          Filters
+          <SlidersHorizontal aria-hidden="true" className="h-3.5 w-3.5" />
+          Filter
           {activeFilterCount > 0 && (
-            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#d6008a] px-1.5 text-[11px] font-bold text-white">
+            <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand-500 px-1.5 text-[11px] font-bold text-white">
               {activeFilterCount}
               <span className="sr-only"> active</span>
             </span>
           )}
         </button>
 
-        <div className="relative min-w-0 flex-1 lg:flex-none">
+        <div className="relative min-w-0">
           <label htmlFor={sortId} className="sr-only">
-            Sort products
+            Sort by
           </label>
           <select
             id={sortId}
             value={sort}
             onChange={(e) => onSortChange(e.target.value)}
-            className={`${CONTROL} w-full cursor-pointer appearance-none pl-4 pr-10 text-[13.5px] font-semibold hover:border-pink-200 lg:w-[210px] ${FOCUS_RING}`}
+            className={`${CONTROL} max-w-full cursor-pointer appearance-none py-0 pl-3.5 pr-8 ${FOCUS_RING}`}
           >
             {SHOP_SORT_OPTIONS.map(({ value, label }) => (
               <option key={value} value={value}>
-                Sort: {label}
+                Sort by: {label}
               </option>
             ))}
           </select>
-          <ChevronDown
-            size={16}
-            aria-hidden="true"
-            className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"
-          />
+          <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-faint" />
         </div>
       </div>
     </div>

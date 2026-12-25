@@ -28,9 +28,9 @@ const TYPES = {
   },
   blank: {
     Icon: Sparkles,
-    badge: "bg-gradient-to-br from-[#7c3aed] to-[#d6008a] ring-pink-50",
+    badge: "bg-gradient-to-br from-iris-600 to-brand-500 ring-pink-50",
     title: null,
-    bar: "bg-gradient-to-r from-[#7c3aed] to-[#d6008a]",
+    bar: "bg-gradient-to-r from-iris-600 to-brand-500",
   },
 };
 
@@ -55,7 +55,7 @@ const AppToast = ({ t }) => {
   return (
     <div
       {...t.ariaProps}
-      className={`group relative w-full max-w-[420px] overflow-hidden rounded-2xl border border-pink-100/80 bg-white font-sans shadow-[0_18px_40px_-14px_rgba(59,42,138,0.35)] transition-[opacity,translate,scale] duration-200 ease-out starting:-translate-y-3 starting:scale-95 starting:opacity-0 motion-reduce:transition-none ${
+      className={`group relative w-full max-w-[420px] overflow-hidden rounded-2xl border border-line/80 bg-white font-sans shadow-[0_18px_40px_-14px_rgba(36,21,37,0.35)] transition-[opacity,translate,scale] duration-200 ease-out starting:-translate-y-3 starting:scale-95 starting:opacity-0 motion-reduce:transition-none ${
         t.visible ? "translate-y-0 scale-100 opacity-100" : "-translate-y-3 scale-95 opacity-0"
       }`}
     >
@@ -72,9 +72,9 @@ const AppToast = ({ t }) => {
 
         <div className="min-w-0 flex-1">
           {type.title && (
-            <p className={`text-[11.5px] font-extrabold tracking-wide uppercase ${type.titleColor}`}>{type.title}</p>
+            <p className={`text-[11.5px] font-bold tracking-wide uppercase ${type.titleColor}`}>{type.title}</p>
           )}
-          <div className="text-[13.5px] font-semibold leading-snug break-words text-[#1e1a3a]">
+          <div className="text-[13.5px] font-semibold leading-snug break-words text-ink">
             {resolveValue(t.message, t)}
           </div>
         </div>
@@ -84,7 +84,7 @@ const AppToast = ({ t }) => {
             type="button"
             onClick={() => toast.dismiss(t.id)}
             aria-label="Dismiss notification"
-            className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-pink-50 hover:text-[#d6008a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d6008a]/30"
+            className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-ink-faint transition-colors hover:bg-brand-50 hover:text-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30"
           >
             <X size={16} aria-hidden="true" />
           </button>
@@ -92,7 +92,7 @@ const AppToast = ({ t }) => {
       </div>
 
       {showBar && (
-        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[3px] bg-slate-100">
+        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[3px] bg-lavender">
           <span
             key={t.createdAt}
             className={`block h-full origin-left animate-toast-progress group-hover:[animation-play-state:paused] motion-reduce:animate-none ${type.bar} ${

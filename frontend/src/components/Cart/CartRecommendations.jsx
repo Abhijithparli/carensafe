@@ -22,12 +22,11 @@ const CartRecommendations = ({ hasItems }) => {
   return (
     <Reveal aria-labelledby={headingId} aria-busy={isLoading}>
       <div className={`${CONTAINER} pb-16`}>
-        <div className="mx-auto max-w-[1240px]">
+        <div>
           <SectionHeading
             id={headingId}
             eyebrow={hasItems ? "Pairs Well With" : "Popular Picks"}
-            before="You May Also"
-            accent="Like"
+            title="You may also like"
             description={hasItems ? "Other sizes and packs that go with your cart." : "Our newest packs, to get you started."}
           />
           {isError ? (

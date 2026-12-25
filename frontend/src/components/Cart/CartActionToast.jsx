@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 
 const ACTION =
-  "inline-flex h-9 flex-shrink-0 items-center rounded-full bg-[#fff5fa] px-3.5 text-[13px] font-bold text-[#d6008a] hover:bg-pink-100 hover:text-[#9d0063] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d6008a]/30";
+  "inline-flex h-9 flex-shrink-0 items-center rounded-btn bg-brand-50 px-3.5 text-[13px] font-semibold text-brand-600 hover:bg-brand-100 hover:text-brand-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30";
 
 /**
  * Toast message with one action, for the white AppToast body: a link (`to`, e.g. "View cart") or a button

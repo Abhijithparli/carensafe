@@ -68,7 +68,7 @@ export const PendingPaymentBanner = ({ order, compact = false }) => {
           type="button"
           onClick={completePayment}
           disabled={busy}
-          className={`inline-flex h-10 flex-shrink-0 items-center justify-center gap-2 rounded-full px-5 text-[13.5px] font-bold text-white ${BRAND_GRADIENT} disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS_RING}`}
+          className={`inline-flex h-10 flex-shrink-0 items-center justify-center gap-2 rounded-btn px-5 text-[13.5px] font-semibold text-white ${BRAND_GRADIENT} disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS_RING}`}
         >
           {busy && <Loader2 size={15} aria-hidden="true" className="animate-spin" />}
           Complete payment
@@ -110,7 +110,7 @@ export const UnpaidClosedBanner = ({ order }) => {
         type="button"
         onClick={orderAgain}
         disabled={isAdding}
-        className={`inline-flex h-10 flex-shrink-0 items-center justify-center gap-2 rounded-full border border-rose-300 bg-white px-5 text-[13.5px] font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-60 ${FOCUS_RING}`}
+        className={`inline-flex h-10 flex-shrink-0 items-center justify-center gap-2 rounded-btn border border-rose-300 bg-white px-5 text-[13.5px] font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-60 ${FOCUS_RING}`}
       >
         {isAdding ? <Loader2 size={15} aria-hidden="true" className="animate-spin" /> : <ShoppingBag size={15} aria-hidden="true" />}
         Order again

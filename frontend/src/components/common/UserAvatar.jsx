@@ -20,7 +20,7 @@ const UserAvatar = ({ user, className = "" }) => {
                 // Google photo URLs often return 403 when a Referer header is sent
                 referrerPolicy="no-referrer"
                 onError={() => setFailedSrc(src)}
-                className={`flex-shrink-0 rounded-full object-cover bg-violet-50 ${className}`}
+                className={`flex-shrink-0 rounded-full object-cover bg-lavender ${className}`}
             />
         );
     }
@@ -28,7 +28,7 @@ const UserAvatar = ({ user, className = "" }) => {
     return (
         <span
             aria-hidden="true"
-            className={`flex-shrink-0 rounded-full bg-gradient-to-br from-[#3b2a8a] via-[#7c3aed] to-[#d6008a] text-white font-bold flex items-center justify-center ${className}`}
+            className={`flex-shrink-0 rounded-full bg-gradient-to-br from-iris-700 via-iris-600 to-brand-500 text-white font-bold flex items-center justify-center ${className}`}
         >
             {getInitials(user)}
         </span>

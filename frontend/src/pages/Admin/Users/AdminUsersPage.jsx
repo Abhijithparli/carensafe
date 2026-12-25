@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
 import { useGetAllUsers, useBlockUser, useUnblockUser } from "../../../hooks/Admin/AdminHooks";
 import { Search, Lock, Unlock, Pencil, User as UserIcon, Network } from "lucide-react";
@@ -65,12 +65,12 @@ const AdminUsersPage = () => {
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold text-slate-800 tracking-tight">User Management</h1>
+    <div className="mx-auto max-w-7xl p-4 sm:p-6">
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-[24px] font-bold leading-tight tracking-tight text-slate-900">Users</h1>
 
         {/* Search Bar */}
-        <div className="relative w-[320px]">
+        <div className="relative w-full sm:w-[320px]">
           <input
             type="text"
             placeholder="Search by name or email..."

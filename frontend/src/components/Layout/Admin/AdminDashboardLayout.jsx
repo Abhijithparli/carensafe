@@ -11,7 +11,9 @@ import { useEndImpersonation } from "../../../hooks/Admin/ImpersonationHooks";
 
 const AdminDashboardLayout = () => {
   const dispatch = useDispatch();
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  // Phones / tablets: a drawer, closed until asked for. Desktop: a column that can be collapsed.
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(false);
 
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -32,17 +34,15 @@ const AdminDashboardLayout = () => {
     });
 
   return (
-    <div className="min-h-screen bg-slate-50 flex font-sans">
-      
-      <AdminSidebar isSidebarOpen={isSidebarOpen} handleLogout={handleLogout} />
+    <div data-admin className="flex min-h-screen bg-[#f7f8fb] font-sans text-slate-800">
+      <AdminSidebar isOpen={isDrawerOpen} isCollapsed={isCollapsed} onClose={() => setIsDrawerOpen(false)} />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        
-        <AdminHeader isSidebarOpen={isSidebarOpen} setIsSidebarOpen={setIsSidebarOpen} handleLogout={handleLogout} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <AdminHeader onOpenMenu={() => setIsDrawerOpen(true)} onToggleSidebar={() => setIsCollapsed((current) => !current)} handleLogout={handleLogout} />
 
         {/* Page Content */}
-        <main className="flex-1 overflow-y-auto">
+        <main className="min-w-0 flex-1">
           <Outlet />
         </main>
       </div>

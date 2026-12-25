@@ -12,6 +12,7 @@ const toItem = (row) =>
         image: row.image,
         size: row.size,
         pieces: row.pieces,
+        contents: row.contents,
         price: row.price,
         mrp: row.mrp,
         quantity: row.quantity,
@@ -271,12 +272,13 @@ class OrderRepository {
             }
             await query(
                 `INSERT INTO order_items (
-                    order_id, position, product_id, variant_id, name, image, size, pieces, price, mrp, quantity, line_total, status
+                    order_id, position, product_id, variant_id, name, image, size, pieces, contents, price, mrp, quantity,
+                    line_total, status
                 )
-                SELECT $1, x.position, x.product, x.variant, x.name, x.image, x.size, x.pieces, x.price, x.mrp, x.quantity,
+                SELECT $1, x.position, x.product, x.variant, x.name, x.image, x.size, x.pieces, x.contents, x.price, x.mrp, x.quantity,
                        x."lineTotal", COALESCE(x.status, 'active')
                 FROM jsonb_to_recordset($2::jsonb) AS x(
-                    position int, product text, variant text, name text, image text, size text, pieces int,
+                    position int, product text, variant text, name text, image text, size text, pieces int, contents text,
                     price numeric, mrp numeric, quantity int, "lineTotal" numeric, status text
                 )`,
                 [orderId, JSON.stringify(orderData.items.map((item, position) => ({ ...item, position })))],

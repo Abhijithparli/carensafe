@@ -1,378 +1,350 @@
-import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Package, Upload, X, Loader2, Plus, Trash2, AlertCircle } from "lucide-react";
+import { Layers, Loader2, Package, Plus, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useCreateProduct } from "../../../hooks/Admin/AdminHooks";
-import ConfirmDialog from "../../../components/common/ConfirmDialog";
-import { getErrorMessage } from "../../../utils/errorMessage";
+import { usePhotoSlots } from "../../../hooks/Admin/usePhotoSlots";
 import { usePageTitle } from "../../../hooks/common/usePageTitle";
-import { prepareProductImage } from "../../../utils/imageResize";
+import { Field, FieldError, FormSection, PageHeader } from "../../../components/Admin/adminUi";
+import { ADMIN_CARD, ADMIN_INPUT, ADMIN_PRIMARY_BUTTON, ADMIN_SECONDARY_BUTTON } from "../../../components/Admin/Orders/adminOrderStyles";
+import CombinationTable from "../../../components/Admin/Products/CombinationTable";
+import OptionBuilder from "../../../components/Admin/Products/OptionBuilder";
+import PhotoPicker from "../../../components/Admin/Products/PhotoPicker";
+import { FRONTEND_ROUTES, adminProductPath } from "../../../constants/frontendRoutes";
+import { getErrorMessage } from "../../../utils/errorMessage";
+import { MAX_COMBINATIONS, MAX_FILES, combinationKey, combinationsOf, mrpError, priceError, stockError } from "../../../utils/variantOptions";
 
-const MAX_IMAGES = 3;
-const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // the API's per-image limit
-const INPUT =
-  "w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[14px] text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-colors";
+let nextId = 0;
+const newId = () => `id${nextId++}`;
+const newVariant = () => ({ id: newId(), variantName: "", size: "", price: "", stock: "" });
+const newGroup = () => ({ id: newId(), name: "", values: [] });
+const EMPTY_ROW = { price: "", mrp: "", stock: "", sku: "", isSold: true };
+const SHARED = "shared";
 
-let nextKey = 0;
-const newKey = () => `k${Date.now().toString(36)}${(nextKey++).toString(36)}`;
-const newVariant = () => ({ id: newKey(), variantName: "", size: "", price: "", stock: "", images: [] });
+const MODES = [
+  { key: "simple", icon: Package, title: "Simple variants", text: "A short list, each with its own name, size and price. Shown as separate products in the shop." },
+  { key: "options", icon: Layers, title: "Option combinations", text: "Customers choose step by step, e.g. Type, then Pack. Shown as one product in the shop." },
+];
 
-// images: [{ key, status: 'processing' | 'ready' | 'error', file?, previewUrl?, error? }]
-const revokeAll = (images) => images.forEach((image) => image.previewUrl && URL.revokeObjectURL(image.previewUrl));
-
-/**
- * One variant's fields and photos. Memoised with stable callbacks, so typing in one field re-renders only this card,
- * never the other variants or their image grids.
- */
-const VariantCard = memo(function VariantCard({ variant, index, canRemove, onFieldChange, onAddFiles, onRemoveImage, onAskRemove }) {
-  const field = (name) => ({ value: variant[name], onChange: (e) => onFieldChange(variant.id, name, e.target.value) });
-
-  return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 relative">
-      {canRemove && (
-        <button
-          type="button"
-          onClick={() => onAskRemove(index)}
-          aria-label={`Remove variant #${index + 1}`}
-          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-500 flex items-center justify-center transition-colors"
+const ModePicker = ({ mode, onChange }) => (
+  <fieldset className="grid gap-3 sm:grid-cols-2">
+    <legend className="sr-only">How is this product sold?</legend>
+    {MODES.map(({ key, icon: Icon, title, text }) => {
+      const isOn = key === mode;
+      return (
+        <label
+          key={key}
+          className={`flex cursor-pointer gap-3 rounded-xl border-2 p-4 transition-colors focus-within:ring-4 focus-within:ring-indigo-500/15 ${
+            isOn ? "border-indigo-600 bg-indigo-50/50" : "border-slate-200 hover:border-slate-300"
+          }`}
         >
-          <Trash2 size={16} />
-        </button>
-      )}
-
-      <div className="flex justify-between items-center mb-5 pb-4 border-b border-slate-100">
-        <h2 className="text-[15px] font-bold text-slate-800">Variant #{index + 1}</h2>
-        {index === 0 && (
-          <span className="text-[11px] font-bold bg-indigo-50 text-indigo-600 px-2.5 py-1 rounded-full uppercase tracking-wider mr-10">Initial</span>
-        )}
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
-        <label className="block">
-          <span className="block text-[13px] font-semibold text-slate-700 mb-2">Variant Name *</span>
-          <input type="text" {...field("variantName")} placeholder="e.g. Pack of 30" className={INPUT} />
-        </label>
-        <label className="block">
-          <span className="block text-[13px] font-semibold text-slate-700 mb-2">Size *</span>
-          <input type="text" {...field("size")} placeholder="e.g. XL" className={INPUT} />
-        </label>
-        <label className="block">
-          <span className="block text-[13px] font-semibold text-slate-700 mb-2">Price (₹) *</span>
-          <input type="number" {...field("price")} placeholder="0.00" min="0" step="0.01" className={INPUT} />
-        </label>
-        <label className="block">
-          <span className="block text-[13px] font-semibold text-slate-700 mb-2">Stock Quantity *</span>
-          <input type="number" {...field("stock")} placeholder="0" min="0" step="1" className={INPUT} />
-        </label>
-      </div>
-
-      {/* Variant Images */}
-      <div className="bg-slate-50 rounded-xl border border-slate-100 p-5">
-        <div className="flex justify-between items-center mb-4">
-          <h3 className="text-[13px] font-bold text-slate-700">Variant Images</h3>
-          <span className="text-[12px] font-semibold text-slate-500">
-            {variant.images.length} / {MAX_IMAGES} Uploaded
+          <input type="radio" name="mode" value={key} checked={isOn} onChange={() => onChange(key)} className="sr-only" />
+          <Icon size={20} aria-hidden="true" className={`mt-0.5 flex-shrink-0 ${isOn ? "text-indigo-600" : "text-slate-400"}`} />
+          <span>
+            <span className="block text-[14px] font-bold text-slate-900">{title}</span>
+            <span className="mt-0.5 block text-[13px] leading-relaxed text-slate-500">{text}</span>
           </span>
-        </div>
-
-        <div className="flex flex-wrap gap-4">
-          {variant.images.map((image, imgIndex) => (
-            <div key={image.key} className="relative w-[100px] h-[100px] rounded-xl border border-slate-200 overflow-hidden group shadow-sm bg-white">
-              {image.status === "processing" ? (
-                <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-slate-400" role="status">
-                  <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-                  <span className="text-[10px] font-semibold">Optimising…</span>
-                </div>
-              ) : image.status === "error" ? (
-                <div className="flex h-full w-full flex-col items-center justify-center gap-1 p-1 text-center text-rose-500">
-                  <AlertCircle size={16} aria-hidden="true" />
-                  <span className="text-[9.5px] font-semibold leading-tight">{image.error}</span>
-                </div>
-              ) : (
-                <img src={image.previewUrl} alt={`Variant ${index + 1} image ${imgIndex + 1}`} decoding="async" className="w-full h-full object-cover" />
-              )}
-              {image.status !== "processing" && (
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex items-center justify-center">
-                  <button
-                    type="button"
-                    onClick={() => onRemoveImage(variant.id, image.key)}
-                    aria-label={`Remove image ${imgIndex + 1}`}
-                    className="w-7 h-7 rounded-full bg-white flex items-center justify-center text-rose-500 hover:scale-110 transition-transform shadow-sm"
-                  >
-                    <X size={14} strokeWidth={3} />
-                  </button>
-                </div>
-              )}
-              {imgIndex === 0 && image.status === "ready" && (
-                <div className="absolute top-1 left-1 bg-indigo-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow-sm">COVER</div>
-              )}
-            </div>
-          ))}
-
-          {variant.images.length < MAX_IMAGES && (
-            <label className="w-[100px] h-[100px] rounded-xl border-2 border-dashed border-indigo-200 bg-indigo-50/50 hover:bg-indigo-50 hover:border-indigo-300 flex flex-col items-center justify-center gap-1.5 transition-colors cursor-pointer">
-              <div className="w-7 h-7 rounded-full bg-white shadow-sm flex items-center justify-center">
-                <Upload className="text-indigo-500" size={12} />
-              </div>
-              <p className="text-[10px] font-bold text-indigo-900">Add Image</p>
-              <input
-                type="file"
-                onChange={(e) => {
-                  onAddFiles(variant.id, Array.from(e.target.files || []));
-                  e.target.value = ""; // the same photo can be picked again after removing it
-                }}
-                accept="image/png, image/jpeg, image/webp, image/jpg"
-                multiple
-                className="hidden"
-              />
-            </label>
-          )}
-        </div>
-        <p className="mt-3 text-[11.5px] text-slate-400">Photos are resized to 1600px and compressed before upload.</p>
-      </div>
-    </div>
-  );
-});
+        </label>
+      );
+    })}
+  </fieldset>
+);
 
 const AdminAddProductPage = () => {
   usePageTitle("Admin · Add Product");
-  const [formData, setFormData] = useState({ name: "", description: "" });
-  const [variants, setVariants] = useState(() => [newVariant()]);
-  const createProductMutation = useCreateProduct();
   const navigate = useNavigate();
+  const { mutate: createProduct, isPending } = useCreateProduct();
+  const photoSlots = usePhotoSlots();
+  const { photos, add, remove, clear, readyFiles, isProcessing } = photoSlots;
+  const formRef = useRef(null);
 
-  // Object URLs of the previews are freed when the page goes away
-  const variantsRef = useRef(variants);
-  useEffect(() => {
-    variantsRef.current = variants;
-  }, [variants]);
-  useEffect(() => () => variantsRef.current.forEach((variant) => revokeAll(variant.images)), []);
+  const [details, setDetails] = useState({ name: "", description: "" });
+  const [mode, setMode] = useState("simple");
+  // Problems are shown after the first try to publish, then kept up to date while they're fixed
+  const [showErrors, setShowErrors] = useState(false);
+  // Simple variants
+  const [variants, setVariants] = useState(() => [newVariant()]);
+  // Option combinations. Rows and contents are kept by key, so removing and re-adding a choice doesn't lose them
+  const [groups, setGroups] = useState(() => [newGroup(), newGroup()]);
+  const [rows, setRows] = useState({});
+  const [contents, setContents] = useState({});
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+  const combinations = combinationsOf(groups);
+  const lastGroup = groups[groups.length - 1];
+  const rowOf = (key) => rows[key] || EMPTY_ROW;
+  const sold = combinations.filter((values) => rowOf(combinationKey(values)).isSold);
+
+  const updateRow = (key, change) => setRows((all) => ({ ...all, [key]: { ...(all[key] || EMPTY_ROW), ...change } }));
+  const fillAll = (change) =>
+    setRows((all) => ({ ...all, ...Object.fromEntries(combinations.map(combinationKey).map((key) => [key, { ...(all[key] || EMPTY_ROW), ...change }])) }));
+  const updateVariant = (id, change) => setVariants((all) => all.map((variant) => (variant.id === id ? { ...variant, ...change } : variant)));
+
+  const fillExample = () =>
+    setGroups([
+      { ...newGroup(), name: "Type", values: ["Herbal Cooling", "Non-Cooling"] },
+      { ...newGroup(), name: "Pack", values: ["Mixed Sizes", "L-Size", "XL-Size", "XXL-Size"] },
+    ]);
+
+  const photoError = (slot) => {
+    if ((photos[slot] || []).some((photo) => photo.status === "error")) return "Remove the photos that couldn't be used.";
+    return readyFiles(slot).length === 0 ? "Add at least one photo." : null;
   };
 
-  // ── Stable, immutable variant updates (VariantCard is memoised on them) ──
+  // { field: message }, nested per variant / option / combination; empty when everything is fine
+  const validate = () => {
+    const found = {};
+    if (!details.name.trim()) found.name = "Enter a product name";
+    if (!details.description.trim()) found.description = "Enter a description";
 
-  const updateVariant = useCallback((id, change) => {
-    setVariants((current) => current.map((variant) => (variant.id === id ? { ...variant, ...change(variant) } : variant)));
-  }, []);
-
-  const handleFieldChange = useCallback((id, name, value) => updateVariant(id, () => ({ [name]: value })), [updateVariant]);
-
-  const updateImage = useCallback(
-    (variantId, key, change) =>
-      updateVariant(variantId, (variant) => ({ images: variant.images.map((image) => (image.key === key ? { ...image, ...change } : image)) })),
-    [updateVariant]
-  );
-
-  const handleAddFiles = useCallback(
-    (variantId, files) => {
-      const variant = variantsRef.current.find((v) => v.id === variantId);
-      if (!variant || files.length === 0) return;
-      if (variant.images.length + files.length > MAX_IMAGES) {
-        toast.error(`You can only upload a maximum of ${MAX_IMAGES} images per variant.`);
-        return;
-      }
-      const added = files.map((file) => ({ key: newKey(), status: "processing", source: file }));
-      updateVariant(variantId, (v) => ({ images: [...v.images, ...added.map(({ key, status }) => ({ key, status }))] }));
-
-      // Resized in a worker, one result at a time, without blocking the page
-      added.forEach(async ({ key, source }) => {
-        try {
-          const { file, previewUrl } = await prepareProductImage(source);
-          if (file.size > MAX_UPLOAD_BYTES) {
-            URL.revokeObjectURL(previewUrl);
-            updateImage(variantId, key, { status: "error", error: "Over 5 MB" });
-            return;
-          }
-          // The tile may have been removed while it was being processed
-          const stillThere = variantsRef.current.some((v) => v.id === variantId && v.images.some((image) => image.key === key));
-          if (!stillThere) return URL.revokeObjectURL(previewUrl);
-          updateImage(variantId, key, { status: "ready", file, previewUrl });
-        } catch {
-          updateImage(variantId, key, { status: "error", error: "Can't read image" });
-        }
+    if (mode === "simple") {
+      variants.forEach((variant) => {
+        const own = {};
+        if (!variant.variantName.trim()) own.variantName = "Enter a name";
+        if (!variant.size.trim()) own.size = "Enter a size";
+        if (priceError(variant.price)) own.price = priceError(variant.price);
+        if (stockError(variant.stock)) own.stock = stockError(variant.stock);
+        if (photoError(variant.id)) own.photos = photoError(variant.id);
+        if (Object.keys(own).length > 0) found[variant.id] = own;
       });
-    },
-    [updateVariant, updateImage]
-  );
+      return found;
+    }
 
-  const handleRemoveImage = useCallback(
-    (variantId, key) =>
-      updateVariant(variantId, (variant) => {
-        revokeAll(variant.images.filter((image) => image.key === key));
-        return { images: variant.images.filter((image) => image.key !== key) };
-      }),
-    [updateVariant]
-  );
-
-  const addVariant = () => setVariants((current) => [...current, newVariant()]);
-
-  // Variant waiting for "Remove" confirmation; `index` is kept after closing so the text doesn't change mid-animation
-  const [removeConfirm, setRemoveConfirm] = useState({ open: false, index: 0 });
-  const askRemove = useCallback((index) => setRemoveConfirm({ open: true, index }), []);
-  const closeRemoveConfirm = () => setRemoveConfirm((current) => ({ ...current, open: false }));
-  const handleConfirmRemove = () => {
-    setVariants((current) => {
-      if (current.length === 1) return current;
-      revokeAll(current[removeConfirm.index].images);
-      return current.filter((_, i) => i !== removeConfirm.index);
+    const names = groups.map((group) => group.name.trim().toLowerCase());
+    groups.forEach((group, index) => {
+      if (!names[index]) found[group.id] = "Name this option, or remove it";
+      else if (names.indexOf(names[index]) !== index) found[group.id] = "Another option has this name";
+      else if (group.values.length === 0) found[group.id] = "Add at least one choice";
     });
-    closeRemoveConfirm();
+    if (combinations.length > MAX_COMBINATIONS) found.combinations = `That's ${combinations.length} combinations. The limit is ${MAX_COMBINATIONS}.`;
+    else if (combinations.length > 0 && sold.length === 0) found.combinations = "Tick at least one combination to sell.";
+    sold.forEach((values) => {
+      const key = combinationKey(values);
+      const row = rowOf(key);
+      const own = {};
+      if (priceError(row.price)) own.price = priceError(row.price);
+      else if (mrpError(row.mrp, row.price)) own.mrp = mrpError(row.mrp, row.price);
+      if (stockError(row.stock)) own.stock = stockError(row.stock);
+      if (Object.keys(own).length > 0) found[key] = own;
+    });
+    const needsShared = sold.some((values) => readyFiles(combinationKey(values)).length === 0);
+    if ((needsShared || (photos[SHARED] || []).length > 0) && photoError(SHARED)) found.shared = photoError(SHARED);
+    const fileCount = readyFiles(SHARED).length + sold.reduce((total, values) => total + readyFiles(combinationKey(values)).length, 0);
+    if (fileCount > MAX_FILES) found.shared = `${fileCount} photos is too many at once (limit ${MAX_FILES}). Add some later on the edit page.`;
+    return found;
   };
 
-  const isProcessing = variants.some((variant) => variant.images.some((image) => image.status === "processing"));
+  const errors = showErrors ? validate() : {};
+
+  const buildFormData = () => {
+    const data = new FormData();
+    data.append("name", details.name.trim());
+    data.append("description", details.description.trim());
+    const appendPhotos = (field, slot) => readyFiles(slot).forEach((file) => data.append(field, file));
+
+    if (mode === "simple") {
+      data.append("variants", JSON.stringify(variants.map(({ variantName, size, price, stock }) => ({ variantName, size, price, stock }))));
+      variants.forEach((variant, index) => appendPhotos(`images_${index}`, variant.id));
+      return data;
+    }
+    data.append("options", JSON.stringify(groups.map(({ name, values }) => ({ name, values }))));
+    data.append(
+      "variants",
+      JSON.stringify(
+        sold.map((optionValues) => {
+          const { price, mrp, stock, sku } = rowOf(combinationKey(optionValues));
+          return { optionValues, price, mrp, stock, sku, contents: contents[optionValues[optionValues.length - 1]] || "" };
+        })
+      )
+    );
+    appendPhotos("images_shared", SHARED);
+    sold.forEach((values, index) => appendPhotos(`images_${index}`, combinationKey(values)));
+    return data;
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-
-    if (!formData.name || !formData.description) {
-      toast.error("Product name and description are required.");
+    if (Object.keys(validate()).length > 0) {
+      setShowErrors(true);
+      toast.error("Some details are missing. Check the fields marked in red.");
+      requestAnimationFrame(() => formRef.current?.querySelector('[role="alert"]')?.scrollIntoView({ block: "center", behavior: "smooth" }));
       return;
     }
-    if (isProcessing) {
-      toast.error("Please wait until the images have finished optimising.");
-      return;
-    }
-
-    for (let i = 0; i < variants.length; i++) {
-      const v = variants[i];
-      if (!v.variantName || !v.size || !v.price) {
-        toast.error(`Variant #${i + 1} is missing required fields.`);
-        return;
-      }
-      if (v.images.some((image) => image.status === "error")) {
-        toast.error(`Remove the images that couldn't be used from Variant #${i + 1}.`);
-        return;
-      }
-      if (!v.images.some((image) => image.status === "ready")) {
-        toast.error(`At least one image is required for Variant #${i + 1}.`);
-        return;
-      }
-    }
-
-    const submitData = new FormData();
-    submitData.append("name", formData.name);
-    submitData.append("description", formData.description);
-    submitData.append(
-      "variants",
-      JSON.stringify(variants.map((v) => ({ variantName: v.variantName, size: v.size, price: v.price, stock: v.stock })))
-    );
-    // Images keyed by variant index (images_0, images_1, ...), the optimised files only
-    variants.forEach((v, index) => {
-      v.images.filter((image) => image.status === "ready").forEach((image) => submitData.append(`images_${index}`, image.file));
-    });
-
-    createProductMutation.mutate(submitData, {
-      onSuccess: () => {
-        toast.success("Product created successfully!");
-        navigate("/admin/products");
+    createProduct(buildFormData(), {
+      onSuccess: (response) => {
+        toast.success("Product published");
+        navigate(response?.data?._id ? adminProductPath(response.data._id) : FRONTEND_ROUTES.ADMIN_PRODUCTS);
       },
-      onError: (error) => {
-        toast.error(getErrorMessage(error, "Failed to create product"));
-      },
+      onError: (error) => toast.error(getErrorMessage(error, "Couldn't publish the product")),
     });
   };
 
+  const detail = (name) => ({
+    value: details[name],
+    "aria-invalid": Boolean(errors[name]),
+    onChange: (e) => setDetails({ ...details, [name]: e.target.value }),
+  });
+
   return (
-    <div className="p-6 max-w-5xl mx-auto">
-      <div className="flex items-center gap-3 mb-8">
-        <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center">
-          <Package className="text-indigo-600" size={20} />
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold text-slate-800 tracking-tight">Add New Product</h1>
-          <p className="text-[13px] text-slate-500 font-medium">Create a new product with multiple variants.</p>
-        </div>
-      </div>
+    <div className="mx-auto max-w-5xl p-4 sm:p-6">
+      <PageHeader title="Add product" description="It goes live in the shop as soon as you publish." back={{ to: FRONTEND_ROUTES.ADMIN_PRODUCTS, label: "Products" }} />
 
-      <form onSubmit={handleSubmit} className="max-w-3xl flex flex-col gap-8">
-        {/* Basic Information */}
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
-          <h2 className="text-[15px] font-bold text-slate-800 mb-5 pb-4 border-b border-slate-100">Basic Information</h2>
-          <div className="space-y-5">
-            <label className="block">
-              <span className="block text-[13px] font-semibold text-slate-700 mb-2">Product Name *</span>
-              <input type="text" name="name" value={formData.name} onChange={handleInputChange} placeholder="e.g. Organic Cotton Pads" className={INPUT} />
-            </label>
-            <label className="block">
-              <span className="block text-[13px] font-semibold text-slate-700 mb-2">Description *</span>
-              <textarea
-                name="description"
-                value={formData.description}
-                onChange={handleInputChange}
-                placeholder="Describe your product clearly..."
-                rows="4"
-                className={`${INPUT} py-3 resize-none`}
-              />
-            </label>
+      <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+        <FormSection step={1} title="Product details">
+          <div className="flex flex-col gap-5">
+            <Field label="Product name" required error={errors.name}>
+              <input type="text" {...detail("name")} placeholder="e.g. Family Combo Pack" className={ADMIN_INPUT} />
+            </Field>
+            <Field label="Description" required error={errors.description}>
+              <textarea {...detail("description")} rows={4} placeholder="What it is, who it's for and what's in the pack" className={`${ADMIN_INPUT} h-auto py-3`} />
+            </Field>
           </div>
-        </div>
+        </FormSection>
 
-        {/* Dynamic Variants */}
-        <div className="flex flex-col gap-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-slate-800">Variants</h2>
-            <button
-              type="button"
-              onClick={addVariant}
-              className="flex items-center gap-1.5 text-[13px] font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors"
-            >
-              <Plus size={16} strokeWidth={3} />
-              Add Another Variant
+        <FormSection step={2} title="How is it sold?">
+          <ModePicker
+            mode={mode}
+            onChange={(next) => {
+              setMode(next);
+              setShowErrors(false);
+            }}
+          />
+        </FormSection>
+
+        {mode === "simple" && (
+          <>
+            {variants.map((variant, index) => {
+              const own = errors[variant.id] || {};
+              const input = (name) => ({
+                value: variant[name],
+                "aria-invalid": Boolean(own[name]),
+                onChange: (e) => updateVariant(variant.id, { [name]: e.target.value }),
+                className: ADMIN_INPUT,
+              });
+              return (
+                <FormSection
+                  key={variant.id}
+                  step={index === 0 ? 3 : undefined}
+                  title={variants.length > 1 ? `Variant ${index + 1}` : "Variant"}
+                  action={
+                    variants.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          clear(variant.id);
+                          setVariants(variants.filter((other) => other.id !== variant.id));
+                        }}
+                        className="inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-[13px] font-semibold text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+                      >
+                        <Trash2 size={15} aria-hidden="true" /> Remove
+                      </button>
+                    )
+                  }
+                >
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <Field label="Variant name" required error={own.variantName}>
+                      <input type="text" {...input("variantName")} placeholder="e.g. Pack of 30" />
+                    </Field>
+                    <Field label="Size" required error={own.size}>
+                      <input type="text" {...input("size")} placeholder="e.g. XL, or L/XL for mixed" />
+                    </Field>
+                    <Field label="Price (₹)" required error={own.price}>
+                      <input type="number" min="0" step="0.01" {...input("price")} placeholder="0" />
+                    </Field>
+                    <Field label="Stock" error={own.stock} hint="Leave empty for 0">
+                      <input type="number" min="0" step="1" {...input("stock")} placeholder="0" />
+                    </Field>
+                  </div>
+                  <p className="mb-2 mt-5 text-[13px] font-semibold text-slate-700">Photos</p>
+                  <PhotoPicker
+                    label={`Photos of variant ${index + 1}`}
+                    photos={photos[variant.id]}
+                    onAdd={(files, max) => add(variant.id, files, max)}
+                    onRemove={(key) => remove(variant.id, key)}
+                  />
+                  {own.photos && <FieldError>{own.photos}</FieldError>}
+                </FormSection>
+              );
+            })}
+            <button type="button" onClick={() => setVariants([...variants, newVariant()])} className={`${ADMIN_SECONDARY_BUTTON} self-start`}>
+              <Plus size={16} aria-hidden="true" /> Add another variant
             </button>
-          </div>
+          </>
+        )}
 
-          {variants.map((variant, index) => (
-            <VariantCard
-              key={variant.id}
-              variant={variant}
-              index={index}
-              canRemove={variants.length > 1}
-              onFieldChange={handleFieldChange}
-              onAddFiles={handleAddFiles}
-              onRemoveImage={handleRemoveImage}
-              onAskRemove={askRemove}
-            />
-          ))}
+        {mode === "options" && (
+          <>
+            <FormSection
+              step={3}
+              title="Options"
+              description="Customers choose in this order. The last option is shown as cards with the price."
+              action={
+                groups.every((group) => !group.name && group.values.length === 0) && (
+                  <button type="button" onClick={fillExample} className="h-10 rounded-xl px-3 text-[13px] font-semibold text-indigo-600 hover:bg-indigo-50">
+                    Use Type and Pack example
+                  </button>
+                )
+              }
+            >
+              <OptionBuilder groups={groups} onChange={setGroups} newGroup={newGroup} errors={errors} />
+            </FormSection>
+
+            {combinations.length > 0 && (
+              <>
+                <FormSection
+                  step={4}
+                  title={`What's inside each ${lastGroup.name.trim().toLowerCase() || "choice"}`}
+                  description="Shown under the choice. Sizes and piece count are read from it, e.g. L 20 + XL 10 + XXL 10 = 40 Nos."
+                >
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    {lastGroup.values.map((value) => (
+                      <Field key={value} label={value} optional>
+                        <input
+                          type="text"
+                          maxLength={120}
+                          value={contents[value] || ""}
+                          onChange={(e) => setContents({ ...contents, [value]: e.target.value })}
+                          placeholder="e.g. L 40 Nos."
+                          className={ADMIN_INPUT}
+                        />
+                      </Field>
+                    ))}
+                  </div>
+                </FormSection>
+
+                <FormSection step={5} title="Photos" description="Used for every combination. You can give a combination its own photos below.">
+                  <PhotoPicker label="Shared photos" photos={photos[SHARED]} onAdd={(files, max) => add(SHARED, files, max)} onRemove={(key) => remove(SHARED, key)} />
+                  {errors.shared && <FieldError>{errors.shared}</FieldError>}
+                </FormSection>
+
+                <FormSection
+                  step={6}
+                  title="Prices and stock"
+                  description={`${sold.length} of ${combinations.length} combinations will be sold. Untick the ones you don't offer.`}
+                >
+                  {errors.combinations && (
+                    <div className="mb-4">
+                      <FieldError>{errors.combinations}</FieldError>
+                    </div>
+                  )}
+                  {combinations.length <= MAX_COMBINATIONS && (
+                    <CombinationTable combinations={combinations} rowOf={rowOf} onRowChange={updateRow} onFillAll={fillAll} photoSlots={photoSlots} errors={errors} />
+                  )}
+                </FormSection>
+              </>
+            )}
+          </>
+        )}
+
+        <div className={`${ADMIN_CARD} sticky bottom-3 z-10 flex items-center justify-end gap-3 p-3 shadow-[0_8px_30px_rgba(15,23,42,0.10)]`}>
+          <button type="button" onClick={() => navigate(FRONTEND_ROUTES.ADMIN_PRODUCTS)} disabled={isPending} className={ADMIN_SECONDARY_BUTTON}>
+            Cancel
+          </button>
+          <button type="submit" disabled={isPending || isProcessing} className={ADMIN_PRIMARY_BUTTON}>
+            {(isPending || isProcessing) && <Loader2 size={17} aria-hidden="true" className="animate-spin" />}
+            {isPending ? "Publishing…" : isProcessing ? "Preparing photos…" : "Publish product"}
+          </button>
         </div>
-
-        {/* Submit */}
-        <button
-          type="submit"
-          disabled={createProductMutation.isPending || isProcessing}
-          className="w-full py-3.5 bg-indigo-600 text-white text-[14px] font-bold rounded-xl shadow-[0_4px_12px_rgba(79,70,229,0.25)] hover:bg-indigo-700 hover:shadow-[0_6px_16px_rgba(79,70,229,0.3)] transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed mt-2"
-        >
-          {createProductMutation.isPending ? (
-            <>
-              <Loader2 className="animate-spin" size={18} />
-              Publishing Product...
-            </>
-          ) : isProcessing ? (
-            <>
-              <Loader2 className="animate-spin" size={18} />
-              Optimising images...
-            </>
-          ) : (
-            <>
-              <Plus size={18} strokeWidth={2.5} />
-              Publish Product
-            </>
-          )}
-        </button>
       </form>
-
-      <ConfirmDialog
-        open={removeConfirm.open}
-        icon={Trash2}
-        title={`Remove variant #${removeConfirm.index + 1}?`}
-        description="Everything entered for this variant, including its images, will be discarded."
-        confirmLabel="Remove variant"
-        onConfirm={handleConfirmRemove}
-        onCancel={closeRemoveConfirm}
-      />
     </div>
   );
 };

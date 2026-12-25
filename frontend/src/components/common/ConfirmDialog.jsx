@@ -80,17 +80,17 @@ const DialogPanel = ({ title, description, confirmLabel, cancelLabel, tone, Icon
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 12 }}
         transition={{ duration: 0.2, ease: "easeOut" }}
-        className="relative w-full max-w-[420px] rounded-2xl border border-slate-100 bg-white p-6 shadow-xl"
+        className="relative w-full max-w-[420px] rounded-2xl border border-line bg-white p-6 shadow-xl"
       >
         <div className="flex items-start gap-4">
           <span className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full ${styles.icon}`}>
             <Icon size={20} aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h2 id={titleId} className="text-[17px] font-bold leading-snug text-slate-800 break-words">
+            <h2 id={titleId} className="text-[17px] font-display font-medium leading-snug text-ink break-words">
               {title}
             </h2>
-            <p id={descriptionId} className="mt-1.5 text-[14px] leading-relaxed text-slate-500">
+            <p id={descriptionId} className="mt-1.5 text-[14px] leading-relaxed text-ink-soft">
               {description}
             </p>
           </div>
@@ -102,7 +102,7 @@ const DialogPanel = ({ title, description, confirmLabel, cancelLabel, tone, Icon
             type="button"
             onClick={onCancel}
             disabled={isPending}
-            className="inline-flex h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-[14px] font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
+            className="inline-flex h-10 items-center justify-center rounded-xl border border-line bg-white px-4 text-[14px] font-bold text-ink-soft hover:bg-cream disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
           >
             {cancelLabel}
           </button>

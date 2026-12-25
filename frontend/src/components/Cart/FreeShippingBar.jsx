@@ -4,9 +4,9 @@ import { freeShippingHint } from "../../utils/checkout";
 
 // Native <progress> (accessible, no inline width), styled through its pseudo-elements
 const PROGRESS =
-  "mt-2.5 block h-2 w-full appearance-none overflow-hidden rounded-full bg-pink-100 [&::-webkit-progress-bar]:bg-pink-100 [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-gradient-to-r [&::-webkit-progress-value]:from-[#d6008a] [&::-webkit-progress-value]:to-[#9d0063] [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-[#d6008a]";
+  "mt-2.5 block h-2 w-full appearance-none overflow-hidden rounded-full bg-brand-100 [&::-webkit-progress-bar]:bg-brand-100 [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-gradient-to-r [&::-webkit-progress-value]:from-brand-500 [&::-webkit-progress-value]:to-brand-700 [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-brand-500";
 
-const Highlight = ({ children }) => <span className="font-extrabold text-[#d6008a]">{children}</span>;
+const Highlight = ({ children }) => <span className="font-bold text-brand-600">{children}</span>;
 
 /**
  * "Delivery is ₹50. Add ₹120 more of pads, or a combo pack, for FREE delivery." (razors don't count) for a hint from freeShippingHint (the rules come
@@ -45,9 +45,9 @@ const FreeShippingBar = ({ summary }) => {
   }
 
   return (
-    <div className="rounded-2xl border border-pink-100 bg-[#fff5fa] px-4 py-3">
-      <p className="flex flex-wrap items-center gap-x-1.5 text-[13.5px] font-semibold text-[#1e1a3a]">
-        <Truck size={18} aria-hidden="true" className="flex-shrink-0 text-[#d6008a]" />
+    <div className="rounded-2xl border border-line bg-brand-50 px-4 py-3">
+      <p className="flex flex-wrap items-center gap-x-1.5 text-[13.5px] font-semibold text-ink">
+        <Truck size={18} aria-hidden="true" className="flex-shrink-0 text-brand-600" />
         <FreeShippingText shippingFee={summary.shippingFee} hint={hint} />
       </p>
       {hint.progress && (

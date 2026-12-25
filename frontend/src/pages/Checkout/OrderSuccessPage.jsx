@@ -14,9 +14,9 @@ import { paymentMethodSummary } from "../../utils/order";
 import { formatPaise } from "../../utils/wallet";
 import { usePageTitle } from "../../hooks/common/usePageTitle";
 
-const SummaryRow = ({ label, valueClassName = "text-[#1e1a3a]", children }) => (
+const SummaryRow = ({ label, valueClassName = "text-ink", children }) => (
   <div className="flex justify-between gap-4">
-    <dt className="text-slate-500">{label}</dt>
+    <dt className="text-ink-soft">{label}</dt>
     <dd className={`font-semibold ${valueClassName}`}>{children}</dd>
   </div>
 );
@@ -38,7 +38,7 @@ const OrderSuccessPage = () => {
   if (isLoading) {
     content = (
       <div className="flex justify-center py-24">
-        <Loader2 size={32} aria-label="Loading your order" className="animate-spin text-[#d6008a]" />
+        <Loader2 size={32} aria-label="Loading your order" className="animate-spin text-brand-600" />
       </div>
     );
   } else if (isError || !order) {
@@ -69,54 +69,54 @@ const OrderSuccessPage = () => {
           </m.span>
         </m.span>
 
-        <h1 id={headingId} className="mt-6 text-[28px] font-extrabold leading-tight tracking-tight text-[#1e1a3a] sm:text-[34px]">
-          Order <span className="font-accent font-medium italic text-[#d6008a]">placed</span>
+        <h1 id={headingId} className="mt-6 text-[28px] font-display font-medium leading-tight text-ink sm:text-[34px]">
+          Order <span className="text-gradient">placed</span>
         </h1>
-        <p className="mt-2 text-[14px] text-slate-500">
+        <p className="mt-2 text-[14px] text-ink-soft">
           {order.orderStatus === "pending_payment"
             ? "We're waiting for your payment to be confirmed."
             : "Thank you! We'll let you know when it ships."}
         </p>
-        <p className="mt-3 break-all rounded-full bg-[#fff5fa] px-4 py-1.5 text-[13px] font-bold text-[#d6008a]">{order.orderNumber}</p>
+        <p className="mt-3 break-all rounded-full bg-brand-50 px-4 py-1.5 text-[13px] font-bold text-brand-600">{order.orderNumber}</p>
 
-        <div className="mt-8 w-full rounded-2xl border border-slate-100 bg-white p-4 text-left shadow-[0_4px_18px_-12px_rgba(59,42,138,0.18)] sm:p-6">
-          <h2 className="flex items-center gap-2 text-[16px] font-extrabold text-[#1e1a3a]">
-            <Package size={18} aria-hidden="true" className="text-[#d6008a]" />
+        <div className="mt-8 w-full rounded-card border border-line bg-white p-4 text-left shadow-card sm:p-6">
+          <h2 className="flex items-center gap-2 text-[16px] font-semibold text-ink">
+            <Package size={18} aria-hidden="true" className="text-brand-600" />
             Order summary
           </h2>
           <ul className="mt-3 flex flex-col gap-2.5">
             {order.items.map((item) => (
               <li key={item._id} className="flex justify-between gap-4 text-[13.5px]">
-                <span className="min-w-0 text-slate-600">
-                  {item.name} <span className="text-slate-400">× {item.quantity}</span>
+                <span className="min-w-0 text-ink-soft">
+                  {item.name} <span className="text-ink-faint">× {item.quantity}</span>
                 </span>
-                <span className="flex-shrink-0 font-semibold text-[#1e1a3a]">{formatPrice(item.lineTotal)}</span>
+                <span className="flex-shrink-0 font-semibold text-ink">{formatPrice(item.lineTotal)}</span>
               </li>
             ))}
           </ul>
-          <dl className="mt-4 flex flex-col gap-2 border-t border-slate-100 pt-4 text-[13.5px]">
+          <dl className="mt-4 flex flex-col gap-2 border-t border-line pt-4 text-[13.5px]">
             <SummaryRow label="Subtotal">{formatPrice(pricing.subtotal)}</SummaryRow>
             <SummaryRow label="Discount">{formatPrice(pricing.discount)}</SummaryRow>
-            <SummaryRow label="Shipping" valueClassName={pricing.shipping === 0 ? "text-emerald-600" : "text-[#1e1a3a]"}>
+            <SummaryRow label="Shipping" valueClassName={pricing.shipping === 0 ? "text-emerald-600" : "text-ink"}>
               {pricing.shipping === 0 ? "FREE" : formatPrice(pricing.shipping)}
             </SummaryRow>
-            <div className="flex justify-between gap-4 border-t border-slate-100 pt-3 text-[15px]">
-              <dt className="font-bold text-[#1e1a3a]">Total</dt>
-              <dd className="font-extrabold text-[#1e1a3a]">{formatPrice(pricing.total)}</dd>
+            <div className="flex justify-between gap-4 border-t border-line pt-3 text-[15px]">
+              <dt className="font-bold text-ink">Total</dt>
+              <dd className="font-bold text-ink">{formatPrice(pricing.total)}</dd>
             </div>
           </dl>
-          <div className="mt-4 grid gap-3 border-t border-slate-100 pt-4 text-[13px] sm:grid-cols-2">
-            <p className="flex items-start gap-2 text-slate-600">
-              <MapPin size={15} aria-hidden="true" className="mt-0.5 flex-shrink-0 text-[#d6008a]" />
+          <div className="mt-4 grid gap-3 border-t border-line pt-4 text-[13px] sm:grid-cols-2">
+            <p className="flex items-start gap-2 text-ink-soft">
+              <MapPin size={15} aria-hidden="true" className="mt-0.5 flex-shrink-0 text-brand-600" />
               <span className="min-w-0 break-words">
-                <span className="block font-bold text-[#1e1a3a]">{order.shippingAddress.fullName}</span>
+                <span className="block font-bold text-ink">{order.shippingAddress.fullName}</span>
                 {formatAddress(order.shippingAddress)}
               </span>
             </p>
-            <p className="flex items-start gap-2 text-slate-600">
-              <Wallet size={15} aria-hidden="true" className="mt-0.5 flex-shrink-0 text-[#d6008a]" />
+            <p className="flex items-start gap-2 text-ink-soft">
+              <Wallet size={15} aria-hidden="true" className="mt-0.5 flex-shrink-0 text-brand-600" />
               <span>
-                <span className="block font-bold text-[#1e1a3a]">Payment</span>
+                <span className="block font-bold text-ink">Payment</span>
                 {paymentMethodSummary(order, formatPaise)} ·{" "}
                 {order.paymentMethod === "cod" ? `${formatPrice(pricing.total)} on delivery` : order.paymentStatus === "paid" ? "Paid" : "Awaiting payment"}
               </span>
@@ -127,13 +127,13 @@ const OrderSuccessPage = () => {
         <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
           <Link
             to={FRONTEND_ROUTES.SHOP}
-            className={`inline-flex h-12 items-center justify-center rounded-full px-7 text-[15px] font-bold text-white ${BRAND_GRADIENT} shadow-[0_6px_18px_rgba(124,58,237,0.28)] hover:brightness-110 transition-all ${FOCUS_RING}`}
+            className={`inline-flex h-13 items-center justify-center rounded-btn px-7 text-base font-semibold text-white ${BRAND_GRADIENT} shadow-glow hover:opacity-95 hover:shadow-glow-iris transition-all ${FOCUS_RING}`}
           >
             Continue Shopping
           </Link>
           <Link
             to={orderDetailPath(order._id)}
-            className={`inline-flex h-12 items-center justify-center rounded-full border border-[#d6008a] bg-white px-7 text-[15px] font-bold text-[#d6008a] hover:bg-[#fff5fa] hover:text-[#9d0063] transition-colors ${FOCUS_RING}`}
+            className={`inline-flex h-13 items-center justify-center rounded-btn border border-line bg-white px-7 text-base font-semibold text-ink hover:border-brand-200 hover:bg-cream transition-colors ${FOCUS_RING}`}
           >
             View Order
           </Link>

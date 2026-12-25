@@ -28,7 +28,7 @@ const ReferralPage = () => {
   if (!isLoggedIn && isLoading) {
     return (
       <div role="status" className={`flex min-h-screen items-center justify-center ${PAGE_BACKGROUND}`}>
-        <Loader2 size={32} className="animate-spin text-[#d6008a]" aria-hidden="true" />
+        <Loader2 size={32} className="animate-spin text-brand-600" aria-hidden="true" />
         <span className="sr-only">Loading…</span>
       </div>
     );

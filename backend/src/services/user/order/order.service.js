@@ -184,6 +184,7 @@ class OrderService {
             image: item.image,
             size: item.size,
             pieces: item.pieces,
+            contents: item.contents,
             price: item.price,
             mrp: item.mrp,
             quantity: item.quantity,

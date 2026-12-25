@@ -1,73 +1,83 @@
 import { Link, useLocation } from "react-router-dom";
-import { LayoutDashboard, Gauge, Users, Package, ShoppingBag, BarChart2, PlusCircle, RotateCcw, Network, Tags, Coins, HandCoins, RefreshCcwDot, ScrollText, Settings } from "lucide-react";
+import { X } from "lucide-react";
 import { FRONTEND_ROUTES } from "../../../constants/frontendRoutes";
 import { useGetAdminOrderStats } from "../../../hooks/Admin/OrderHooks";
 import { useGetTestResetStatus } from "../../../hooks/Admin/SystemHooks";
+import { NAV_GROUPS, activeNavItem } from "./adminNav";
 
-const NAV_ITEMS = [
-  { label: "Dashboard", icon: LayoutDashboard, path: FRONTEND_ROUTES.ADMIN_DASHBOARD },
-  { label: "Insights", icon: Gauge, path: FRONTEND_ROUTES.ADMIN_INSIGHTS },
-  { label: "User Management", icon: Users, path: FRONTEND_ROUTES.ADMIN_USERS },
-  { label: "Products", icon: Package, path: FRONTEND_ROUTES.ADMIN_PRODUCTS },
-  { label: "Add Products", icon: PlusCircle, path: FRONTEND_ROUTES.ADMIN_ADD_PRODUCTS },
-  { label: "Orders", icon: ShoppingBag, path: FRONTEND_ROUTES.ADMIN_ORDERS, badge: "pendingReturns" },
-  { label: "Returns", icon: RotateCcw, path: FRONTEND_ROUTES.ADMIN_RETURNS },
-  { label: "Sales Reports", icon: BarChart2, path: FRONTEND_ROUTES.ADMIN_SALES_REPORTS },
-  { label: "Network", icon: Network, path: FRONTEND_ROUTES.ADMIN_NETWORK },
-  { label: "Roles & Tags", icon: Tags, path: FRONTEND_ROUTES.ADMIN_NETWORK_SETTINGS },
-  { label: "Level Bonus", icon: Coins, path: FRONTEND_ROUTES.ADMIN_LEVEL_BONUS },
-  { label: "Bonus Payouts", icon: HandCoins, path: FRONTEND_ROUTES.ADMIN_BONUS_PAYOUTS },
-  { label: "Audit log", icon: ScrollText, path: FRONTEND_ROUTES.ADMIN_AUDIT_LOG },
-  { label: "Settings", icon: Settings, path: FRONTEND_ROUTES.ADMIN_SETTINGS },
-  // Only listed when the API allows it (ALLOW_TEST_RESET=true)
-  { label: "Test reset", icon: RefreshCcwDot, path: FRONTEND_ROUTES.ADMIN_TEST_RESET, onlyWhen: "testReset" },
-];
-
-const AdminSidebar = ({ isSidebarOpen }) => {
-  const location = useLocation();
-  // Pending return requests, shown as a badge on Orders
+// Fixed column from lg up (can be collapsed); a drawer over the page below that
+const AdminSidebar = ({ isOpen, isCollapsed, onClose }) => {
+  const { pathname } = useLocation();
+  const activePath = activeNavItem(pathname)?.path;
+  // Pending return requests, shown as a badge on Returns
   const { data: statsData } = useGetAdminOrderStats();
   const badges = { pendingReturns: statsData?.data?.pendingReturns || 0 };
   const { data: resetData } = useGetTestResetStatus();
   const visible = { testReset: Boolean(resetData?.data?.enabled) };
 
   return (
-    <aside className={`bg-slate-900 text-slate-300 w-64 flex-shrink-0 flex flex-col transition-all duration-300 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full absolute h-full z-20'}`}>
-      <div className="h-16 flex items-center px-6 border-b border-slate-800">
-        <Link to={FRONTEND_ROUTES.ADMIN_DASHBOARD} className="flex items-center gap-2 no-underline">
-          <img src="/logo.webp" alt="Care N Safe" className="h-6 object-contain brightness-0 invert" />
-          <span className="text-white font-bold text-[14px]">Admin Portal</span>
-        </Link>
-      </div>
+    <>
+      {isOpen && <div aria-hidden="true" onClick={onClose} className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden" />}
+      <aside
+        aria-label="Admin menu"
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-shrink-0 flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:z-20 lg:h-screen lg:translate-x-0 lg:visible ${
+          isOpen ? "translate-x-0" : "invisible -translate-x-full"
+        } ${isCollapsed ? "lg:hidden" : ""}`}
+      >
+        <div className="flex h-16 flex-shrink-0 items-center justify-between px-5">
+          <Link to={FRONTEND_ROUTES.ADMIN_DASHBOARD} className="flex items-center gap-2.5 no-underline">
+            <img src="/logo.webp" alt="Care N Safe" className="h-8 object-contain" />
+            <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[11px] font-bold text-indigo-600">Admin</span>
+          </Link>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close menu"
+            className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 lg:hidden"
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
 
-      <nav className="flex-1 py-6 px-4 flex flex-col gap-1.5">
-        {NAV_ITEMS.filter((item) => !item.onlyWhen || visible[item.onlyWhen]).map(({ label, icon: Icon, path, badge }) => {
-          const isActive = location.pathname.startsWith(path);
-          return (
-            <Link
-              key={label}
-              to={path}
-              className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-[13px] font-semibold no-underline transition-colors
-                ${isActive
-                  ? 'bg-indigo-600 text-white'
-                  : 'hover:bg-slate-800 hover:text-white'
-                }`}
-            >
-              <Icon size={16} className={isActive ? 'text-indigo-200' : 'text-slate-400'} />
-              {label}
-              {badge && badges[badge] > 0 && (
-                <span
-                  className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-amber-400 px-1.5 text-[11px] font-bold text-slate-900"
-                  aria-label={`${badges[badge]} pending return requests`}
-                >
-                  {badges[badge]}
-                </span>
-              )}
-            </Link>
-          );
-        })}
-      </nav>
-    </aside>
+        <nav className="flex-1 overflow-y-auto px-3 pb-6">
+          {NAV_GROUPS.map((group) => (
+            <div key={group.label} className="mt-4">
+              <p className="px-3 pb-1.5 text-[12px] font-semibold text-slate-400">{group.label}</p>
+              <ul className="flex flex-col gap-0.5">
+                {group.items
+                  .filter((item) => !item.onlyWhen || visible[item.onlyWhen])
+                  .map(({ label, icon: Icon, path, badge }) => {
+                    const isActive = path === activePath;
+                    return (
+                      <li key={path}>
+                        <Link
+                          to={path}
+                          onClick={onClose}
+                          aria-current={isActive ? "page" : undefined}
+                          className={`flex h-10 items-center gap-3 rounded-xl px-3 text-[14px] no-underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                            isActive ? "bg-indigo-50 font-semibold text-indigo-700" : "font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                          }`}
+                        >
+                          <Icon size={18} aria-hidden="true" className={isActive ? "text-indigo-600" : "text-slate-400"} />
+                          {label}
+                          {badge && badges[badge] > 0 && (
+                            <span
+                              className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-amber-100 px-1.5 text-[12px] font-bold text-amber-800"
+                              aria-label={`${badges[badge]} pending return requests`}
+                            >
+                              {badges[badge]}
+                            </span>
+                          )}
+                        </Link>
+                      </li>
+                    );
+                  })}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </aside>
+    </>
   );
 };
 

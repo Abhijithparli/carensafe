@@ -24,8 +24,7 @@ const SimilarProducts = ({ productId }) => {
         <SectionHeading
           id={headingId}
           eyebrow="More to Explore"
-          before="You May Also"
-          accent="Like"
+          title="You may also like"
           description="Other packs women pick alongside this one."
         />
         {isError ? (

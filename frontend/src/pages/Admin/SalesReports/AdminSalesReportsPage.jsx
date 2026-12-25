@@ -72,11 +72,11 @@ const AdminSalesReportsPage = () => {
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
+    <div className="mx-auto max-w-7xl p-4 sm:p-6">
       {/* Header */}
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-800">Sales Report</h1>
+          <h1 className="text-[24px] font-bold leading-tight tracking-tight text-slate-900">Sales Report</h1>
           <p className="mt-1 text-[14px] text-slate-500">
             Delivered and partially returned orders, dated by delivery.
             {report && <span className="font-semibold text-slate-700"> {formatRange(report.range)}</span>}

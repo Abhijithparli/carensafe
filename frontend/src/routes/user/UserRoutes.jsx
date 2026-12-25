@@ -36,6 +36,13 @@ const ProfileNetworkPage = lazy(() => import("../../pages/Profile/ProfileNetwork
 const ComingSoonPage = lazy(() => import("../../pages/ComingSoon/ComingSoonPage"));
 const AboutPage = lazy(() => import("../../pages/About/AboutPage"));
 const ContactPage = lazy(() => import("../../pages/Contact/ContactPage"));
+const MenstrualHealthPage = lazy(() => import("../../pages/Health/MenstrualHealthPage"));
+const HealthArticlePage = lazy(() => import("../../pages/Health/HealthArticlePage"));
+const DiscoverPage = lazy(() => import("../../pages/Discover/DiscoverPage"));
+const TrackOrderPage = lazy(() => import("../../pages/TrackOrder/TrackOrderPage"));
+const AffiliatePage = lazy(() => import("../../pages/Affiliate/AffiliatePage"));
+const PoliciesPage = lazy(() => import("../../pages/Policies/PoliciesPage"));
+const PolicyPage = lazy(() => import("../../pages/Policies/PolicyPage"));
 const ReferralPage = lazy(() => import("../../pages/Referral/ReferralPage"));
 const NotFoundPage = lazy(() => import("../../pages/NotFound/NotFoundPage"));
 
@@ -79,6 +86,12 @@ const UserRoutes = () => {
                 <Route path={FRONTEND_ROUTES.PRODUCT_DETAIL} element={<ProductDetailPage />} />
                 <Route path={FRONTEND_ROUTES.ABOUT} element={<AboutPage />} />
                 <Route path={FRONTEND_ROUTES.CONTACT} element={<ContactPage />} />
+                <Route path={FRONTEND_ROUTES.MENSTRUAL_HEALTH} element={<MenstrualHealthPage />} />
+                <Route path={FRONTEND_ROUTES.HEALTH_ARTICLE} element={<HealthArticlePage />} />
+                <Route path={FRONTEND_ROUTES.DISCOVER} element={<DiscoverPage />} />
+                <Route path={FRONTEND_ROUTES.AFFILIATE} element={<AffiliatePage />} />
+                <Route path={FRONTEND_ROUTES.POLICIES} element={<PoliciesPage />} />
+                <Route path={FRONTEND_ROUTES.POLICY} element={<PolicyPage />} />
                 {/* Guests have a cart in the browser (utils/guestCart.js); checkout needs an account */}
                 <Route path={FRONTEND_ROUTES.CART} element={<CartPage />} />
                 {/* Affiliate links: remembers the code (logged-in visitors are told they already have an account) */}
@@ -95,6 +108,7 @@ const UserRoutes = () => {
                     <Route path={FRONTEND_ROUTES.CHECKOUT} element={<CheckoutPage />} />
                     <Route path={FRONTEND_ROUTES.ORDER_SUCCESS} element={<OrderSuccessPage />} />
                     <Route path={FRONTEND_ROUTES.ORDER_DETAIL} element={<OrderDetailPage />} />
+                    <Route path={FRONTEND_ROUTES.TRACK_ORDER} element={<TrackOrderPage />} />
                     <Route path={FRONTEND_ROUTES.REWARDS} element={<ComingSoonPage />} />
 
                     {/* Profile area: shared sidebar / tab layout, each tab its own lazy chunk */}

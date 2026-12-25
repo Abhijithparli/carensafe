@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, CalendarDays, ChevronRight, Heart, Mail, MapPin, Package, Phone, Plus, ShoppingBag, Store, Wallet } from "lucide-react";
+import { ArrowRight, CalendarDays, Heart, Mail, MapPin, Package, Phone, Plus, ShoppingBag, Store, Wallet } from "lucide-react";
 import UserAvatar from "../../components/common/UserAvatar";
 import Panel from "../../components/Profile/Panel";
 import PanelSkeleton from "../../components/Profile/PanelSkeleton";
@@ -7,7 +7,6 @@ import AddressCard from "../../components/Profile/AddressCard";
 import OrderThumb from "../../components/Order/OrderThumb";
 import { OrderStatusPill } from "../../components/Order/OrderPills";
 import SectionError from "../../components/Home/SectionError";
-import { INFO_LINKS } from "../../components/Layout/HeaderParts/navConfig";
 import { useGetProfile } from "../../hooks/Profile/ProfileHooks";
 import { useGetMyOrders } from "../../hooks/Order/OrderHooks";
 import { useGetAddresses } from "../../hooks/Address/AddressHooks";
@@ -21,7 +20,7 @@ import { formatDate, formatMonthYear } from "../../utils/date";
 import { formatPaise } from "../../utils/wallet";
 import { usePageTitle } from "../../hooks/common/usePageTitle";
 
-const PANEL_LINK = `inline-flex min-h-10 items-center gap-1 rounded-full px-2 text-[13px] font-bold text-[#d6008a] hover:text-[#9d0063] ${FOCUS_RING}`;
+const PANEL_LINK = `inline-flex min-h-10 items-center gap-1 rounded-btn px-2 text-[13px] font-semibold text-brand-600 hover:text-brand-700 ${FOCUS_RING}`;
 
 const QUICK_LINKS = [
   { label: "Shop", icon: Store, to: FRONTEND_ROUTES.SHOP },
@@ -32,13 +31,13 @@ const QUICK_LINKS = [
 const StatTile = ({ icon: Icon, label, value, to }) => (
   <Link
     to={to}
-    className={`flex flex-col gap-2 rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_4px_18px_-12px_rgba(59,42,138,0.18)] hover:-translate-y-1 hover:shadow-[0_8px_24px_rgba(59,42,138,0.10)] transition-all duration-200 ${FOCUS_RING}`}
+    className={`flex flex-col gap-2 rounded-card border border-line bg-white p-4 shadow-card hover:-translate-y-1 hover:shadow-card transition-all duration-200 ${FOCUS_RING}`}
   >
-    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#fff5fa] text-[#d6008a]">
+    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-600">
       <Icon size={19} aria-hidden="true" />
     </span>
-    <span className="text-[22px] font-extrabold leading-none text-[#1e1a3a]">{value}</span>
-    <span className="text-[12.5px] font-semibold text-slate-500">{label}</span>
+    <span className="text-[22px] font-bold leading-none text-ink">{value}</span>
+    <span className="text-[12.5px] font-semibold text-ink-soft">{label}</span>
   </Link>
 );
 
@@ -47,7 +46,7 @@ const WelcomeCard = ({ profile }) => (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
       <UserAvatar user={profile} className="h-20 w-20 text-[26px] ring-4 ring-white/30" />
       <div className="min-w-0">
-        <h1 className="text-[24px] font-extrabold leading-tight sm:text-[28px]">Hello, {profile.firstName}</h1>
+        <h1 className="text-[24px] font-display font-medium leading-tight sm:text-[28px]">Hello, {profile.firstName}</h1>
         <ul className="mt-2 flex flex-col gap-1 text-[13px] text-white/85">
           <li className="flex min-w-0 items-center gap-2">
             <Mail size={14} aria-hidden="true" className="flex-shrink-0" />
@@ -77,7 +76,7 @@ const LatestOrder = ({ order }) => {
   if (!order) {
     return (
       <div className="flex flex-col items-start gap-2">
-        <p className="text-[13.5px] text-slate-500">You haven&apos;t placed an order yet.</p>
+        <p className="text-[13.5px] text-ink-soft">You haven&apos;t placed an order yet.</p>
         <Link to={FRONTEND_ROUTES.SHOP} className={PANEL_LINK}>
           Start shopping <ArrowRight size={14} aria-hidden="true" />
         </Link>
@@ -90,20 +89,20 @@ const LatestOrder = ({ order }) => {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <Link to={orderDetailPath(order._id)} className={`break-all rounded text-[14px] font-extrabold text-[#1e1a3a] hover:text-[#d6008a] ${FOCUS_RING}`}>
+          <Link to={orderDetailPath(order._id)} className={`break-all rounded text-[14px] font-bold text-ink hover:text-brand-600 ${FOCUS_RING}`}>
             Order #{order.orderNumber}
           </Link>
-          <p className="text-[12.5px] text-slate-500">{formatDate(order.createdAt)}</p>
+          <p className="text-[12.5px] text-ink-soft">{formatDate(order.createdAt)}</p>
         </div>
         <OrderStatusPill status={order.orderStatus} />
       </div>
       <div className="flex items-center gap-3">
         <OrderThumb image={first.image} />
         <div className="min-w-0 flex-1">
-          <p className="line-clamp-2 text-[13.5px] font-semibold text-[#1e1a3a]">{first.name}</p>
-          {rest.length > 0 && <p className="text-[12.5px] font-semibold text-slate-500">+{rest.length} more</p>}
+          <p className="line-clamp-2 text-[13.5px] font-semibold text-ink">{first.name}</p>
+          {rest.length > 0 && <p className="text-[12.5px] font-semibold text-ink-soft">+{rest.length} more</p>}
         </div>
-        <p className="flex-shrink-0 text-[16px] font-extrabold text-[#1e1a3a]">{formatPrice(order.pricing.total)}</p>
+        <p className="flex-shrink-0 text-[16px] font-bold text-ink">{formatPrice(order.pricing.total)}</p>
       </div>
     </div>
   );
@@ -127,10 +126,10 @@ const ProfileDashboardPage = () => {
   if (isLoading) {
     return (
       <div className="flex flex-col gap-4">
-        <div className="h-40 animate-pulse rounded-3xl bg-slate-100" />
+        <div className="h-40 animate-pulse rounded-3xl bg-lavender" />
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className="h-28 animate-pulse rounded-2xl bg-slate-100" />
+            <div key={i} className="h-28 animate-pulse rounded-2xl bg-lavender" />
           ))}
         </div>
         <PanelSkeleton lines={3} />
@@ -163,7 +162,7 @@ const ProfileDashboardPage = () => {
             )
           }
         >
-          {isLoadingOrders ? <div className="h-24 animate-pulse rounded-xl bg-slate-100" /> : <LatestOrder order={latestOrder} />}
+          {isLoadingOrders ? <div className="h-24 animate-pulse rounded-xl bg-lavender" /> : <LatestOrder order={latestOrder} />}
         </Panel>
 
         <Panel
@@ -176,12 +175,12 @@ const ProfileDashboardPage = () => {
             )
           }
         >
-          {isLoadingAddresses && <div className="h-24 animate-pulse rounded-xl bg-slate-100" />}
+          {isLoadingAddresses && <div className="h-24 animate-pulse rounded-xl bg-lavender" />}
           {!isLoadingAddresses && defaultAddress && <AddressCard address={defaultAddress} compact />}
           {!isLoadingAddresses && !defaultAddress && (
             <div className="flex flex-col items-start gap-2">
-              <p className="flex items-center gap-2 text-[13.5px] text-slate-500">
-                <MapPin size={15} aria-hidden="true" className="text-pink-300" />
+              <p className="flex items-center gap-2 text-[13.5px] text-ink-soft">
+                <MapPin size={15} aria-hidden="true" className="text-brand-300" />
                 No saved address yet.
               </p>
               <Link to={FRONTEND_ROUTES.PROFILE_ADDRESSES} className={PANEL_LINK}>
@@ -198,33 +197,15 @@ const ProfileDashboardPage = () => {
             <li key={label}>
               <Link
                 to={to}
-                className={`flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-slate-100 bg-[#fff5fa]/60 text-[13px] font-bold text-[#1e1a3a] hover:border-pink-200 hover:text-[#d6008a] transition-colors ${FOCUS_RING}`}
+                className={`flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-line bg-brand-50/60 text-[13px] font-bold text-ink hover:border-brand-200 hover:text-brand-600 transition-colors ${FOCUS_RING}`}
               >
-                <Icon size={20} aria-hidden="true" className="text-[#d6008a]" />
+                <Icon size={20} aria-hidden="true" className="text-brand-600" />
                 {label}
               </Link>
             </li>
           ))}
         </ul>
       </Panel>
-
-      {/* Phones: the footer is hidden, so its info / help links live here (and in the menu drawer) */}
-      <nav aria-label="Info" className="md:hidden">
-        <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-100 bg-white">
-          {INFO_LINKS.map(({ label, icon: Icon, to }) => (
-            <li key={label}>
-              <Link
-                to={to}
-                className={`flex min-h-12 items-center gap-3 px-4 text-[14px] font-semibold text-slate-600 hover:bg-[#fff5fa] hover:text-[#d6008a] transition-colors ${FOCUS_RING}`}
-              >
-                <Icon size={17} aria-hidden="true" className="text-[#7c3aed]" />
-                <span className="flex-1">{label}</span>
-                <ChevronRight size={16} aria-hidden="true" className="text-slate-300" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
     </div>
   );
 };

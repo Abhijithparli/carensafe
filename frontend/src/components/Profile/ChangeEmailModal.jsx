@@ -23,9 +23,9 @@ const otpSchema = z.object({
 });
 
 const INPUT =
-  "h-11 w-full rounded-xl border bg-white px-3.5 text-[14px] text-slate-800 placeholder:text-slate-300 outline-none transition-colors focus:border-[#d6008a] focus:shadow-[0_0_0_3px_rgba(214,0,138,0.12)]";
-const SUBMIT = `inline-flex h-11 w-full items-center justify-center gap-2 rounded-full text-[14.5px] font-bold text-white ${BRAND_GRADIENT} hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60 transition-all ${FOCUS_RING}`;
-const LINK_BUTTON = `inline-flex min-h-10 items-center rounded-full px-2 text-[13px] font-bold text-[#d6008a] hover:text-[#9d0063] disabled:cursor-not-allowed disabled:text-slate-400 ${FOCUS_RING}`;
+  "h-11 w-full rounded-xl border bg-white px-3.5 text-[14px] text-ink placeholder:text-slate-300 outline-none transition-colors focus:border-brand-500 focus:shadow-[0_0_0_3px_rgba(233,79,155,0.12)]";
+const SUBMIT = `inline-flex h-11 w-full items-center justify-center gap-2 rounded-btn text-sm font-semibold text-white ${BRAND_GRADIENT} hover:opacity-95 hover:shadow-glow-iris disabled:cursor-not-allowed disabled:opacity-60 transition-all ${FOCUS_RING}`;
+const LINK_BUTTON = `inline-flex min-h-10 items-center rounded-btn px-2 text-[13px] font-semibold text-brand-600 hover:text-brand-700 disabled:cursor-not-allowed disabled:text-ink-faint ${FOCUS_RING}`;
 
 const FieldError = ({ message }) =>
   message ? (
@@ -83,12 +83,12 @@ const EmailChangeFlow = ({ currentEmail, onDone }) => {
   if (!pendingEmail) {
     return (
       <form onSubmit={emailForm.handleSubmit(({ newEmail, password: currentPassword }) => sendCode(newEmail, currentPassword))} noValidate className="flex flex-col gap-4">
-        <p className="text-[13px] text-slate-500">
-          Current email: <span className="font-semibold text-[#1e1a3a]">{currentEmail}</span>
+        <p className="text-[13px] text-ink-soft">
+          Current email: <span className="font-semibold text-ink">{currentEmail}</span>
         </p>
         <ApiError error={request.error} fallback="Couldn't send the code. Please try again." />
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-email`} className="text-[12px] font-bold uppercase tracking-wide text-slate-500">
+          <label htmlFor={`${id}-email`} className="text-[12px] font-bold uppercase tracking-wide text-ink-soft">
             New email address
           </label>
           <input
@@ -96,13 +96,13 @@ const EmailChangeFlow = ({ currentEmail, onDone }) => {
             type="email"
             autoComplete="email"
             placeholder="you@email.com"
-            className={`${INPUT} ${emailForm.formState.errors.newEmail ? "border-rose-400" : "border-slate-200"}`}
+            className={`${INPUT} ${emailForm.formState.errors.newEmail ? "border-rose-400" : "border-line"}`}
             {...emailForm.register("newEmail")}
           />
           <FieldError message={emailForm.formState.errors.newEmail?.message} />
         </div>
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-password`} className="text-[12px] font-bold uppercase tracking-wide text-slate-500">
+          <label htmlFor={`${id}-password`} className="text-[12px] font-bold uppercase tracking-wide text-ink-soft">
             Current password
           </label>
           <input
@@ -110,7 +110,7 @@ const EmailChangeFlow = ({ currentEmail, onDone }) => {
             type="password"
             autoComplete="current-password"
             placeholder="Your password"
-            className={`${INPUT} ${emailForm.formState.errors.password ? "border-rose-400" : "border-slate-200"}`}
+            className={`${INPUT} ${emailForm.formState.errors.password ? "border-rose-400" : "border-line"}`}
             {...emailForm.register("password")}
           />
           <FieldError message={emailForm.formState.errors.password?.message} />
@@ -125,12 +125,12 @@ const EmailChangeFlow = ({ currentEmail, onDone }) => {
 
   return (
     <form onSubmit={otpForm.handleSubmit(onVerify)} noValidate className="flex flex-col gap-4">
-      <p className="text-[13px] text-slate-500">
-        We sent a 6-digit code to <span className="font-semibold text-[#1e1a3a]">{pendingEmail}</span>. It expires in 5 minutes.
+      <p className="text-[13px] text-ink-soft">
+        We sent a 6-digit code to <span className="font-semibold text-ink">{pendingEmail}</span>. It expires in 5 minutes.
       </p>
       <ApiError error={verify.error || request.error} fallback="Couldn't verify the code. Please try again." />
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${id}-otp`} className="text-[12px] font-bold uppercase tracking-wide text-slate-500">
+        <label htmlFor={`${id}-otp`} className="text-[12px] font-bold uppercase tracking-wide text-ink-soft">
           Verification code
         </label>
         <input
@@ -139,7 +139,7 @@ const EmailChangeFlow = ({ currentEmail, onDone }) => {
           autoComplete="one-time-code"
           maxLength={6}
           placeholder="••••••"
-          className={`${INPUT} text-center text-[20px] font-bold tracking-[0.5em] ${otpForm.formState.errors.otp ? "border-rose-400" : "border-slate-200"}`}
+          className={`${INPUT} text-center text-[20px] font-bold tracking-[0.5em] ${otpForm.formState.errors.otp ? "border-rose-400" : "border-line"}`}
           {...otpForm.register("otp")}
         />
         <FieldError message={otpForm.formState.errors.otp?.message} />
@@ -148,7 +148,7 @@ const EmailChangeFlow = ({ currentEmail, onDone }) => {
         {verify.isPending && <Loader2 size={17} aria-hidden="true" className="animate-spin" />}
         Verify & Update Email
       </button>
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-slate-500">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-ink-soft">
         <button
           type="button"
           onClick={() => {

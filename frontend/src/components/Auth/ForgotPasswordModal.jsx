@@ -42,9 +42,9 @@ const TITLES = {
 };
 
 const INPUT =
-  "h-11 w-full rounded-xl border bg-white px-3.5 text-[14px] text-slate-800 placeholder:text-slate-300 outline-none transition-colors focus:border-[#d6008a] focus:shadow-[0_0_0_3px_rgba(214,0,138,0.12)]";
-const SUBMIT = `inline-flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-bold text-white ${BRAND_GRADIENT} shadow-[0_6px_18px_rgba(124,58,237,0.28)] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60 transition-all ${FOCUS_RING}`;
-const LINK_BUTTON = `inline-flex min-h-10 items-center rounded-full px-2 text-[13px] font-bold text-[#d6008a] hover:text-[#9d0063] disabled:cursor-not-allowed disabled:text-slate-400 ${FOCUS_RING}`;
+  "h-12 w-full rounded-2xl border bg-white px-4 text-base text-ink placeholder:text-ink-faint outline-none transition-colors focus:border-brand-500 focus:ring-3 focus:ring-brand-500/12 md:text-sm";
+const SUBMIT = `inline-flex h-13 w-full items-center justify-center gap-2 rounded-btn text-base font-semibold text-white ${BRAND_GRADIENT} shadow-glow hover:opacity-95 hover:shadow-glow-iris disabled:cursor-not-allowed disabled:opacity-60 transition-all ${FOCUS_RING}`;
+const LINK_BUTTON = `inline-flex min-h-10 items-center rounded-btn px-2 text-[13px] font-semibold text-brand-600 hover:text-brand-700 disabled:cursor-not-allowed disabled:text-ink-faint ${FOCUS_RING}`;
 
 const FieldError = ({ message }) =>
   message ? (
@@ -65,7 +65,7 @@ const PasswordField = ({ id, label, error, registration, autoComplete }) => {
   const [visible, setVisible] = useState(false);
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[12px] font-bold uppercase tracking-wide text-slate-500">
+      <label htmlFor={id} className="text-[12px] font-bold uppercase tracking-wide text-ink-soft">
         {label}
       </label>
       <div className="relative">
@@ -73,14 +73,14 @@ const PasswordField = ({ id, label, error, registration, autoComplete }) => {
           id={id}
           type={visible ? "text" : "password"}
           autoComplete={autoComplete}
-          className={`${INPUT} pr-12 ${error ? "border-rose-400" : "border-slate-200"}`}
+          className={`${INPUT} pr-12 ${error ? "border-rose-400" : "border-line"}`}
           {...registration}
         />
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? "Hide password" : "Show password"}
-          className={`absolute right-1 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:text-slate-600 ${FOCUS_RING}`}
+          className={`absolute right-1 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-ink-faint hover:text-ink-soft ${FOCUS_RING}`}
         >
           {visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
         </button>
@@ -159,7 +159,7 @@ const ForgotPasswordFlow = ({ initialEmail, step, onStepChange, onDone }) => {
       <form onSubmit={emailForm.handleSubmit(({ email: address }) => sendCode(address.toLowerCase()))} noValidate className="flex flex-col gap-4">
         <ApiError error={requestCode.error} fallback="Couldn't send the code. Please try again." />
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-email`} className="text-[12px] font-bold uppercase tracking-wide text-slate-500">
+          <label htmlFor={`${id}-email`} className="text-[12px] font-bold uppercase tracking-wide text-ink-soft">
             Email address
           </label>
           <input
@@ -167,7 +167,7 @@ const ForgotPasswordFlow = ({ initialEmail, step, onStepChange, onDone }) => {
             type="email"
             autoComplete="email"
             placeholder="priya@email.com"
-            className={`${INPUT} ${emailForm.formState.errors.email ? "border-rose-400" : "border-slate-200"}`}
+            className={`${INPUT} ${emailForm.formState.errors.email ? "border-rose-400" : "border-line"}`}
             {...emailForm.register("email")}
           />
           <FieldError message={emailForm.formState.errors.email?.message} />
@@ -184,11 +184,11 @@ const ForgotPasswordFlow = ({ initialEmail, step, onStepChange, onDone }) => {
     return (
       <form onSubmit={handleVerify} noValidate className="flex flex-col gap-5">
         <div className="flex flex-col items-center gap-2 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#fff5fa] text-[#d6008a]">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-600">
             <MailCheck size={24} aria-hidden="true" />
           </span>
-          <p className="text-[13px] text-slate-500">
-            If an account exists for <span className="font-semibold text-[#1e1a3a]">{email}</span>, a code is on its way. It expires
+          <p className="text-[13px] text-ink-soft">
+            If an account exists for <span className="font-semibold text-ink">{email}</span>, a code is on its way. It expires
             in 5 minutes.
           </p>
         </div>
@@ -201,7 +201,7 @@ const ForgotPasswordFlow = ({ initialEmail, step, onStepChange, onDone }) => {
           {verifyCode.isPending && <Loader2 size={18} aria-hidden="true" className="animate-spin" />}
           Verify Code
         </button>
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-slate-500">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-ink-soft">
           <button type="button" onClick={() => onStepChange("email")} className={LINK_BUTTON}>
             Change email
           </button>
@@ -235,7 +235,7 @@ const ForgotPasswordFlow = ({ initialEmail, step, onStepChange, onDone }) => {
         error={errors.confirmPassword}
         registration={passwordForm.register("confirmPassword")}
       />
-      <p className="text-[12px] text-slate-400">At least 8 characters with an uppercase and lowercase letter, a number and a special character.</p>
+      <p className="text-[12px] text-ink-faint">At least 8 characters with an uppercase and lowercase letter, a number and a special character.</p>
       {savePassword.isError && (
         <button type="button" onClick={() => onStepChange("email")} className={`${LINK_BUTTON} self-start`}>
           Start again

@@ -10,6 +10,7 @@ import { adminOrderDetailPath } from "../../../constants/frontendRoutes";
 import { ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS, formatDateTime } from "../../../utils/order";
 import { formatPrice } from "../../../utils/product";
 import { usePageTitle } from "../../../hooks/common/usePageTitle";
+import { PageHeader } from "../../../components/Admin/adminUi";
 
 const PAGE_SIZE = 10;
 const EMPTY_FILTERS = { orderStatus: "", paymentStatus: "", from: "", to: "", hasReturnRequest: false };
@@ -52,8 +53,8 @@ const AdminOrdersPage = () => {
   const hasFilters = debouncedSearch || Object.entries(filters).some(([, value]) => value);
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
-      <h1 className="mb-6 text-2xl font-bold tracking-tight text-slate-800">Orders</h1>
+    <div className="mx-auto max-w-7xl p-4 sm:p-6">
+      <PageHeader title="Orders" description="Track, ship and update customer orders." />
 
       <OrderStatCards stats={statsResponse?.data} isLoading={isLoadingStats} />
 
@@ -143,7 +144,7 @@ const AdminOrdersPage = () => {
       <div className={`${ADMIN_CARD} mt-4 overflow-hidden`}>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[860px] text-left text-sm text-slate-600">
-            <thead className="border-b border-slate-100 bg-slate-50/80 text-[12px] font-bold uppercase tracking-wider text-slate-500">
+            <thead className="border-b border-slate-100 bg-slate-50/80 text-[13px] font-semibold text-slate-500">
               <tr>
                 <th className="px-6 py-4">Order</th>
                 <th className="px-6 py-4">Customer</th>

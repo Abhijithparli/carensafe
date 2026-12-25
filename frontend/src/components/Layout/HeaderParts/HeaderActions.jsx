@@ -1,19 +1,19 @@
 import { Link } from "react-router-dom";
-import { Search, X, Heart, ShoppingBag, Menu } from "lucide-react";
+import { CircleUser, Heart, Menu, Search, ShoppingBag } from "lucide-react";
 import UserMenu from "./UserMenu";
-import HeaderSearchBar from "./HeaderSearchBar";
 import { FRONTEND_ROUTES } from "../../../constants/frontendRoutes";
 import { useWishlistIds } from "../../../hooks/Wishlist/WishlistHooks";
 import { useCartCount } from "../../../hooks/Cart/CartHooks";
-import { BRAND_GRADIENT, FOCUS_RING } from "./navConfig";
+import { FOCUS_RING } from "./navConfig";
 
-const ICON_BUTTON = `relative items-center justify-center w-10 h-10 rounded-full text-slate-600 hover:text-[#d6008a] hover:bg-pink-50 transition-colors duration-200 ${FOCUS_RING}`;
+const ICON_BUTTON = `relative grid h-11 w-11 place-items-center rounded-btn text-[#665A69] transition-colors hover:text-brand-500 ${FOCUS_RING}`;
+const ICON = "h-[1.3rem] w-[1.3rem]";
 
 const itemCount = (count) => `${count} ${count === 1 ? "item" : "items"}`;
 
 const CountBadge = ({ count }) =>
   count > 0 ? (
-    <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#d6008a] text-white text-[10px] font-bold leading-[18px] text-center ring-2 ring-white">
+    <span className="absolute right-0.5 top-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-brand-500 text-white text-[10px] font-bold leading-[18px] text-center ring-2 ring-white">
       {count > 99 ? "99+" : count}
     </span>
   ) : null;
@@ -35,63 +35,52 @@ const HeaderActions = ({
 
   return (
     <div className="flex items-center gap-1">
-      <div className="mr-2">
-        <HeaderSearchBar />
-      </div>
-
       <button
         type="button"
         data-search-toggle
         onClick={onToggleSearch}
-        aria-label={isSearchOpen ? "Close search" : "Search products"}
-        title="Search"
+        aria-label="Search products"
         aria-expanded={isSearchOpen}
         aria-controls={searchId}
-        className={`inline-flex xl:hidden ${ICON_BUTTON}`}
+        className={`mr-1 hidden h-9 w-[118px] items-center gap-2 rounded-full border border-plum-800/10 px-3.5 text-[13px] text-ink-faint transition-colors hover:border-brand-200 hover:text-ink-soft lg:flex ${FOCUS_RING}`}
       >
-        {isSearchOpen ? <X size={19} strokeWidth={1.9} /> : <Search size={19} strokeWidth={1.9} />}
+        <Search aria-hidden="true" className="h-4 w-4 shrink-0" />
+        Search
       </button>
 
       <Link
         to={FRONTEND_ROUTES.WISHLIST}
         aria-label={wishlistCount ? `Wishlist, ${itemCount(wishlistCount)}` : "Wishlist"}
         title="Wishlist"
-        className={`hidden lg:inline-flex ${ICON_BUTTON}`}
+        className={ICON_BUTTON}
       >
-        <Heart size={19} strokeWidth={1.9} />
+        <Heart aria-hidden="true" className={ICON} />
         <CountBadge count={wishlistCount} />
       </Link>
+
+      <div className="hidden xl:block">
+        {isLoggedIn ? (
+          <UserMenu user={user} onLogout={onLogout} />
+        ) : (
+          <Link
+            to={FRONTEND_ROUTES.LOGIN}
+            className={`flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-plum-800/15 px-3.5 text-[13px] font-semibold text-[#514555] transition-colors hover:border-brand-300 hover:text-brand-600 ${FOCUS_RING}`}
+          >
+            <CircleUser aria-hidden="true" className="h-4 w-4 shrink-0" />
+            Sign In
+          </Link>
+        )}
+      </div>
 
       <Link
         to={FRONTEND_ROUTES.CART}
         aria-label={cartCount ? `Cart, ${itemCount(cartCount)}` : "Cart"}
         title="Cart"
-        className={`inline-flex ${ICON_BUTTON}`}
+        className={ICON_BUTTON}
       >
-        <ShoppingBag size={19} strokeWidth={1.9} />
+        <ShoppingBag aria-hidden="true" className={ICON} />
         <CountBadge count={cartCount} />
       </Link>
-
-      <div className="hidden lg:flex items-center gap-2 pl-3 ml-2 border-l border-slate-200">
-        {isLoggedIn ? (
-          <UserMenu user={user} onLogout={onLogout} />
-        ) : (
-          <>
-            <Link
-              to={FRONTEND_ROUTES.LOGIN}
-              className={`inline-flex items-center h-10 px-3 rounded-full text-[13.5px] font-semibold text-[#1e1a3a] hover:text-[#d6008a] transition-colors ${FOCUS_RING}`}
-            >
-              Login
-            </Link>
-            <Link
-              to={FRONTEND_ROUTES.SIGNUP}
-              className={`inline-flex items-center h-10 px-5 rounded-full text-[13.5px] font-bold text-white ${BRAND_GRADIENT} shadow-[0_4px_14px_rgba(214,0,138,0.25)] hover:opacity-90 hover:-translate-y-px transition-all duration-200 ${FOCUS_RING}`}
-            >
-              Sign Up
-            </Link>
-          </>
-        )}
-      </div>
 
       <button
         type="button"
@@ -100,9 +89,9 @@ const HeaderActions = ({
         title="Menu"
         aria-expanded={isDrawerOpen}
         aria-controls={drawerId}
-        className={`inline-flex lg:hidden ${ICON_BUTTON}`}
+        className={`xl:hidden ${ICON_BUTTON}`}
       >
-        <Menu size={21} strokeWidth={1.9} />
+        <Menu aria-hidden="true" className={ICON} />
       </button>
     </div>
   );

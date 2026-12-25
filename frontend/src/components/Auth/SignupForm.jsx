@@ -4,10 +4,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useUserSignUp } from "../../hooks/Auth/AuthHooks";
 import { Link, useLocation } from "react-router-dom";
-import { User, Mail, Phone, Lock, Tag, AlertCircle } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import OtpModal from "../Modal/OtpModal";
 import { getErrorMessage } from "../../utils/errorMessage";
 import { FRONTEND_ROUTES } from "../../constants/frontendRoutes";
+import AuthField from "./AuthField";
+import { BTN_GRADIENT, BTN_LG, CARD_SURFACE, INPUT_BASE } from "../../constants/customerTheme";
 import GoogleLoginButton from "./GoogleLoginButton";
 import { REFERRAL_CODE_PATTERN, clearReferral, getReferral, normalizeReferralCode } from "../../utils/referral";
 
@@ -45,37 +47,7 @@ const signupSchema = z
         path: ["confirmPassword"],
     });
 
-// ── Inline error ─────────────────────────────────────────────
-const FieldError = ({ message }) =>
-    message ? (
-        <p className="flex items-center gap-1 text-[10.5px] font-semibold text-rose-500 mt-1 pl-0.5">
-            <AlertCircle size={11} />
-            {message}
-        </p>
-    ) : null;
-
-// ── Reusable field ────────────────────────────────────────────
-const Field = ({ label, icon: Icon, error, children }) => (
-    <div className="flex flex-col gap-1">
-        <label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
-            {label}
-        </label>
-        <div
-            className={`flex items-center rounded-xl border bg-slate-50/80 transition-all duration-200
-        focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgba(214,0,138,0.12)]
-        ${error
-                    ? "border-rose-400 focus-within:border-rose-400 focus-within:shadow-[0_0_0_3px_rgba(244,63,94,0.12)]"
-                    : "border-slate-200 focus-within:border-[#d6008a]"
-                }`}
-        >
-            <span className={`pl-3 flex-shrink-0 transition-colors duration-200 ${error ? "text-rose-400" : "text-slate-400 group-focus-within:text-[#d6008a]"}`}>
-                <Icon size={14} />
-            </span>
-            {children}
-        </div>
-        <FieldError message={error?.message} />
-    </div>
-);
+const inputClass = (error) => `${INPUT_BASE} h-12 ${error ? "border-rose-400" : "border-line"}`;
 
 // ── Component ─────────────────────────────────────────────────
 const SignupForm = () => {
@@ -116,66 +88,52 @@ const SignupForm = () => {
         });
     };
 
-    const inputClass =
-        "min-w-0 flex-1 bg-transparent border-none outline-none py-3 px-3 text-base text-slate-800 placeholder:text-slate-300 placeholder:text-[13px] md:py-2.5 md:text-[13px] md:placeholder:text-xs"; // 16px, 48px tall on phones (no iOS zoom)
-
-    // Phones: no card (border / shadow), just the form with side padding; the card from md
     return (
-        <div className="w-full max-w-[420px] px-5 py-2 md:rounded-2xl md:bg-white md:p-8 md:shadow-[0_12px_40px_rgba(59,42,138,0.10),0_2px_8px_rgba(0,0,0,0.05)]">
-
-
-
-            {/* Heading */}
-            <div className="text-center mb-6">
-                <h2 className="text-[22px] font-extrabold text-[#2c265a] tracking-tight mb-1">
-                    Create Your Account
-                </h2>
-                <p className="text-[12px] text-slate-400">
-                    Join Care N Safe for a better period-care experience.
-                </p>
-            </div>
+        <div className={`${CARD_SURFACE} p-6`}>
+            <h2 className="font-display text-lg text-ink">New customer</h2>
+            <p className="mb-5 text-sm text-ink-soft">Create your Care N Safe account.</p>
 
             {/* API banners */}
             {isError && (
-                <div className="mb-4 px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-semibold text-center">
+                <div role="alert" className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-600">
                     {getErrorMessage(error, "Registration failed. Please try again.")}
                 </div>
             )}
 
-            <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3.5" noValidate>
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
 
-                <Field label="Full Name" icon={User} error={errors.fullName}>
-                    <input type="text" placeholder="Priya Sharma" className={inputClass} {...register("fullName")} />
-                </Field>
+                <AuthField id="signup-fullName" label="Full Name" error={errors.fullName}>
+                    <input id="signup-fullName" type="text" placeholder="Priya Sharma" className={inputClass(errors.fullName)} {...register("fullName")} />
+                </AuthField>
 
-                <Field label="Email Address" icon={Mail} error={errors.email}>
-                    <input type="email" placeholder="priya@email.com" className={inputClass} {...register("email")} />
-                </Field>
+                <AuthField id="signup-email" label="Email Address" error={errors.email}>
+                    <input id="signup-email" type="email" placeholder="priya@email.com" className={inputClass(errors.email)} {...register("email")} />
+                </AuthField>
 
-                <Field label="Phone Number" icon={Phone} error={errors.phone}>
-                    <input type="tel" placeholder="+91 98765 43210" className={inputClass} {...register("phone")} />
-                </Field>
+                <AuthField id="signup-phone" label="Phone Number" error={errors.phone}>
+                    <input id="signup-phone" type="tel" placeholder="+91 98765 43210" className={inputClass(errors.phone)} {...register("phone")} />
+                </AuthField>
 
-                <Field label="Password" icon={Lock} error={errors.password}>
-                    <input type="password" placeholder="Min 8 chars, 1 uppercase, 1 number" className={inputClass} {...register("password")} />
-                </Field>
+                <AuthField id="signup-password" label="Password" error={errors.password}>
+                    <input id="signup-password" type="password" placeholder="Min 8 chars, 1 uppercase, 1 number" className={inputClass(errors.password)} {...register("password")} />
+                </AuthField>
 
-                <Field label="Confirm Password" icon={Lock} error={errors.confirmPassword}>
-                    <input type="password" placeholder="Re-enter your password" className={inputClass} {...register("confirmPassword")} />
-                </Field>
+                <AuthField id="signup-confirmPassword" label="Confirm Password" error={errors.confirmPassword}>
+                    <input id="signup-confirmPassword" type="password" placeholder="Re-enter your password" className={inputClass(errors.confirmPassword)} {...register("confirmPassword")} />
+                </AuthField>
 
-                <Field label="Referral Code (optional)" icon={Tag} error={errors.referralCode}>
-                    <input
+                <AuthField id="signup-referralCode" label="Referral Code (optional)" error={errors.referralCode}>
+                    <input id="signup-referralCode"
                         type="text"
                         placeholder="e.g. 7KQ2M9XA or PRIYA2026"
                         autoCapitalize="characters"
                         autoComplete="off"
-                        className={`${inputClass} uppercase`}
+                        className={`${inputClass(errors.referralCode)} uppercase`}
                         {...register("referralCode")}
                     />
-                </Field>
+                </AuthField>
                 {savedReferral?.referrerFirstName && (
-                    <p className="-mt-2 pl-0.5 text-[11.5px] font-semibold text-[#7c3aed]">
+                    <p className="-mt-2 text-xs font-semibold text-iris-600">
                         Invited by {savedReferral.referrerFirstName}
                     </p>
                 )}
@@ -186,17 +144,12 @@ const SignupForm = () => {
                 <button
                     type="submit"
                     disabled={isPending}
-                    className="mt-1 w-full py-3 rounded-xl text-white text-[13.5px] font-bold tracking-wide
-            bg-gradient-to-r from-[#3b2a8a] via-[#7c3aed] to-[#d6008a]
-            shadow-[0_4px_16px_rgba(214,0,138,0.30)]
-            hover:opacity-90 hover:-translate-y-px hover:shadow-[0_6px_22px_rgba(214,0,138,0.40)]
-            active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed
-            transition-all duration-200 flex items-center justify-center gap-2"
+                    className={`${BTN_GRADIENT} ${BTN_LG} w-full`}
                 >
                     {isPending ? (
-                        <span className="w-[18px] h-[18px] border-[2.5px] border-white/30 border-t-white rounded-full animate-spin inline-block" />
+                        <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" />
                     ) : (
-                        "Create Account →"
+                        "Create Account"
                     )}
                 </button>
 
@@ -204,9 +157,9 @@ const SignupForm = () => {
                 <GoogleLoginButton />
 
                 {/* Login link */}
-                <p className="text-center text-xs text-slate-400 pt-1">
+                <p className="text-center text-sm text-ink-soft">
                     Already have an account?{" "}
-                    <Link to={FRONTEND_ROUTES.LOGIN} state={location.state} className="text-[#d6008a] font-bold hover:underline">
+                    <Link to={FRONTEND_ROUTES.LOGIN} state={location.state} className="font-semibold text-brand-600 hover:underline">
                         Login
                     </Link>
                 </p>

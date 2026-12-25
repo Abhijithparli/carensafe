@@ -9,7 +9,7 @@ const UPDATE_CHECK_MS = 60 * 60 * 1000;
 /**
  * Registers the service worker (production builds only; vite-plugin-pwa, registerType "prompt").
  * - First install: one "ready to work offline" toast.
- * - New deploy waiting: a small banner above the bottom tab bar; Refresh activates it and reloads, Later hides it
+ * - New deploy waiting: a small banner above the cart / checkout bar; Refresh activates it and reloads, Later hides it
  *   until the next load.
  */
 const PwaUpdatePrompt = () => {
@@ -31,12 +31,12 @@ const PwaUpdatePrompt = () => {
       role="status"
       className="fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[120] flex justify-center px-4 lg:bottom-6"
     >
-      <div className="flex w-full max-w-[420px] items-center gap-3 rounded-2xl border border-pink-100 bg-white px-4 py-3 shadow-[0_12px_32px_-12px_rgba(59,42,138,0.35)]">
-        <p className="flex-1 text-[14px] font-semibold text-[#1e1a3a]">New version available</p>
+      <div className="flex w-full max-w-[420px] items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-[0_12px_32px_-12px_rgba(36,21,37,0.35)]">
+        <p className="flex-1 text-[14px] font-semibold text-ink">New version available</p>
         <button
           type="button"
           onClick={() => updateServiceWorker(true)}
-          className={`inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-bold text-white ${BRAND_GRADIENT} hover:brightness-110 ${FOCUS_RING}`}
+          className={`inline-flex h-10 items-center gap-1.5 rounded-btn px-4 text-[13.5px] font-semibold text-white ${BRAND_GRADIENT} hover:opacity-95 hover:shadow-glow-iris ${FOCUS_RING}`}
         >
           <RefreshCw size={15} aria-hidden="true" />
           Refresh
@@ -46,7 +46,7 @@ const PwaUpdatePrompt = () => {
           onClick={() => setNeedRefresh(false)}
           aria-label="Later"
           title="Later"
-          className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-400 hover:bg-slate-50 hover:text-slate-600 ${FOCUS_RING}`}
+          className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-faint hover:bg-cream hover:text-ink-soft ${FOCUS_RING}`}
         >
           <X size={18} aria-hidden="true" />
         </button>

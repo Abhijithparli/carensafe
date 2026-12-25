@@ -113,6 +113,8 @@ export const API_ROUTES = {
     ADMIN_PRODUCTS: {
         GET_ALL: "/admin/products",
         CREATE: "/admin/products",
+        GET_ONE: (id) => `/admin/products/${id}`,
+        ADD_VARIANT: (id) => `/admin/products/${id}/variants`,
         UPDATE_STATUS: (id) => `/admin/products/${id}/status`,
         UPDATE_SHIPPING: (id) => `/admin/products/${id}/shipping`,
         UPDATE_VARIANT: (id, variantId) => `/admin/products/${id}/variants/${variantId}`,

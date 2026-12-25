@@ -10,9 +10,9 @@ const TRUST_POINTS = [
 
 const itemsLabel = (count) => `${count} ${count === 1 ? "item" : "items"}`;
 
-const Row = ({ label, valueClassName = "text-[#1e1a3a]", children }) => (
+const Row = ({ label, valueClassName = "text-ink", children }) => (
   <div className="flex items-center justify-between gap-4 text-[14px]">
-    <dt className="text-slate-500">{label}</dt>
+    <dt className="text-ink-soft">{label}</dt>
     <dd className={`font-semibold ${valueClassName}`}>{children}</dd>
   </div>
 );
@@ -26,9 +26,9 @@ const OrderSummary = ({ summary, canCheckout, onCheckout, isUpdating = false }) 
     <section
       aria-labelledby={headingId}
       aria-busy={isUpdating}
-      className="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_4px_18px_-12px_rgba(59,42,138,0.18)] sm:p-6"
+      className="rounded-card border border-line bg-white p-5 shadow-card sm:p-6"
     >
-      <h2 id={headingId} className="text-[17px] font-extrabold text-[#1e1a3a]">
+      <h2 id={headingId} className="text-[17px] font-display font-medium text-ink">
         Order Summary
       </h2>
 
@@ -40,18 +40,18 @@ const OrderSummary = ({ summary, canCheckout, onCheckout, isUpdating = false }) 
               − {formatPrice(summary.savings)}
             </Row>
           )}
-          <Row label="Delivery charge" valueClassName={isFreeShipping ? "text-emerald-600" : "text-[#1e1a3a]"}>
+          <Row label="Delivery charge" valueClassName={isFreeShipping ? "text-emerald-600" : "text-ink"}>
             {isFreeShipping ? "FREE" : formatPrice(summary.shipping)}
           </Row>
         </dl>
 
-        <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-slate-100 pt-4">
-          <span className="text-[15px] font-bold text-[#1e1a3a]">Total Amount</span>
-          <span className="text-[22px] font-extrabold text-[#1e1a3a]">{formatPrice(summary.total)}</span>
+        <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-line pt-4">
+          <span className="text-[15px] font-bold text-ink">Total Amount</span>
+          <span className="text-[22px] font-bold text-ink">{formatPrice(summary.total)}</span>
         </div>
 
         {summary.savings > 0 && (
-          <p className="mt-3 rounded-full bg-emerald-50 px-4 py-2 text-center text-[13px] font-bold text-emerald-700">
+          <p className="mt-3 rounded-btn bg-emerald-50 px-4 py-2 text-center text-[13px] font-semibold text-emerald-700">
             You save {formatPrice(summary.savings)} on this order
           </p>
         )}
@@ -61,19 +61,19 @@ const OrderSummary = ({ summary, canCheckout, onCheckout, isUpdating = false }) 
         type="button"
         onClick={onCheckout}
         disabled={!canCheckout}
-        className={`mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-bold text-white ${BRAND_GRADIENT} shadow-[0_6px_18px_rgba(124,58,237,0.28)] hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none transition-all duration-200 ${FOCUS_RING}`}
+        className={`mt-5 inline-flex h-13 w-full items-center justify-center gap-2 rounded-btn text-base font-semibold text-white ${BRAND_GRADIENT} shadow-glow hover:opacity-95 hover:shadow-glow-iris active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none transition-all duration-200 ${FOCUS_RING}`}
       >
         Proceed to Checkout
         <ArrowRight size={18} aria-hidden="true" />
       </button>
       {!canCheckout && (
-        <p className="mt-2 text-center text-[12px] text-slate-500">None of these items can be ordered right now.</p>
+        <p className="mt-2 text-center text-[12px] text-ink-soft">None of these items can be ordered right now.</p>
       )}
 
-      <ul className="mt-5 grid grid-cols-2 gap-2 border-t border-slate-100 pt-4">
+      <ul className="mt-5 grid grid-cols-2 gap-2 border-t border-line pt-4">
         {TRUST_POINTS.map(({ icon: Icon, label }) => (
-          <li key={label} className="flex flex-col items-center gap-1.5 text-center text-[11px] font-semibold leading-tight text-slate-500">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#fff5fa] text-[#d6008a]">
+          <li key={label} className="flex flex-col items-center gap-1.5 text-center text-[11px] font-semibold leading-tight text-ink-soft">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-50 text-brand-600">
               <Icon size={17} aria-hidden="true" />
             </span>
             {label}

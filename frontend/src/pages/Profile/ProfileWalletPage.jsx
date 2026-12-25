@@ -23,7 +23,7 @@ const FILTERS = [
   { value: "credit", label: "Credits" },
   { value: "debit", label: "Debits" },
 ];
-const PAGER_BUTTON = `inline-flex h-10 items-center gap-1 rounded-full border border-slate-200 bg-white px-4 text-[13px] font-bold text-slate-600 hover:border-pink-200 hover:text-[#d6008a] disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS_RING}`;
+const PAGER_BUTTON = `inline-flex h-10 items-center gap-1 rounded-btn border border-line bg-white px-4 text-[13px] font-semibold text-ink-soft hover:border-brand-200 hover:text-brand-600 disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS_RING}`;
 
 const BalanceCard = ({ onAddMoney, isAdding }) => {
   const { data, isLoading, isError } = useWallet();
@@ -39,7 +39,7 @@ const BalanceCard = ({ onAddMoney, isAdding }) => {
           {isLoading ? (
             <span className="mt-2 block h-11 w-40 animate-pulse rounded-xl bg-white/20" />
           ) : (
-            <p className="mt-1 break-all text-[36px] font-extrabold leading-tight sm:text-[42px]" aria-live="polite">
+            <p className="mt-1 break-all text-[36px] font-bold leading-tight sm:text-[42px]" aria-live="polite">
               {isError ? "—" : formatPaise(balance)}
             </p>
           )}
@@ -55,7 +55,7 @@ const BalanceCard = ({ onAddMoney, isAdding }) => {
           type="button"
           onClick={onAddMoney}
           disabled={isLoading || isAdding}
-          className={`inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-bold text-[#3b2a8a] shadow-sm hover:bg-[#fff5fa] disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS_RING}`}
+          className={`inline-flex h-11 items-center gap-2 rounded-btn bg-white px-5 text-[14px] font-semibold text-iris-700 shadow-sm hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS_RING}`}
         >
           {isAdding ? <Loader2 size={16} aria-hidden="true" className="animate-spin" /> : <Plus size={16} aria-hidden="true" />}
           Add Money
@@ -85,19 +85,19 @@ const TransactionRow = ({ transaction }) => {
         <Icon size={18} aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="break-words text-[13.5px] font-semibold text-[#1e1a3a]">{transaction.description || (isCredit ? "Credit" : "Debit")}</p>
+        <p className="break-words text-[13.5px] font-semibold text-ink">{transaction.description || (isCredit ? "Credit" : "Debit")}</p>
         <p className="mt-0.5 flex flex-wrap gap-1.5">
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">{SOURCE_LABELS[transaction.source] || transaction.source}</span>
+          <span className="rounded-full bg-lavender px-2 py-0.5 text-[11px] font-bold text-ink-soft">{SOURCE_LABELS[transaction.source] || transaction.source}</span>
           {transaction.status && transaction.status !== "completed" && (
             <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold capitalize text-amber-700">{transaction.status}</span>
           )}
         </p>
-        <p className="mt-0.5 text-[12px] text-slate-500">
+        <p className="mt-0.5 text-[12px] text-ink-soft">
           {formatDateTime(transaction.createdAt)}
           {transaction.order?.orderNumber && (
             <>
               {" · "}
-              <Link to={orderDetailPath(transaction.order._id)} className={`rounded font-semibold text-[#d6008a] hover:text-[#9d0063] ${FOCUS_RING}`}>
+              <Link to={orderDetailPath(transaction.order._id)} className={`rounded font-semibold text-brand-600 hover:text-brand-700 ${FOCUS_RING}`}>
                 {transaction.order.orderNumber}
               </Link>
             </>
@@ -105,11 +105,11 @@ const TransactionRow = ({ transaction }) => {
         </p>
       </div>
       <div className="flex-shrink-0 text-right">
-        <p className={`text-[14.5px] font-extrabold ${isCredit ? "text-emerald-600" : "text-rose-600"}`}>
+        <p className={`text-[14.5px] font-bold ${isCredit ? "text-emerald-600" : "text-rose-600"}`}>
           {isCredit ? "+" : "−"}
           {formatPaise(transaction.amount)}
         </p>
-        <p className="text-[11.5px] text-slate-400">Balance {formatPaise(transaction.balanceAfter)}</p>
+        <p className="text-[11.5px] text-ink-faint">Balance {formatPaise(transaction.balanceAfter)}</p>
       </div>
     </li>
   );
@@ -148,9 +148,9 @@ const ProfileWalletPage = () => {
       <ul aria-label="Loading transactions" className="flex flex-col gap-4">
         {Array.from({ length: 3 }, (_, i) => (
           <li key={i} className="flex items-center gap-3">
-            <span className="h-10 w-10 animate-pulse rounded-full bg-slate-100" />
-            <span className="h-4 flex-1 animate-pulse rounded bg-slate-100" />
-            <span className="h-4 w-16 animate-pulse rounded bg-slate-100" />
+            <span className="h-10 w-10 animate-pulse rounded-full bg-lavender" />
+            <span className="h-4 flex-1 animate-pulse rounded bg-lavender" />
+            <span className="h-4 w-16 animate-pulse rounded bg-lavender" />
           </li>
         ))}
       </ul>
@@ -160,17 +160,17 @@ const ProfileWalletPage = () => {
   } else if (transactions.length === 0) {
     content = (
       <div className="flex flex-col items-center gap-2 py-8 text-center">
-        <span className="mb-2 flex h-16 w-16 items-center justify-center rounded-full bg-[#fff5fa]">
-          <Receipt size={30} strokeWidth={1.6} aria-hidden="true" className="text-pink-300" />
+        <span className="mb-2 flex h-16 w-16 items-center justify-center rounded-full bg-brand-50">
+          <Receipt size={30} strokeWidth={1.6} aria-hidden="true" className="text-brand-300" />
         </span>
-        <p className="text-[15px] font-extrabold text-[#1e1a3a]">No transactions yet</p>
-        <p className="max-w-[320px] text-[13px] text-slate-500">Refunds for online payments will show up here.</p>
+        <p className="text-[15px] font-bold text-ink">No transactions yet</p>
+        <p className="max-w-[320px] text-[13px] text-ink-soft">Refunds for online payments will show up here.</p>
       </div>
     );
   } else {
     content = (
       <>
-        <ul className={`flex flex-col divide-y divide-slate-100 transition-opacity ${isPlaceholderData ? "opacity-60" : "opacity-100"}`}>
+        <ul className={`flex flex-col divide-y divide-line transition-opacity ${isPlaceholderData ? "opacity-60" : "opacity-100"}`}>
           {transactions.map((transaction) => (
             <TransactionRow key={transaction._id} transaction={transaction} />
           ))}
@@ -181,7 +181,7 @@ const ProfileWalletPage = () => {
               <ChevronLeft size={16} aria-hidden="true" />
               Previous
             </button>
-            <span className="text-[13px] font-semibold text-slate-500">
+            <span className="text-[13px] font-semibold text-ink-soft">
               Page {page} of {totalPages}
             </span>
             <button type="button" onClick={() => setPage((p) => p + 1)} disabled={page >= totalPages} className={PAGER_BUTTON}>
@@ -214,7 +214,7 @@ const ProfileWalletPage = () => {
                     setPage(1);
                   }}
                   className={`inline-flex h-10 flex-shrink-0 items-center rounded-full border px-4 text-[13px] font-bold transition-colors ${FOCUS_RING} ${
-                    isActive ? "border-[#d6008a] bg-[#d6008a] text-white" : "border-slate-200 bg-white text-slate-600 hover:border-pink-200 hover:text-[#d6008a]"
+                    isActive ? "border-brand-500 bg-brand-500 text-white" : "border-line bg-white text-ink-soft hover:border-brand-200 hover:text-brand-600"
                   }`}
                 >
                   {filter.label}

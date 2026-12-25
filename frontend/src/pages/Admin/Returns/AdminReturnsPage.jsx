@@ -10,6 +10,7 @@ import { adminOrderDetailPath } from "../../../constants/frontendRoutes";
 import { formatPrice } from "../../../utils/product";
 import { formatDate } from "../../../utils/date";
 import { usePageTitle } from "../../../hooks/common/usePageTitle";
+import { PageHeader } from "../../../components/Admin/adminUi";
 
 const PAGE_SIZE = 10;
 
@@ -25,14 +26,13 @@ const AdminReturnsPage = () => {
   const pagination = response?.pagination || { total: 0, totalPages: 1 };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
-      <h1 className="text-2xl font-bold tracking-tight text-slate-800">Returns</h1>
-      <p className="mb-6 mt-1 text-[13.5px] text-slate-500">Return requests waiting for a decision, and approved returns waiting for the pack.</p>
+    <div className="mx-auto max-w-7xl p-4 sm:p-6">
+      <PageHeader title="Returns" description="Return requests waiting for a decision, and approved returns waiting for the pack." />
 
       <div className={`${ADMIN_CARD} overflow-hidden`}>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-sm text-slate-600">
-            <thead className="border-b border-slate-100 bg-slate-50/80 text-[12px] font-bold uppercase tracking-wider text-slate-500">
+            <thead className="border-b border-slate-100 bg-slate-50/80 text-[13px] font-semibold text-slate-500">
               <tr>
                 <th className="px-6 py-4">Item</th>
                 <th className="px-6 py-4">Order</th>

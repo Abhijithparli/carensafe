@@ -1,5 +1,4 @@
 import { Truck } from "lucide-react";
-import { CONTAINER } from "../../constants/customerTheme";
 import { useShippingOffer } from "../../hooks/Store/StoreHooks";
 import { offerHeadline } from "../../utils/shippingOffer";
 
@@ -7,33 +6,27 @@ import { offerHeadline } from "../../utils/shippingOffer";
  * The free-delivery offer on the Shop and Cart pages, built from the live shipping settings so it always matches what
  * the cart charges. Combo packs always ship free (razors in the same order ride along), whatever the settings.
  */
-const DeliveryOfferStrip = () => {
+const DeliveryOfferStrip = ({ className = "" }) => {
   const { data, isLoading } = useShippingOffer();
   const offer = data?.data;
   const headline = offer ? offerHeadline(offer) : null;
   const everyOrderFree = offer && !(offer.shippingFee > 0);
 
   return (
-    <div className="border-b border-pink-100/70 bg-[#fff8f6]">
-      <p
-        aria-busy={isLoading}
-        className={`${CONTAINER} flex min-h-[42px] flex-wrap items-center justify-center gap-x-2 gap-y-0.5 py-2.5 text-center text-[13px] leading-snug`}
-      >
-        <Truck size={16} aria-hidden="true" className="flex-shrink-0 text-[#d6008a]" />
-        {isLoading ? (
-          <span aria-hidden="true" className="h-3.5 w-64 max-w-[70%] animate-pulse rounded-full bg-pink-100" />
-        ) : (
-          <>
-            {headline && <span className="font-bold text-[#1e1a3a]">{headline}</span>}
-            {!everyOrderFree && (
-              <span className={headline ? "text-slate-500" : "font-bold text-[#1e1a3a]"}>
-                Combo packs always ship free, and so do razors ordered with them.
-              </span>
-            )}
-          </>
-        )}
-      </p>
-    </div>
+    <p
+      aria-busy={isLoading}
+      className={`flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-plum-800/7 bg-white px-4 py-3 text-[0.8125rem] text-ink-soft ${className}`}
+    >
+      <Truck aria-hidden="true" className="h-4 w-4 shrink-0 text-brand-500" />
+      {isLoading ? (
+        <span aria-hidden="true" className="h-3.5 w-64 max-w-[70%] animate-pulse rounded-full bg-brand-100" />
+      ) : (
+        <>
+          {headline && <span className="font-semibold text-ink">{headline}</span>}
+          {!everyOrderFree && <span>Combo packs always ship free, and so do razors ordered with them.</span>}
+        </>
+      )}
+    </p>
   );
 };
 

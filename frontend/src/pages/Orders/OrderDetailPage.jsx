@@ -23,12 +23,12 @@ import { formatPaise } from "../../utils/wallet";
 import { PendingPaymentBanner, UnpaidClosedBanner } from "../../components/Order/PaymentBanners";
 import { usePageTitle } from "../../hooks/common/usePageTitle";
 
-const CARD = "rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_4px_18px_-12px_rgba(59,42,138,0.18)] sm:p-6";
-const ORDER_ACTION = `inline-flex h-11 items-center justify-center gap-2 rounded-full border bg-white px-5 text-[14px] font-bold transition-colors ${FOCUS_RING}`;
+const CARD = "rounded-card border border-line bg-white p-4 shadow-card sm:p-6";
+const ORDER_ACTION = `inline-flex h-11 items-center justify-center gap-2 rounded-btn border bg-white px-5 text-[14px] font-semibold transition-colors ${FOCUS_RING}`;
 
-const Row = ({ label, valueClassName = "text-[#1e1a3a]", children }) => (
+const Row = ({ label, valueClassName = "text-ink", children }) => (
   <div className="flex items-center justify-between gap-4 text-[14px]">
-    <dt className="text-slate-500">{label}</dt>
+    <dt className="text-ink-soft">{label}</dt>
     <dd className={`font-semibold ${valueClassName}`}>{children}</dd>
   </div>
 );
@@ -44,20 +44,20 @@ const TrackingInfo = ({ tracking }) => {
       .catch(() => toast.error("Couldn't copy. Select the number instead.", { id: "tracking-copied" }));
 
   return (
-    <div className="mt-5 grid gap-3 rounded-2xl bg-[#fff5fa] p-4 sm:grid-cols-2">
+    <div className="mt-5 grid gap-3 rounded-2xl bg-brand-50 p-4 sm:grid-cols-2">
       {tracking.courier && (
         <div className="min-w-0">
-          <p className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wide text-slate-500">
+          <p className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wide text-ink-soft">
             <Truck size={14} aria-hidden="true" />
             {tracking.courier}
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-1">
-            <span className="break-all text-[14px] font-bold text-[#1e1a3a]">{tracking.trackingNumber}</span>
+            <span className="break-all text-[14px] font-bold text-ink">{tracking.trackingNumber}</span>
             <button
               type="button"
               onClick={copyNumber}
               aria-label="Copy tracking number"
-              className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-[#d6008a] hover:bg-white ${FOCUS_RING}`}
+              className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-brand-600 hover:bg-white ${FOCUS_RING}`}
             >
               <Copy size={15} aria-hidden="true" />
             </button>
@@ -67,7 +67,7 @@ const TrackingInfo = ({ tracking }) => {
               href={tracking.trackingUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`mt-1 inline-flex min-h-10 items-center gap-1.5 rounded-full text-[13px] font-bold text-[#d6008a] hover:text-[#9d0063] ${FOCUS_RING}`}
+              className={`mt-1 inline-flex min-h-10 items-center gap-1.5 rounded-full text-[13px] font-bold text-brand-600 hover:text-brand-700 ${FOCUS_RING}`}
             >
               Track shipment
               <ExternalLink size={14} aria-hidden="true" />
@@ -77,11 +77,11 @@ const TrackingInfo = ({ tracking }) => {
       )}
       {tracking.expectedDelivery && (
         <div>
-          <p className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wide text-slate-500">
+          <p className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wide text-ink-soft">
             <CalendarClock size={14} aria-hidden="true" />
             Expected delivery
           </p>
-          <p className="mt-1 text-[14px] font-bold text-[#1e1a3a]">{formatDate(tracking.expectedDelivery)}</p>
+          <p className="mt-1 text-[14px] font-bold text-ink">{formatDate(tracking.expectedDelivery)}</p>
         </div>
       )}
     </div>
@@ -98,16 +98,16 @@ const PaymentDetails = ({ order }) => {
       .catch(() => toast.error("Couldn't copy. Select the id instead.", { id: "payment-id-copied" }));
 
   return (
-    <div className="mt-3 flex flex-col gap-1 text-[12.5px] text-slate-500">
+    <div className="mt-3 flex flex-col gap-1 text-[12.5px] text-ink-soft">
       <p>Payment: {paymentMethodSummary(order, formatPaise)}</p>
       {paymentId && (
         <p className="flex flex-wrap items-center gap-1">
-          Razorpay id <span className="break-all font-mono text-[12px] text-slate-700">{paymentId}</span>
+          Razorpay id <span className="break-all font-mono text-[12px] text-ink">{paymentId}</span>
           <button
             type="button"
             onClick={copyId}
             aria-label="Copy Razorpay payment id"
-            className={`inline-flex h-9 w-9 items-center justify-center rounded-full text-[#d6008a] hover:bg-[#fff5fa] ${FOCUS_RING}`}
+            className={`inline-flex h-9 w-9 items-center justify-center rounded-full text-brand-600 hover:bg-brand-50 ${FOCUS_RING}`}
           >
             <Copy size={14} aria-hidden="true" />
           </button>
@@ -122,7 +122,7 @@ const ReturnWindowNote = ({ order }) => {
   const remaining = daysLeft(order.returnWindowEndsAt);
   const isOpen = !isPast(order.returnWindowEndsAt);
   return (
-    <p className="mt-4 text-[12.5px] text-slate-500">
+    <p className="mt-4 text-[12.5px] text-ink-soft">
       {isOpen
         ? `Returns (size mismatch, unopened packs) are open until ${formatDate(order.returnWindowEndsAt)}${remaining ? ` · ${remaining} ${remaining === 1 ? "day" : "days"} left` : " · last day"}.`
         : `The return window closed on ${formatDate(order.returnWindowEndsAt)}.`}
@@ -150,15 +150,15 @@ const OrderDetailPage = () => {
   if (isLoading) {
     content = (
       <div className="flex justify-center py-24">
-        <Loader2 size={32} aria-label="Loading order" className="animate-spin text-[#d6008a]" />
+        <Loader2 size={32} aria-label="Loading order" className="animate-spin text-brand-600" />
       </div>
     );
   } else if (isError && error?.response?.status === 404) {
     content = (
-      <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-pink-200 bg-white px-6 py-14 text-center">
-        <PackageSearch size={38} strokeWidth={1.6} aria-hidden="true" className="mb-2 text-pink-300" />
-        <p className="text-[17px] font-extrabold text-[#1e1a3a]">Order not found</p>
-        <p className="text-[13.5px] text-slate-500">It may belong to another account.</p>
+      <div className="flex flex-col items-center gap-2 rounded-2xl border border-line bg-white px-6 py-14 text-center">
+        <PackageSearch size={38} strokeWidth={1.6} aria-hidden="true" className="mb-2 text-brand-300" />
+        <p className="text-[17px] font-bold text-ink">Order not found</p>
+        <p className="text-[13.5px] text-ink-soft">It may belong to another account.</p>
       </div>
     );
   } else if (isError || !order) {
@@ -170,10 +170,10 @@ const OrderDetailPage = () => {
         <section aria-labelledby={headingId} className={CARD}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <h1 id={headingId} className="break-all text-[22px] font-extrabold leading-tight text-[#1e1a3a] sm:text-[26px]">
+              <h1 id={headingId} className="break-all text-[22px] font-display font-medium leading-tight text-ink sm:text-[26px]">
                 Order #{order.orderNumber}
               </h1>
-              <p className="mt-1 text-[13px] text-slate-500">Placed on {formatDateTime(order.createdAt)}</p>
+              <p className="mt-1 text-[13px] text-ink-soft">Placed on {formatDateTime(order.createdAt)}</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 <OrderStatusPill status={order.orderStatus} />
                 <PaymentStatusPill order={order} />
@@ -181,7 +181,7 @@ const OrderDetailPage = () => {
             </div>
             <Link
               to={FRONTEND_ROUTES.CONTACT}
-              className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold text-[#d6008a] hover:bg-[#fff5fa] hover:text-[#9d0063] ${FOCUS_RING}`}
+              className={`inline-flex min-h-10 items-center gap-1.5 rounded-btn px-3 text-[13px] font-semibold text-brand-600 hover:bg-brand-50 hover:text-brand-700 ${FOCUS_RING}`}
             >
               <HelpCircle size={16} aria-hidden="true" />
               Need help?
@@ -203,15 +203,15 @@ const OrderDetailPage = () => {
             <TrackingStepper order={order} />
           </div>
           <TrackingInfo tracking={order.tracking} />
-          <div className="mt-4 border-t border-slate-100 pt-3">
+          <div className="mt-4 border-t border-line pt-3">
             <OrderTimeline history={order.statusHistory} />
           </div>
         </section>
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:items-start">
           <section aria-label="Items" className={CARD}>
-            <h2 className="mb-4 text-[17px] font-extrabold text-[#1e1a3a]">Items</h2>
-            <ul className="flex flex-col divide-y divide-slate-100">
+            <h2 className="mb-4 text-[17px] font-display font-medium text-ink">Items</h2>
+            <ul className="flex flex-col divide-y divide-line">
               {order.items.map((item) => (
                 <OrderItemRow
                   key={item._id}
@@ -224,7 +224,7 @@ const OrderDetailPage = () => {
             </ul>
 
             {(order.canCancel || order.canReturn) && (
-              <div className="mt-5 flex flex-col gap-2 border-t border-slate-100 pt-4 sm:flex-row">
+              <div className="mt-5 flex flex-col gap-2 border-t border-line pt-4 sm:flex-row">
                 {order.canCancel && (
                   <button type="button" onClick={() => openDialog("cancel")} className={`${ORDER_ACTION} border-rose-200 text-rose-600 hover:bg-rose-50`}>
                     <XCircle size={16} aria-hidden="true" />
@@ -244,29 +244,29 @@ const OrderDetailPage = () => {
 
           <div className="flex flex-col gap-5 lg:sticky lg:top-28">
             <section aria-label="Delivery address" className={CARD}>
-              <h2 className="flex items-center gap-2 text-[16px] font-extrabold text-[#1e1a3a]">
-                <MapPin size={17} aria-hidden="true" className="text-[#d6008a]" />
+              <h2 className="flex items-center gap-2 text-[16px] font-semibold text-ink">
+                <MapPin size={17} aria-hidden="true" className="text-brand-600" />
                 Delivery address
               </h2>
-              <p className="mt-3 text-[14px] font-bold text-[#1e1a3a]">{address.fullName}</p>
-              <p className="text-[13px] text-slate-500">{address.phone}</p>
-              <p className="mt-1.5 break-words text-[13px] leading-relaxed text-slate-600">{formatAddress(address)}</p>
+              <p className="mt-3 text-[14px] font-bold text-ink">{address.fullName}</p>
+              <p className="text-[13px] text-ink-soft">{address.phone}</p>
+              <p className="mt-1.5 break-words text-[13px] leading-relaxed text-ink-soft">{formatAddress(address)}</p>
             </section>
 
             <section aria-label="Price details" className={CARD}>
-              <h2 className="text-[16px] font-extrabold text-[#1e1a3a]">Price details</h2>
+              <h2 className="text-[16px] font-semibold text-ink">Price details</h2>
               <dl className="mt-3 flex flex-col gap-2.5">
                 <Row label="Subtotal">{formatPrice(pricing.subtotal)}</Row>
-                <Row label="Discount" valueClassName={pricing.discount > 0 ? "text-emerald-600" : "text-[#1e1a3a]"}>
+                <Row label="Discount" valueClassName={pricing.discount > 0 ? "text-emerald-600" : "text-ink"}>
                   {pricing.discount > 0 ? `− ${formatPrice(pricing.discount)}` : formatPrice(0)}
                 </Row>
-                <Row label="Shipping" valueClassName={pricing.shipping === 0 ? "text-emerald-600" : "text-[#1e1a3a]"}>
+                <Row label="Shipping" valueClassName={pricing.shipping === 0 ? "text-emerald-600" : "text-ink"}>
                   {pricing.shipping === 0 ? "FREE" : formatPrice(pricing.shipping)}
                 </Row>
               </dl>
-              <div className="mt-3 flex items-baseline justify-between gap-4 border-t border-slate-100 pt-3">
-                <span className="text-[15px] font-bold text-[#1e1a3a]">Total</span>
-                <span className="text-[20px] font-extrabold text-[#1e1a3a]">{formatPrice(pricing.total)}</span>
+              <div className="mt-3 flex items-baseline justify-between gap-4 border-t border-line pt-3">
+                <span className="text-[15px] font-bold text-ink">Total</span>
+                <span className="text-[20px] font-bold text-ink">{formatPrice(pricing.total)}</span>
               </div>
               {pricing.refundedAmount > 0 ? (
                 <p className="mt-3 flex justify-between gap-4 rounded-xl bg-emerald-50 px-3 py-2 text-[13px] font-bold text-emerald-700">
@@ -304,7 +304,7 @@ const OrderDetailPage = () => {
               >
                 <Link
                   to={FRONTEND_ROUTES.ORDERS}
-                  className={`mb-3 -ml-2 inline-flex min-h-10 items-center gap-1.5 rounded-full px-2 text-[13px] font-bold text-slate-600 hover:text-[#d6008a] ${FOCUS_RING}`}
+                  className={`mb-3 -ml-2 inline-flex min-h-10 items-center gap-1.5 rounded-btn px-2 text-[13px] font-semibold text-ink-soft hover:text-brand-600 ${FOCUS_RING}`}
                 >
                   <ArrowLeft size={16} aria-hidden="true" />
                   My Orders

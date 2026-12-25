@@ -63,7 +63,7 @@ const AdminOrderItems = ({ items, paymentMethod, onDecide, onReceived, receiving
     <h2 className="px-5 pt-5 text-[16px] font-bold text-slate-800">Items</h2>
     <div className="mt-3 overflow-x-auto">
       <table className="w-full min-w-[640px] text-left text-sm text-slate-600">
-        <thead className="border-b border-slate-100 bg-slate-50/80 text-[12px] font-bold uppercase tracking-wider text-slate-500">
+        <thead className="border-b border-slate-100 bg-slate-50/80 text-[13px] font-semibold text-slate-500">
           <tr>
             <th className="px-5 py-3">Item</th>
             <th className="px-5 py-3">Qty × Price</th>

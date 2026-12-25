@@ -18,7 +18,7 @@ const sameId = (a, b) => String(a) === String(b);
 /**
  * One wishlist card for exactly the saved variant. If that variant is gone or switched off (or the whole product),
  * the card is flagged `isAvailable: false` instead of showing another size, so the user can still remove it.
- * Variants have no MRP / pieces fields yet: MRP falls back to the price and pieces to null (like the cart).
+ * MRP falls back to the price and pieces / contents to null when the variant has none (like the cart).
  */
 const toWishlistCard = (item) => {
     const product = item.product || {};
@@ -45,7 +45,8 @@ const toWishlistCard = (item) => {
             stock: variant ? variant.stock : 0,
             images: variant ? (variant.images || []).slice(0, 2).map((image) => image.url) : card.defaultVariant.images,
             mrp: shown ? Math.max(shown.mrp || 0, shown.price || 0) : null,
-            pieces: shown?.pieces ?? null
+            pieces: shown?.pieces ?? null,
+            contents: variant?.contents ?? null
         },
         wishlistedAt: item.createdAt
     };

@@ -1,18 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { AnimatePresence, LazyMotion, domAnimation } from "framer-motion";
 import { FRONTEND_ROUTES } from "../../constants/frontendRoutes";
 import LogoutDialog from "../common/LogoutDialog";
-import { CONTAINER } from "../../constants/customerTheme";
+import { SHELL } from "../../constants/customerTheme";
 import AnnouncementBar from "./HeaderParts/AnnouncementBar";
 import NavLinks from "./HeaderParts/NavLinks";
 import HeaderActions from "./HeaderParts/HeaderActions";
 import SearchPanel from "./HeaderParts/SearchPanel";
 import MobileDrawer from "./HeaderParts/MobileDrawer";
-import MobileBottomNav from "./MobileBottomNav";
-import { FOCUS_RING, isAuthPage } from "./HeaderParts/navConfig";
+import { FOCUS_RING } from "./HeaderParts/navConfig";
 import { usePrefetchShop } from "../../hooks/Shop/ShopHooks";
 import { runWhenIdle } from "../../utils/idle";
 import { CHRISTMAS } from "../../utils/season";
@@ -22,29 +20,6 @@ import SantaHat from "../Seasonal/SantaHat";
 
 const SEARCH_ID = "header-search";
 const DRAWER_ID = "header-mobile-drawer";
-
-// Login / signup on phones: just a way back and the logo, so the form gets the whole screen
-const AuthMobileBar = () => {
-  const navigate = useNavigate();
-  // Back within the app when there is history (React Router counts it in history.state.idx), else the landing page
-  const goBack = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate(FRONTEND_ROUTES.LANDING));
-
-  return (
-    <div className="grid h-14 grid-cols-[44px_1fr_44px] items-center px-3 md:hidden">
-      <button
-        type="button"
-        onClick={goBack}
-        aria-label="Go back"
-        className={`inline-flex h-11 w-11 items-center justify-center rounded-full text-[#1e1a3a] hover:bg-pink-50 hover:text-[#d6008a] transition-colors ${FOCUS_RING}`}
-      >
-        <ArrowLeft size={22} aria-hidden="true" />
-      </button>
-      <Link to={FRONTEND_ROUTES.LANDING} aria-label="Care N Safe home" className={`justify-self-center rounded-lg ${FOCUS_RING}`}>
-        <img src="/logo.webp" alt="Care N Safe" width={62} height={40} className="h-9 w-[56px] object-contain" />
-      </Link>
-    </div>
-  );
-};
 
 export const Header = () => {
   const { pathname } = useLocation();
@@ -90,70 +65,58 @@ export const Header = () => {
   const [isLogoutOpen, setIsLogoutOpen] = useState(false);
   const handleLogout = () => setIsLogoutOpen(true);
 
-  // Login / signup: phones get AuthMobileBar instead of the announcement bar and the capsule
-  const onAuthPage = isAuthPage(pathname);
-  const desktopOnly = onAuthPage ? "hidden md:block" : "";
-
   return (
     <LazyMotion features={domAnimation} strict>
-      {onAuthPage && <AuthMobileBar />}
-      <AnnouncementBar className={desktopOnly} />
+      <a
+        href="#main"
+        className="sr-only z-[200] rounded-btn bg-plum-800 px-4 py-3 text-sm font-semibold text-cream focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        Skip to content
+      </a>
+      <AnnouncementBar />
       {CHRISTMAS && (
         <>
-          <ChristmasLights className={onAuthPage ? "hidden md:block" : ""} />
+          <ChristmasLights />
           <Snowfall />
         </>
       )}
 
-      {/* Floating capsule: 1px gradient border wrapper around a frosted white body */}
-      <header className={`sticky top-3 z-[100] mt-3 ${desktopOnly}`}>
-        <div className={CONTAINER}>
-          <div className="relative">
-            <div
-              className={`rounded-[22px] bg-gradient-to-r from-violet-200/80 via-pink-200/80 to-violet-200/80 p-px transition-shadow duration-300 ${
-                isScrolled
-                  ? "shadow-[0_16px_40px_-18px_rgba(59,42,138,0.4)]"
-                  : "shadow-[0_10px_30px_-22px_rgba(59,42,138,0.3)]"
-              }`}
-            >
-              <div
-                className={`flex h-16 items-center justify-between gap-4 rounded-[21px] px-4 backdrop-blur-md transition-colors duration-300 lg:px-5 ${
-                  isScrolled ? "bg-white/95" : "bg-white/80"
-                }`}
-              >
-                <Link
-                  to={isLoggedIn ? FRONTEND_ROUTES.HOME : FRONTEND_ROUTES.LANDING}
-                  aria-label="Care N Safe home"
-                  className={`relative flex-shrink-0 rounded-lg ${FOCUS_RING}`}
-                >
-                  <img src="/logo.webp" alt="Care N Safe" width={62} height={40} className="h-10 w-[62px] object-contain" />
-                  {CHRISTMAS && <SantaHat className="absolute -left-2.5 -top-3 h-6 w-7 -rotate-[18deg]" />}
-                </Link>
+      <header
+        className={`sticky top-0 z-[100] border-b border-plum-800/7 transition-colors duration-300 ${
+          isScrolled ? "bg-[#fffdfc]/88 backdrop-blur-lg" : "bg-[#fffdfc]"
+        }`}
+      >
+        <div className={`${SHELL} relative flex h-[72px] items-center justify-between gap-4 lg:h-[76px]`}>
+          <Link
+            to={isLoggedIn ? FRONTEND_ROUTES.HOME : FRONTEND_ROUTES.LANDING}
+            aria-label="Care N Safe home"
+            className={`relative flex-shrink-0 rounded-xl ${FOCUS_RING}`}
+          >
+            <img src="/brand/logo-mark.png" alt="Care N Safe" width={360} height={285} className="h-[52px] w-auto lg:h-[60px]" />
+            {CHRISTMAS && <SantaHat className="absolute -left-2.5 -top-2 h-6 w-7 -rotate-[18deg]" />}
+          </Link>
 
-                <NavLinks isLoggedIn={isLoggedIn} />
+          <NavLinks isLoggedIn={isLoggedIn} />
 
-                <HeaderActions
-                  isLoggedIn={isLoggedIn}
-                  user={user}
-                  isSearchOpen={isSearchOpen}
-                  searchId={SEARCH_ID}
-                  onToggleSearch={() => setIsSearchOpen((open) => !open)}
-                  isDrawerOpen={isDrawerOpen}
-                  drawerId={DRAWER_ID}
-                  onOpenDrawer={() => setIsDrawerOpen(true)}
-                  onLogout={handleLogout}
-                />
-              </div>
-            </div>
+          <HeaderActions
+            isLoggedIn={isLoggedIn}
+            user={user}
+            isSearchOpen={isSearchOpen}
+            searchId={SEARCH_ID}
+            onToggleSearch={() => setIsSearchOpen((open) => !open)}
+            isDrawerOpen={isDrawerOpen}
+            drawerId={DRAWER_ID}
+            onOpenDrawer={() => setIsDrawerOpen(true)}
+            onLogout={handleLogout}
+          />
 
-            <AnimatePresence>
-              {isSearchOpen && <SearchPanel key="search" id={SEARCH_ID} onClose={closeSearch} />}
-            </AnimatePresence>
-          </div>
+          <AnimatePresence>
+            {isSearchOpen && <SearchPanel key="search" id={SEARCH_ID} onClose={closeSearch} />}
+          </AnimatePresence>
         </div>
       </header>
 
-      {/* Rendered outside <header>: the capsule's backdrop-blur would otherwise trap position:fixed */}
+      {/* Rendered outside <header>: the header's backdrop-blur would otherwise trap position:fixed */}
       <AnimatePresence>
         {isDrawerOpen && (
           <MobileDrawer
@@ -168,7 +131,6 @@ export const Header = () => {
       </AnimatePresence>
 
       <LogoutDialog open={isLogoutOpen} onClose={() => setIsLogoutOpen(false)} />
-      <MobileBottomNav />
     </LazyMotion>
   );
 };

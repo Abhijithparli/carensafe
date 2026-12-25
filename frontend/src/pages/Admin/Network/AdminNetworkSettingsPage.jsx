@@ -25,6 +25,7 @@ import {
   ADMIN_PRIMARY_BUTTON,
   ADMIN_SECONDARY_BUTTON,
 } from "../../../components/Admin/Orders/adminOrderStyles";
+import { PageHeader } from "../../../components/Admin/adminUi";
 
 const ICON_BUTTON =
   "inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
@@ -104,7 +105,7 @@ const RolesCard = () => {
 
       <div className="mt-4 overflow-x-auto">
         <table className="w-full text-left text-sm text-slate-600">
-          <thead className="border-b border-slate-100 bg-slate-50/80 text-[12px] font-bold uppercase tracking-wider text-slate-500">
+          <thead className="border-b border-slate-100 bg-slate-50/80 text-[13px] font-semibold text-slate-500">
             <tr>
               <th className="px-4 py-3">Rank</th>
               <th className="px-4 py-3">Role</th>
@@ -339,11 +340,8 @@ const TagsCard = () => {
 const AdminNetworkSettingsPage = () => {
   usePageTitle("Admin · Network roles & tags");
   return (
-    <div className="p-6 max-w-7xl mx-auto">
-      <Link to={FRONTEND_ROUTES.ADMIN_NETWORK} className="mb-3 inline-flex items-center gap-1.5 text-[13px] font-semibold text-indigo-600 no-underline hover:underline">
-        <ArrowLeft size={15} aria-hidden="true" /> Network
-      </Link>
-      <h1 className="mb-6 text-2xl font-bold tracking-tight text-slate-800">Roles &amp; tags</h1>
+    <div className="mx-auto max-w-7xl p-4 sm:p-6">
+      <PageHeader title="Roles & tags" back={{ to: FRONTEND_ROUTES.ADMIN_NETWORK, label: "Members" }} />
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] xl:items-start">
         <RolesCard />
         <TagsCard />

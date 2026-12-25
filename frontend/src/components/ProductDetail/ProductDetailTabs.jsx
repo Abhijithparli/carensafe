@@ -50,11 +50,11 @@ const RAZOR_CARE_TIPS = [
 
 const Description = ({ product }) => (
   <div className="max-w-[760px]">
-    <p className="whitespace-pre-line text-[14.5px] leading-relaxed text-slate-600">{product.description}</p>
+    <p className="whitespace-pre-line text-[14.5px] leading-relaxed text-ink-soft">{product.description}</p>
     {isPadProduct(product) && (
       <ul className="mt-5 flex flex-wrap gap-2">
         {PRODUCT_HIGHLIGHTS.map((label) => (
-          <li key={label} className="rounded-full bg-[#fff5fa] px-3 py-1 text-[12px] font-semibold text-[#d6008a]">
+          <li key={label} className="rounded-full bg-brand-50 px-3 py-1 text-[12px] font-semibold text-brand-600">
             {label}
           </li>
         ))}
@@ -66,60 +66,64 @@ const Description = ({ product }) => (
 const Features = () => (
   <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
     {PRODUCT_FEATURES.map(({ icon: Icon, title, text }) => (
-      <li key={title} className="flex gap-3 rounded-2xl border border-slate-100 bg-[#fdfbff] p-4">
-        <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-[#fff5fa] text-[#d6008a]">
+      <li key={title} className="flex gap-3 rounded-2xl border border-line bg-cream p-4">
+        <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600">
           <Icon size={19} aria-hidden="true" />
         </span>
         <div>
-          <h3 className="text-[14px] font-bold text-[#1e1a3a]">{title}</h3>
-          <p className="mt-0.5 text-[12.5px] leading-relaxed text-slate-500">{text}</p>
+          <h3 className="text-[14px] font-semibold text-ink">{title}</h3>
+          <p className="mt-0.5 text-[12.5px] leading-relaxed text-ink-soft">{text}</p>
         </div>
       </li>
     ))}
   </ul>
 );
 
-const Specifications = ({ product, selectedId }) => (
+const Specifications = ({ product, selectedId }) => {
+  const hasOptions = product.options?.length > 0;
+  return (
   <div className="space-y-5">
     <dl className="grid gap-3 sm:grid-cols-2 lg:max-w-[560px]">
-      <div className="rounded-xl bg-[#fdfbff] px-4 py-3">
-        <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Category</dt>
-        <dd className="mt-0.5 text-[14px] font-semibold text-[#1e1a3a]">{CATEGORY_LABELS[categoryOf(product)]}</dd>
+      <div className="rounded-xl bg-cream px-4 py-3">
+        <dt className="text-[11px] font-bold uppercase tracking-wider text-ink-faint">Category</dt>
+        <dd className="mt-0.5 text-[14px] font-semibold text-ink">{CATEGORY_LABELS[categoryOf(product)]}</dd>
       </div>
-      <div className="rounded-xl bg-[#fdfbff] px-4 py-3">
-        <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Available sizes</dt>
-        <dd className="mt-0.5 text-[14px] font-semibold text-[#1e1a3a]">
-          {product.variants.map((variant) => variant.size).join(", ")}
+      <div className="rounded-xl bg-cream px-4 py-3">
+        <dt className="text-[11px] font-bold uppercase tracking-wider text-ink-faint">Available sizes</dt>
+        <dd className="mt-0.5 text-[14px] font-semibold text-ink">
+          {hasOptions
+            ? [...new Set(product.variants.flatMap((variant) => variant.size.split("/")))].filter(Boolean).join(", ") || "One size"
+            : product.variants.map((variant) => variant.size).join(", ")}
         </dd>
       </div>
     </dl>
 
-    <div className="overflow-x-auto rounded-2xl border border-slate-100">
+    <div className="overflow-x-auto rounded-2xl border border-line">
       <table className="w-full min-w-[480px] text-left text-[13.5px]">
         <caption className="sr-only">Sizes and prices</caption>
-        <thead className="bg-slate-50/80 text-[12px] font-bold uppercase tracking-wider text-slate-500">
+        <thead className="bg-cream/80 text-[12px] font-bold uppercase tracking-wider text-ink-soft">
           <tr>
             <th scope="col" className="px-4 py-3">Variant</th>
-            <th scope="col" className="px-4 py-3">Size</th>
+            <th scope="col" className="px-4 py-3">{hasOptions ? "What's inside" : "Size"}</th>
             <th scope="col" className="px-4 py-3">Price</th>
             <th scope="col" className="px-4 py-3">Availability</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-line">
           {product.variants.map((variant) => {
             const isSelected = variant._id === selectedId;
             return (
-              <tr key={variant._id} aria-current={isSelected ? "true" : undefined} className={isSelected ? "bg-[#fff5fa]" : "bg-white"}>
-                <th scope="row" className="px-4 py-3 font-semibold text-[#1e1a3a]">
-                  {cleanName(variant.name)}
+              <tr key={variant._id} aria-current={isSelected ? "true" : undefined} className={isSelected ? "bg-brand-50" : "bg-white"}>
+                <th scope="row" className="px-4 py-3 font-semibold text-ink">
+                  {variant.optionValues?.join(" · ") || cleanName(variant.name)}
                   {isSelected && (
-                    <span className="ml-2 rounded-full bg-[#d6008a] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                    <span className="ml-2 rounded-full bg-brand-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                       Selected
                     </span>
                   )}
                 </th>
-                <td className="px-4 py-3 text-slate-600">{variant.size}</td>
-                <td className="px-4 py-3 font-semibold text-[#1e1a3a]">{formatPrice(variant.price)}</td>
+                <td className="px-4 py-3 text-ink-soft">{variant.contents || variant.size}</td>
+                <td className="px-4 py-3 font-semibold text-ink">{formatPrice(variant.price)}</td>
                 <td className="px-4 py-3">
                   {variant.stock > 0 ? (
                     <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[12px] font-semibold text-emerald-700">In stock</span>
@@ -134,29 +138,30 @@ const Specifications = ({ product, selectedId }) => (
       </table>
     </div>
   </div>
-);
+  );
+};
 
 const HowToUse = ({ heading, steps, tips }) => (
   <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
     <div>
-      <h2 className="mb-4 text-[16px] font-bold text-[#1e1a3a]">{heading}</h2>
+      <h2 className="mb-4 text-[16px] font-semibold text-ink">{heading}</h2>
       <ol className="space-y-4">
         {steps.map(({ title, text }, i) => (
           <li key={text} className="flex gap-3">
             <span className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[12px] font-bold text-white ${BRAND_GRADIENT}`}>
               {i + 1}
             </span>
-            <div className="pt-0.5 text-[14px] leading-relaxed text-slate-600">
-              {title && <h3 className="font-bold text-[#1e1a3a]">{title}</h3>}
+            <div className="pt-0.5 text-[14px] leading-relaxed text-ink-soft">
+              {title && <h3 className="font-semibold text-ink">{title}</h3>}
               <p>{text}</p>
             </div>
           </li>
         ))}
       </ol>
     </div>
-    <div className="rounded-2xl bg-[#fff5fa] p-5">
-      <h3 className="text-[14px] font-bold text-[#1e1a3a]">Storage & care</h3>
-      <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[13.5px] leading-relaxed text-slate-600 marker:text-[#d6008a]">
+    <div className="rounded-2xl bg-brand-50 p-5">
+      <h3 className="text-[14px] font-semibold text-ink">Storage & care</h3>
+      <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[13.5px] leading-relaxed text-ink-soft marker:text-brand-500">
         {tips.map((tip) => (
           <li key={tip}>{tip}</li>
         ))}
@@ -196,7 +201,7 @@ const ProductDetailTabs = ({ product, selectedId }) => {
   };
 
   return (
-    <Reveal aria-label="Product details" className="border-y border-violet-100/70 bg-white">
+    <Reveal aria-label="Product details" className="border-y border-line/70 bg-white">
       <div className={`${CONTAINER} py-12 md:py-16`}>
         <div
           role="tablist"
@@ -221,8 +226,8 @@ const ProductDetailTabs = ({ product, selectedId }) => {
                 onKeyDown={(e) => handleKeyDown(e, i)}
                 className={`inline-flex h-10 flex-shrink-0 items-center rounded-full px-5 text-[13px] font-semibold whitespace-nowrap transition-all ${FOCUS_RING} ${
                   isActive
-                    ? `${BRAND_GRADIENT} text-white shadow-[0_4px_14px_rgba(124,58,237,0.25)]`
-                    : "border border-slate-200 bg-white text-slate-600 hover:border-pink-200 hover:text-[#d6008a]"
+                    ? `${BRAND_GRADIENT} text-white shadow-[0_4px_14px_rgba(154,109,232,0.25)]`
+                    : "border border-line bg-white text-ink-soft hover:border-brand-200 hover:text-brand-600"
                 }`}
               >
                 {label}
@@ -236,7 +241,7 @@ const ProductDetailTabs = ({ product, selectedId }) => {
           id={`${baseId}-panel-${activeTab}`}
           aria-labelledby={`${baseId}-tab-${activeTab}`}
           tabIndex={0}
-          className={`mt-6 rounded-3xl border border-slate-100 bg-white p-5 sm:p-8 ${FOCUS_RING}`}
+          className={`mt-6 rounded-3xl border border-line bg-white p-5 sm:p-8 ${FOCUS_RING}`}
         >
           {panels[activeTab]}
         </div>

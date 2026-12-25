@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 520" role="img" aria-label="Care N Safe pad 9-layer cross-section">
+  <defs>
+    <linearGradient id="cs-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fdf2f8"/><stop offset="0.5" stop-color="#f5f3ff"/><stop offset="1" stop-color="#f0fdfa"/>
+    </linearGradient>
+    <linearGradient id="cs-shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="cs-soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#9d174d" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <rect width="820" height="520" rx="28" fill="url(#cs-bg)"/>
+  <circle cx="720" cy="90" r="120" fill="#f9a8d4" opacity="0.18"/>
+  <circle cx="90" cy="440" r="90" fill="#5eead4" opacity="0.16"/>
+
+  <text x="60" y="70" font-family="Georgia, serif" font-size="30" font-weight="700" fill="#831843">9-Layer Protection System</text>
+  <text x="60" y="100" font-family="Inter, sans-serif" font-size="15" fill="#6b5b6e">Science + Nature, engineered layer by layer</text>
+
+  <!-- Stacked pad layers (rounded capsule shape) -->
+  <g filter="url(#cs-soft)" transform="translate(60 140)">
+    <!-- capsule clip -->
+    <clipPath id="pad-clip"><rect x="0" y="0" width="480" height="300" rx="150"/></clipPath>
+    <g clip-path="url(#pad-clip)">
+      <rect x="0" y="0"   width="480" height="34" fill="#fbcfe8"/>
+      <rect x="0" y="34"  width="480" height="34" fill="#f9a8d4"/>
+      <rect x="0" y="68"  width="480" height="34" fill="#e9d5ff"/>
+      <rect x="0" y="102" width="480" height="34" fill="#c4b5fd"/>
+      <rect x="0" y="136" width="480" height="34" fill="#a78bfa"/>
+      <rect x="0" y="170" width="480" height="34" fill="#99f6e4"/>
+      <rect x="0" y="204" width="480" height="34" fill="#5eead4"/>
+      <rect x="0" y="238" width="480" height="34" fill="#2dd4bf"/>
+      <rect x="0" y="272" width="480" height="28" fill="#14b8a6"/>
+      <rect x="0" y="0" width="480" height="150" fill="url(#cs-shine)" opacity="0.35"/>
+      <!-- absorbency droplets in core -->
+      <g fill="#ffffff" opacity="0.65">
+        <circle cx="150" cy="150" r="6"/><circle cx="240" cy="140" r="8"/><circle cx="330" cy="158" r="6"/>
+        <circle cx="200" cy="185" r="5"/><circle cx="300" cy="180" r="7"/>
+      </g>
+    </g>
+    <rect x="0" y="0" width="480" height="300" rx="150" fill="none" stroke="#ffffff" stroke-width="4"/>
+    <!-- anion sparkles floating above -->
+    <g fill="#ec4899">
+      <path d="M240 -14 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 z"/>
+    </g>
+    <g fill="#8b5cf6" opacity="0.9">
+      <path d="M120 -6 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 z"/>
+      <path d="M370 -8 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 z"/>
+    </g>
+  </g>
+
+  <!-- Legend -->
+  <g font-family="Inter, sans-serif" font-size="15" transform="translate(590 150)">
+    <g><rect width="18" height="18" rx="5" fill="#f9a8d4"/><text x="28" y="14" fill="#2a1a2e">Breathable top sheet</text></g>
+    <g transform="translate(0 34)"><rect width="18" height="18" rx="5" fill="#e9d5ff"/><text x="28" y="14" fill="#2a1a2e">Anion freshness layer</text></g>
+    <g transform="translate(0 68)"><rect width="18" height="18" rx="5" fill="#c4b5fd"/><text x="28" y="14" fill="#2a1a2e">Graphene + Chitosan</text></g>
+    <g transform="translate(0 102)"><rect width="18" height="18" rx="5" fill="#a78bfa"/><text x="28" y="14" fill="#2a1a2e">Nano-silver + FIR</text></g>
+    <g transform="translate(0 136)"><rect width="18" height="18" rx="5" fill="#5eead4"/><text x="28" y="14" fill="#2a1a2e">Japan Sumitomo SAP core</text></g>
+    <g transform="translate(0 170)"><rect width="18" height="18" rx="5" fill="#14b8a6"/><text x="28" y="14" fill="#2a1a2e">Breathable back sheet</text></g>
+  </g>
+</svg>

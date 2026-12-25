@@ -18,10 +18,10 @@ const SWIPE_MIN_PX = 40;
 const ZOOM_ORIGIN = "origin-[var(--zoom-x)_var(--zoom-y)]";
 const ZOOMED = "scale-[1.6]";
 
-const IMAGE_BACKGROUND = "bg-gradient-to-b from-[#fff5fa] to-[#f5effd]";
+const IMAGE_BACKGROUND = "bg-gradient-to-br from-[#fff4f8] via-[#fbe6f1] to-[#f4eefb]";
 const IMAGE_FIT = "absolute inset-0 h-full w-full object-contain p-6 mix-blend-multiply sm:p-10";
 
-const NAV_BUTTON = `absolute top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-pink-100 bg-white/90 text-[#1e1a3a] shadow-[0_6px_18px_rgba(59,42,138,0.12)] backdrop-blur-sm hover:text-[#d6008a] transition-all lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100 ${FOCUS_RING}`;
+const NAV_BUTTON = `absolute top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-white/90 text-ink shadow-[0_6px_18px_rgba(36,21,37,0.12)] backdrop-blur-sm hover:text-brand-600 transition-all lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100 ${FOCUS_RING}`;
 
 const mainImageProps = (url) => ({
   src: cloudinaryUrl(url, MAIN_WIDTH),
@@ -115,12 +115,12 @@ const ProductGallery = ({ images, name, variantId, preloadUrls = [] }) => {
         onPointerLeave={() => setIsZooming(false)}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className={`group relative aspect-square w-full touch-pan-y overflow-hidden rounded-3xl border border-pink-100 [--zoom-x:50%] [--zoom-y:50%] ${IMAGE_BACKGROUND} ${
+        className={`group relative aspect-square w-full touch-pan-y overflow-hidden rounded-panel border border-line [--zoom-x:50%] [--zoom-y:50%] ${IMAGE_BACKGROUND} ${
           hasShownImage ? "cursor-zoom-in" : ""
         }`}
       >
         {!current && (
-          <div className="absolute inset-0 flex items-center justify-center text-pink-200">
+          <div className="absolute inset-0 flex items-center justify-center text-brand-200">
             <Package size={64} aria-hidden="true" />
             <span className="sr-only">No image available for {name}</span>
           </div>
@@ -187,7 +187,7 @@ const ProductGallery = ({ images, name, variantId, preloadUrls = [] }) => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2, delay: 0.15 }}
-              className="absolute top-3 right-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#d6008a] shadow-sm"
+              className="absolute top-3 right-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-brand-600 shadow-sm"
             >
               <Loader2 size={18} aria-hidden="true" className="animate-spin" />
               <span className="sr-only">Loading image…</span>
@@ -205,7 +205,7 @@ const ProductGallery = ({ images, name, variantId, preloadUrls = [] }) => {
             </button>
             <span
               aria-hidden="true"
-              className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-[#1e1a3a]/70 px-2.5 py-1 text-[11px] font-bold text-white lg:hidden"
+              className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-plum-800/70 px-2.5 py-1 text-[11px] font-bold text-white lg:hidden"
             >
               {activeIndex + 1} / {count}
             </span>
@@ -228,7 +228,7 @@ const ProductGallery = ({ images, name, variantId, preloadUrls = [] }) => {
                   aria-label={`Show image ${i + 1} of ${count}`}
                   aria-current={isActive ? "true" : undefined}
                   className={`block h-16 w-16 overflow-hidden rounded-xl border-2 transition-colors sm:h-20 sm:w-20 ${IMAGE_BACKGROUND} ${FOCUS_RING} ${
-                    isActive ? "border-[#d6008a]" : "border-transparent hover:border-pink-200"
+                    isActive ? "border-brand-500" : "border-transparent hover:border-brand-200"
                   }`}
                 >
                   <img

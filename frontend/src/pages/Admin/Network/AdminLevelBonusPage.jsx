@@ -10,7 +10,7 @@ import { roleStyle } from "../../../components/Admin/Network/networkStyles";
 
 const CARD = "rounded-2xl border border-slate-200 bg-white";
 const DARK_BUTTON =
-  "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3 text-[12.5px] font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400";
+  "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3 text-[12.5px] font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
 
 const toInput = (paise) => (paise ? String(paise / 100) : "");
 const formatRupees = (rupees) => `₹${rupees.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
@@ -106,10 +106,10 @@ const AdminLevelBonusPage = () => {
   const ladderExample = [...roles].sort((a, b) => b.rank - a.rank);
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
+    <div className="mx-auto max-w-7xl p-4 sm:p-6">
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-[26px] font-semibold tracking-tight text-slate-900">Level bonus</h1>
+          <h1 className="text-[24px] font-bold leading-tight tracking-tight text-slate-900">Level bonus</h1>
           <p className="mt-1 text-[13.5px] text-slate-500">₹ per unit each role earns when a product is bought in their downline.</p>
         </div>
         <Link

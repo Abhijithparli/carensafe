@@ -9,7 +9,7 @@ import { FRONTEND_ROUTES, memberDashboardPath } from "../../constants/frontendRo
 import { FOCUS_RING } from "../../constants/customerTheme";
 
 const fullName = (person) => [person?.firstName, person?.lastName].filter(Boolean).join(" ");
-const CRUMB = `rounded-md px-1 font-semibold text-slate-500 hover:text-[#d6008a] ${FOCUS_RING}`;
+const CRUMB = `rounded-md px-1 font-semibold text-ink-soft hover:text-brand-600 ${FOCUS_RING}`;
 
 // You › (members in between) › this member
 const Breadcrumb = ({ path, member }) => (
@@ -30,7 +30,7 @@ const Breadcrumb = ({ path, member }) => (
       ))}
       <li className="flex items-center gap-1">
         <ChevronRight size={14} aria-hidden="true" className="text-slate-300" />
-        <span aria-current="page" className="px-1 font-bold text-[#1e1a3a]">
+        <span aria-current="page" className="px-1 font-bold text-ink">
           {fullName(member)}
         </span>
       </li>
@@ -39,7 +39,7 @@ const Breadcrumb = ({ path, member }) => (
 );
 
 const BackLink = ({ to, label }) => (
-  <Link to={to} className={`inline-flex min-h-10 w-fit items-center gap-1.5 rounded-full px-2 text-[13px] font-bold text-[#d6008a] hover:text-[#9d0063] ${FOCUS_RING}`}>
+  <Link to={to} className={`inline-flex min-h-10 w-fit items-center gap-1.5 rounded-btn px-2 text-[13px] font-semibold text-brand-600 hover:text-brand-700 ${FOCUS_RING}`}>
     <ArrowLeft size={15} aria-hidden="true" /> {label}
   </Link>
 );

@@ -1,11 +1,11 @@
-import { useId, useLayoutEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { LazyMotion, MotionConfig, domAnimation, m } from "framer-motion";
+import { m } from "framer-motion";
 import toast from "react-hot-toast";
 import { Trash2 } from "lucide-react";
-import Header from "../../components/Layout/Header";
-import Footer from "../../components/Layout/Footer";
+import Breadcrumb from "../../components/Layout/Breadcrumb";
+import StorePage from "../../components/Layout/StorePage";
 import SectionError from "../../components/Home/SectionError";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
 import CartItemCard from "../../components/Cart/CartItemCard";
@@ -28,7 +28,7 @@ import {
 import { useWishlistIds } from "../../hooks/Wishlist/WishlistHooks";
 import { showLoginRequired, useRequireAuth } from "../../hooks/Auth/useRequireAuth";
 import { FRONTEND_ROUTES } from "../../constants/frontendRoutes";
-import { CONTAINER, FOCUS_RING, PAGE_BACKGROUND } from "../../constants/customerTheme";
+import { CONTAINER, FOCUS_RING } from "../../constants/customerTheme";
 import { usePageTitle } from "../../hooks/common/usePageTitle";
 
 const UNDO_DURATION = 5000;
@@ -36,7 +36,6 @@ const UNDO_DURATION = 5000;
 const itemsLabel = (count) => `${count} ${count === 1 ? "item" : "items"}`;
 
 const CartPage = () => {
-  const headingId = useId();
   const navigate = useNavigate();
   const [isClearOpen, setIsClearOpen] = useState(false);
   // Guests have a cart in the browser: checkout and the wishlist need an account
@@ -56,10 +55,6 @@ const CartPage = () => {
   const hasItems = items.length > 0;
   // Enabled while at least one line can be ordered (out-of-stock / unavailable lines are left out of the total)
   const canCheckout = Boolean(summary?.itemCount);
-
-  useLayoutEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
 
   usePageTitle("My Cart");
 
@@ -142,7 +137,7 @@ const CartPage = () => {
             <button
               type="button"
               onClick={() => setIsClearOpen(true)}
-              className={`inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition-colors ${FOCUS_RING}`}
+              className={`inline-flex h-10 items-center gap-1.5 rounded-btn px-3 text-[13px] font-semibold text-ink-soft hover:bg-rose-50 hover:text-rose-600 transition-colors ${FOCUS_RING}`}
             >
               <Trash2 size={15} aria-hidden="true" />
               Clear cart
@@ -163,56 +158,33 @@ const CartPage = () => {
   }
 
   return (
-    <div className={`min-h-screen flex flex-col font-sans ${PAGE_BACKGROUND}`}>
-      <Header />
+    <>
+      <StorePage>
+        <section className={`${CONTAINER} py-10`}>
+          <Breadcrumb items={[{ label: "Cart" }]} />
+          <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: "easeOut" }}>
+            <h1 className="mt-4 flex flex-wrap items-baseline gap-x-3 font-display text-3xl text-ink">
+              Your Cart
+              {hasItems && (
+                <span className="font-sans text-base font-medium text-ink-soft" aria-live="polite">
+                  ({itemsLabel(summary.totalQuantity)})
+                </span>
+              )}
+            </h1>
+            <DeliveryOfferStrip className="mt-6" />
+            <div className="mt-6">{content}</div>
+          </m.div>
+        </section>
 
-      <LazyMotion features={domAnimation} strict>
-        <MotionConfig reducedMotion="user">
-          <main className="flex-1 overflow-x-clip">
-            <DeliveryOfferStrip />
-            <section aria-labelledby={headingId} className={`${CONTAINER} pt-8 pb-12`}>
-              <div className="mx-auto max-w-[1240px]">
-                <m.div
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.25, ease: "easeOut" }}
-                >
-                  <h1
-                    id={headingId}
-                    className="flex flex-wrap items-baseline gap-x-3 text-[30px] font-extrabold leading-tight tracking-tight text-[#1e1a3a] sm:text-[40px]"
-                  >
-                    <span>
-                      My <span className="font-accent font-medium italic text-[#d6008a]">Cart</span>
-                    </span>
-                    {hasItems && (
-                      <span className="text-[15px] font-semibold tracking-normal text-slate-500 sm:text-[17px]" aria-live="polite">
-                        ({itemsLabel(summary.totalQuantity)})
-                      </span>
-                    )}
-                  </h1>
+        {!isLoading && !isError && <CartRecommendations hasItems={hasItems} />}
 
-                  <div className="mt-6">{content}</div>
-                </m.div>
-              </div>
-            </section>
+        {hasItems && (
+          <MobileCheckoutBar total={summary.total} itemCount={summary.itemCount} canCheckout={canCheckout} onCheckout={handleCheckout} />
+        )}
+      </StorePage>
 
-            {!isLoading && !isError && <CartRecommendations hasItems={hasItems} />}
-          </main>
-
-          {hasItems && (
-            <MobileCheckoutBar
-              total={summary.total}
-              itemCount={summary.itemCount}
-              canCheckout={canCheckout}
-              onCheckout={handleCheckout}
-            />
-          )}
-        </MotionConfig>
-      </LazyMotion>
-
-      <Footer />
-      {/* Keeps the page end reachable above the mobile checkout bar (footer-coloured where the footer shows, tablets) */}
-      {hasItems && <div aria-hidden="true" className="h-20 md:bg-[#2c265a] lg:hidden" />}
+      {/* Keeps the page end reachable above the phone / tablet checkout bar */}
+      {hasItems && <div aria-hidden="true" className="h-20 bg-cream lg:hidden" />}
 
       <ConfirmDialog
         open={isClearOpen}
@@ -224,7 +196,7 @@ const CartPage = () => {
         onConfirm={handleClear}
         onCancel={() => setIsClearOpen(false)}
       />
-    </div>
+    </>
   );
 };
 

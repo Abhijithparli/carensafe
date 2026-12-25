@@ -1,61 +1,23 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { LazyMotion, MotionConfig, domAnimation, m } from "framer-motion";
+import { useCallback, useEffect, useRef } from "react";
+import { useSearchParams } from "react-router-dom";
+import { m } from "framer-motion";
 import toast from "react-hot-toast";
-import { ChevronRight, Heart, HeartOff, ShoppingBag } from "lucide-react";
-import Header from "../../components/Layout/Header";
-import Footer from "../../components/Layout/Footer";
+import { Heart, HeartOff } from "lucide-react";
+import StorePage from "../../components/Layout/StorePage";
+import EmptyCard from "../../components/common/EmptyCard";
 import ProductCard from "../../components/Products/ProductCard";
 import ProductCardSkeleton from "../../components/Products/ProductCardSkeleton";
 import SectionError from "../../components/Home/SectionError";
 import ShopPagination from "../../components/Shop/ShopPagination";
 import { useAddToWishlist, useGetWishlist, useRemoveFromWishlist } from "../../hooks/Wishlist/WishlistHooks";
 import { FRONTEND_ROUTES } from "../../constants/frontendRoutes";
-import { CONTAINER, FOCUS_RING, PAGE_BACKGROUND, PINK_BUTTON } from "../../constants/customerTheme";
+import { CONTAINER } from "../../constants/customerTheme";
 import { usePageTitle } from "../../hooks/common/usePageTitle";
 
 const PAGE_SIZE = 12;
-const SKELETON_COUNT = 6;
+const SKELETON_COUNT = 4;
 const UNDO_DURATION = 5000;
-// 2 compact cards per row on phones and tablets, 3 from laptops (the page is capped at 1240px so cards stay a sensible size)
-const GRID = "grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5";
-
-// Hidden on phones (the bottom tab bar already says where you are)
-const WishlistBreadcrumb = () => (
-  <nav aria-label="Breadcrumb" className="hidden sm:block">
-    <ol className="flex items-center gap-1.5 text-[12.5px] font-medium text-slate-500">
-      <li className="flex items-center gap-1.5">
-        <Link
-          to={FRONTEND_ROUTES.HOME}
-          className={`inline-flex min-h-10 items-center rounded-md hover:text-[#d6008a] transition-colors ${FOCUS_RING}`}
-        >
-          Home
-        </Link>
-        <ChevronRight size={14} aria-hidden="true" className="text-slate-300" />
-      </li>
-      <li aria-current="page" className="font-semibold text-[#1e1a3a]">
-        Wishlist
-      </li>
-    </ol>
-  </nav>
-);
-
-const EmptyState = () => (
-  <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-pink-200 bg-white px-6 py-14 text-center sm:py-20">
-    <span className="mb-3 flex h-24 w-24 items-center justify-center rounded-full bg-[#fff5fa]">
-      <Heart size={44} strokeWidth={1.6} aria-hidden="true" className="fill-pink-100 text-pink-300" />
-    </span>
-    <p className="text-[18px] font-extrabold text-[#1e1a3a]">Your wishlist is empty</p>
-    <p className="max-w-[340px] text-[13.5px] leading-relaxed text-slate-500">Save products you love and find them here</p>
-    <Link
-      to={FRONTEND_ROUTES.SHOP}
-      className={`mt-4 inline-flex h-11 items-center gap-2 rounded-full px-6 text-[14px] font-bold ${PINK_BUTTON} ${FOCUS_RING}`}
-    >
-      <ShoppingBag size={16} aria-hidden="true" />
-      Start Shopping
-    </Link>
-  </div>
-);
+const GRID = "grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4";
 
 // Message for the dark AppToast body
 const UndoToast = ({ onUndo }) => (
@@ -64,7 +26,7 @@ const UndoToast = ({ onUndo }) => (
     <button
       type="button"
       onClick={onUndo}
-      className="inline-flex h-9 flex-shrink-0 items-center rounded-full bg-[#fff5fa] px-3.5 text-[13px] font-bold text-[#d6008a] hover:bg-pink-100 hover:text-[#9d0063] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d6008a]/30"
+      className="inline-flex h-9 flex-shrink-0 items-center rounded-btn bg-brand-50 px-3.5 text-[13px] font-semibold text-brand-600 hover:bg-brand-100 hover:text-brand-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30"
     >
       Undo
     </button>
@@ -72,7 +34,6 @@ const UndoToast = ({ onUndo }) => (
 );
 
 const WishlistPage = () => {
-  const headingId = useId();
   const gridTopRef = useRef(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const page = Math.max(1, parseInt(searchParams.get("page"), 10) || 1);
@@ -100,10 +61,6 @@ const WishlistPage = () => {
     },
     [setSearchParams]
   );
-
-  useLayoutEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
 
   usePageTitle("My Wishlist");
 
@@ -162,7 +119,15 @@ const WishlistPage = () => {
   } else if (isError) {
     content = <SectionError message="We couldn't load your wishlist." onRetry={refetch} isRetrying={isFetching} />;
   } else if (total === 0) {
-    content = <EmptyState />;
+    content = (
+      <EmptyCard
+        icon={Heart}
+        title="Nothing saved yet"
+        text="Tap the heart on a product to keep it here."
+        to={FRONTEND_ROUTES.SHOP}
+        actionLabel="Browse Products"
+      />
+    );
   } else {
     content = (
       <>
@@ -181,52 +146,30 @@ const WishlistPage = () => {
   }
 
   return (
-    <div className={`min-h-screen flex flex-col font-sans ${PAGE_BACKGROUND}`}>
-      <Header />
-
-      <LazyMotion features={domAnimation} strict>
-        <MotionConfig reducedMotion="user">
-          <main className="flex-1 overflow-x-clip">
-            <section aria-labelledby={headingId} className={`${CONTAINER} pt-4 pb-16 sm:pt-6`}>
-              <div className="mx-auto max-w-[1240px]">
-                <WishlistBreadcrumb />
-
-                <m.div
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.25, ease: "easeOut" }}
-                >
-                  <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 sm:mt-2">
-                    <div>
-                      <span className="hidden items-center rounded-full border border-pink-100 bg-white px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#d6008a] sm:inline-flex">
-                        Saved for Later
-                      </span>
-                      <h1
-                        id={headingId}
-                        className="text-[24px] font-extrabold leading-tight tracking-tight text-[#1e1a3a] sm:mt-3 sm:text-[40px]"
-                      >
-                        My <span className="font-accent font-medium italic text-[#d6008a]">Wishlist</span>
-                      </h1>
-                    </div>
-                    {total > 0 && (
-                      <p className="text-[13px] font-semibold text-slate-500 sm:text-[14px]" aria-live="polite">
-                        <span className="text-[#1e1a3a]">{total}</span> {total === 1 ? "item" : "items"}
-                      </p>
-                    )}
-                  </div>
-
-                  <div ref={gridTopRef} className="mt-4 scroll-mt-28 sm:mt-8">
-                    {content}
-                  </div>
-                </m.div>
-              </div>
-            </section>
-          </main>
-        </MotionConfig>
-      </LazyMotion>
-
-      <Footer />
-    </div>
+    <StorePage>
+      <m.section
+        aria-labelledby="wishlist-title"
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25, ease: "easeOut" }}
+        className={`${CONTAINER} py-14 sm:py-20`}
+      >
+        <p className="eyebrow text-ink-soft">Saved for later</p>
+        <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+          <h1 id="wishlist-title" className="font-display text-4xl text-ink sm:text-5xl">
+            Your wishlist
+          </h1>
+          {total > 0 && (
+            <p className="text-sm text-ink-soft" aria-live="polite">
+              {total} {total === 1 ? "item" : "items"}
+            </p>
+          )}
+        </div>
+        <div ref={gridTopRef} className="mt-10 scroll-mt-28">
+          {content}
+        </div>
+      </m.section>
+    </StorePage>
   );
 };
 

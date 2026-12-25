@@ -36,6 +36,12 @@ export const productTitle = (productName = "", variantName = "") => {
     return `${product} ${variant}`;
 };
 
+// The line under an item's name in carts and orders: what's inside when the variant says so, else its size and pieces
+export const itemMeta = (item) =>
+    item.contents || [item.size && `Size ${item.size}`, item.pieces && `${item.pieces} pcs`].filter(Boolean).join(" · ");
+
+export const percentOff = (price, mrp) => (mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0);
+
 export const isComboItem = (item) => Boolean(item?.isCombo);
 
 // Every badge the data supports, highest priority first. `price` is the price on show (card default variant

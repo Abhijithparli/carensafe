@@ -23,8 +23,8 @@ const END_STATES = {
   payment_failed: { label: "Payment failed", icon: X, dot: "bg-rose-500 text-white", text: "text-rose-600" },
   payment_expired: { label: "Payment expired", icon: X, dot: "bg-rose-500 text-white", text: "text-rose-600" },
   return_requested: { label: "Return requested", icon: RotateCcw, dot: "bg-amber-500 text-white", text: "text-amber-700" },
-  returned: { label: "Returned", icon: PackageCheck, dot: "bg-slate-600 text-white", text: "text-slate-700" },
-  partially_returned: { label: "Partially returned", icon: PackageCheck, dot: "bg-slate-600 text-white", text: "text-slate-700" },
+  returned: { label: "Returned", icon: PackageCheck, dot: "bg-slate-600 text-white", text: "text-ink" },
+  partially_returned: { label: "Partially returned", icon: PackageCheck, dot: "bg-slate-600 text-white", text: "text-ink" },
 };
 
 // Latest time the history reached `status`
@@ -34,7 +34,7 @@ const reachedAt = (history, status) =>
 const Dot = ({ done, current, children, className }) => (
   <span
     className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-[12px] font-bold ${
-      className || (done ? "bg-[#d6008a] text-white" : current ? "border-2 border-[#d6008a] bg-white text-[#d6008a]" : "border border-slate-200 bg-white text-slate-400")
+      className || (done ? "bg-brand-500 text-white" : current ? "border-2 border-brand-500 bg-white text-brand-600" : "border border-line bg-white text-ink-faint")
     }`}
   >
     {children}
@@ -44,7 +44,7 @@ const Dot = ({ done, current, children, className }) => (
 const Connector = ({ filled }) => (
   <span
     aria-hidden="true"
-    className={`ml-[15px] h-6 w-0.5 rounded-full md:ml-0 md:h-0.5 md:w-auto md:flex-1 md:self-start md:mt-[15px] ${filled ? "bg-[#d6008a]" : "bg-slate-200"}`}
+    className={`ml-[15px] h-6 w-0.5 rounded-full md:ml-0 md:h-0.5 md:w-auto md:flex-1 md:self-start md:mt-[15px] ${filled ? "bg-brand-500" : "bg-slate-200"}`}
   />
 );
 
@@ -82,10 +82,10 @@ const TrackingStepper = ({ order }) => {
                 {done ? <Check size={15} strokeWidth={3} aria-hidden="true" /> : index + 1}
               </Dot>
               <span className="min-w-0">
-                <span className={`block text-[13px] font-bold ${done ? "text-[#1e1a3a]" : "text-slate-400"}`}>
+                <span className={`block text-[13px] font-bold ${done ? "text-ink" : "text-ink-faint"}`}>
                   {ORDER_STATUS_LABELS[step]}
                 </span>
-                {done && at && <span className="block text-[11.5px] text-slate-500">{formatShortDate(at)}</span>}
+                {done && at && <span className="block text-[11.5px] text-ink-soft">{formatShortDate(at)}</span>}
                 {!done && <span className="sr-only">Not yet</span>}
               </span>
             </li>
@@ -102,7 +102,7 @@ const TrackingStepper = ({ order }) => {
             <span className="min-w-0">
               <span className={`block text-[13px] font-bold ${end.text}`}>{end.label}</span>
               {reachedAt(history, order.orderStatus) && (
-                <span className="block text-[11.5px] text-slate-500">{formatShortDate(reachedAt(history, order.orderStatus))}</span>
+                <span className="block text-[11.5px] text-ink-soft">{formatShortDate(reachedAt(history, order.orderStatus))}</span>
               )}
             </span>
           </li>

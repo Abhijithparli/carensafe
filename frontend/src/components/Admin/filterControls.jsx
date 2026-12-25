@@ -5,7 +5,7 @@ import { ChevronDown, X } from "lucide-react";
 export const LIGHT_BUTTON =
   "inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-[13.5px] font-semibold text-slate-700 hover:bg-slate-50 transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-slate-400/30 disabled:opacity-60";
 export const FIELD =
-  "h-10 rounded-xl border border-slate-200 bg-white text-[13.5px] text-slate-700 focus:outline-none focus:border-slate-400 focus:ring-4 focus:ring-slate-400/15 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400";
+  "h-10 rounded-xl border border-slate-200 bg-white text-[13.5px] text-slate-700 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400";
 export const FIELD_LABEL = "text-[12px] font-semibold text-slate-600";
 
 // Compact select for a toolbar (screen-reader label only)

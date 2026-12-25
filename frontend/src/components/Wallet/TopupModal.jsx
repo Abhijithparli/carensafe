@@ -30,7 +30,7 @@ const TopupForm = ({ min, max, testMode, isPending, onSubmit }) => {
   return (
     <form onSubmit={handleSubmit(({ amount }) => onSubmit(amount))} noValidate className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${formId}-amount`} className="text-[12px] font-bold uppercase tracking-wide text-slate-500">
+        <label htmlFor={`${formId}-amount`} className="text-[12px] font-bold uppercase tracking-wide text-ink-soft">
           Amount (₹)
         </label>
         <input
@@ -40,7 +40,7 @@ const TopupForm = ({ min, max, testMode, isPending, onSubmit }) => {
           min={min}
           max={max}
           step={1}
-          className={`h-12 w-full rounded-xl border bg-white px-3.5 text-[18px] font-bold text-slate-800 outline-none focus:border-[#d6008a] focus:shadow-[0_0_0_3px_rgba(214,0,138,0.12)] ${errors.amount ? "border-rose-400" : "border-slate-200"}`}
+          className={`h-12 w-full rounded-xl border bg-white px-3.5 text-[18px] font-bold text-ink outline-none focus:border-brand-500 focus:shadow-[0_0_0_3px_rgba(233,79,155,0.12)] ${errors.amount ? "border-rose-400" : "border-line"}`}
           {...register("amount", { valueAsNumber: true })}
         />
         {errors.amount ? (
@@ -49,7 +49,7 @@ const TopupForm = ({ min, max, testMode, isPending, onSubmit }) => {
             {errors.amount.message}
           </p>
         ) : (
-          <p className="text-[12px] text-slate-500">
+          <p className="text-[12px] text-ink-soft">
             Between ₹{min} and ₹{max.toLocaleString("en-IN")}
           </p>
         )}
@@ -61,7 +61,7 @@ const TopupForm = ({ min, max, testMode, isPending, onSubmit }) => {
             key={value}
             type="button"
             onClick={() => setValue("amount", value, { shouldValidate: true })}
-            className={`inline-flex h-10 items-center rounded-full border border-pink-200 bg-white px-4 text-[13px] font-bold text-[#d6008a] hover:bg-[#fff5fa] ${FOCUS_RING}`}
+            className={`inline-flex h-10 items-center rounded-btn border border-line bg-white px-4 text-[13px] font-semibold text-ink hover:border-brand-200 hover:bg-cream ${FOCUS_RING}`}
           >
             ₹{value.toLocaleString("en-IN")}
           </button>
@@ -83,7 +83,7 @@ const TopupForm = ({ min, max, testMode, isPending, onSubmit }) => {
         {isPending && <Loader2 size={18} aria-hidden="true" className="animate-spin" />}
         Continue to pay
       </button>
-      <p className="flex items-center justify-center gap-1.5 text-[12px] text-slate-500">
+      <p className="flex items-center justify-center gap-1.5 text-[12px] text-ink-soft">
         <ShieldCheck size={13} aria-hidden="true" className="text-emerald-600" />
         Secured by Razorpay · UPI, cards, net banking
       </p>

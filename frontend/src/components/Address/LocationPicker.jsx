@@ -110,7 +110,7 @@ const LocationPicker = ({ initialCoords, target, onPick, onError }) => {
       ref={containerRef}
       role="region"
       aria-label="Map. Drag the pin or click the map to set the delivery location."
-      className="h-60 w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100"
+      className="h-60 w-full overflow-hidden rounded-2xl border border-line bg-lavender"
     />
   );
 };

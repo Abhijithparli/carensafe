@@ -10,7 +10,7 @@ import LogoutDialog from "../../components/common/LogoutDialog";
 import ProfileNav from "../../components/Profile/ProfileNav";
 import { CONTAINER, PAGE_BACKGROUND } from "../../constants/customerTheme";
 
-const CARD = "rounded-2xl border border-slate-100 bg-white shadow-[0_4px_18px_-12px_rgba(59,42,138,0.18)]";
+const CARD = "rounded-card border border-line bg-white shadow-card";
 
 // Avatar, name, email from the Redux user (refreshed after every profile change)
 const Identity = ({ user }) => {
@@ -19,8 +19,8 @@ const Identity = ({ user }) => {
     <div className="flex min-w-0 items-center gap-3">
       <UserAvatar user={user} className="h-14 w-14 text-[18px]" />
       <div className="min-w-0">
-        <p className="truncate text-[15px] font-extrabold text-[#1e1a3a]">{fullName}</p>
-        {user?.email && <p className="truncate text-[12.5px] text-slate-500">{user.email}</p>}
+        <p className="truncate text-[15px] font-bold text-ink">{fullName}</p>
+        {user?.email && <p className="truncate text-[12.5px] text-ink-soft">{user.email}</p>}
       </div>
     </div>
   );
@@ -28,7 +28,7 @@ const Identity = ({ user }) => {
 
 const TabLoader = () => (
   <div role="status" className="flex min-h-[320px] items-center justify-center">
-    <Loader2 size={28} aria-hidden="true" className="animate-spin text-[#d6008a]" />
+    <Loader2 size={28} aria-hidden="true" className="animate-spin text-brand-600" />
     <span className="sr-only">Loading…</span>
   </div>
 );
@@ -50,7 +50,7 @@ const ProfileLayout = () => {
             <div className={`${CONTAINER} pt-8 pb-16`}>
               <div className="mx-auto grid max-w-[1240px] gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start">
                 <aside className={`hidden p-4 lg:sticky lg:top-28 lg:block ${CARD}`}>
-                  <div className="border-b border-slate-100 px-2 pb-4 pt-1">
+                  <div className="border-b border-line px-2 pb-4 pt-1">
                     <Identity user={user} />
                   </div>
                   <div className="pt-3">
