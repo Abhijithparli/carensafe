@@ -366,7 +366,8 @@ Folders are PascalCase per feature (`Auth/`, `Admin/`, `Cart/`). Admin features 
   `tailwind.config.js` is **not** read by Tailwind v4, so don't add theme tokens there.
 - **Customer theme** (light only): the section layouts of the reference site (carensafe.com) with our own colours, wording and
   pictures: cream / white / blush / lavender bands, plum-800 dark sections, small-caps line + number above headings, gradient
-  accent words, thin rules, floating glass header. Colours, fonts, radii and shadows are `@theme` tokens in `index.css` (`cream`,
+  accent words, thin rules, header: full-width white bar at the top of the page, floating glass bar once it sticks. Below `xl` the links are
+  app-style tabs at the bottom (`HeaderParts/TabBar.jsx` + `MenuSheet.jsx`, none at checkout); anything fixed to the bottom sits above `var(--tab-bar)`. Colours, fonts, radii and shadows are `@theme` tokens in `index.css` (`cream`,
   `plum-*`, `ink*`, `brand-*`, `iris-*`, `blush`, `lavender`, `line`, `tint-280/320/350` = pack colours); use the tokens, not hex values.
   Fonts: Bricolage Grotesque (`font-display`, weight 500), Manrope (text), Inter in the admin. Utilities: `display-lg/md`,
   `eyebrow`, `text-gradient` / `text-gradient-light` (dark), `py-section`, `bg-brand-gradient(-soft)`, `bg-wellness`,

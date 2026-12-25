@@ -14,9 +14,9 @@ import { HOME } from "../../content/home";
 import { BTN_LG, BTN_PLUM, CONTAINER, CONTAINER_BLEED } from "../../constants/customerTheme";
 
 const LIMIT = 8;
-// Snap row on phones, 2 / 4 per row from sm / lg
-const ROW = `${CONTAINER_BLEED} mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-10 pt-3 [scrollbar-width:none] sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:mt-12 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden`;
-const ITEM = "w-[78%] shrink-0 snap-center sm:w-auto";
+// Phones: two cards side by side, swipe for more; 2 / 4 per row from sm / lg
+const ROW = `${CONTAINER_BLEED} mt-10 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-10 pt-3 [scrollbar-width:none] sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:mt-12 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden`;
+const ITEM = "w-[calc(50%-0.375rem)] shrink-0 snap-start sm:w-auto";
 
 // Newest products, with the shop's own categories as quick filters
 const HomeProducts = () => {

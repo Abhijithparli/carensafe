@@ -29,7 +29,7 @@ const PwaUpdatePrompt = () => {
   return (
     <div
       role="status"
-      className="fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[120] flex justify-center px-4 lg:bottom-6"
+      className="fixed inset-x-0 bottom-[calc(6rem+var(--tab-bar))] z-[120] flex justify-center px-4 lg:bottom-[calc(1.5rem+var(--tab-bar))]"
     >
       <div className="flex w-full max-w-[420px] items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-[0_12px_32px_-12px_rgba(38,22,74,0.35)]">
         <p className="flex-1 text-[14px] font-semibold text-ink">New version available</p>

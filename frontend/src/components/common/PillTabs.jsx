@@ -1,9 +1,9 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FOCUS_RING } from "../../constants/customerTheme";
 
 /**
  * Filter bar with one gradient pill that slides to the chosen tab. tabs: [{ key, label, count? }].
- * Scrolls sideways when the tabs don't fit.
+ * Scrolls sideways when the tabs don't fit, and brings the chosen one to the middle.
  */
 const PillTabs = ({ label, tabs, activeKey, onSelect, className = "" }) => {
   const listRef = useRef(null);
@@ -23,8 +23,17 @@ const PillTabs = ({ label, tabs, activeKey, onSelect, className = "" }) => {
     return () => observer.disconnect();
   }, [activeKey, signature]);
 
+  // Only the bar scrolls (scrollIntoView could move the page as well)
+  useEffect(() => {
+    const active = listRef.current.querySelector('[aria-pressed="true"]');
+    if (!active) return;
+    const bar = listRef.current.parentElement;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    bar.scrollTo({ left: active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2, behavior: reduceMotion ? "instant" : "smooth" });
+  }, [activeKey, signature]);
+
   return (
-    <div className={`max-w-full overflow-x-auto rounded-full bg-lavender p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${className}`}>
+    <div className={`max-w-full overflow-x-auto overscroll-x-contain rounded-full bg-lavender p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${className}`}>
       <div ref={listRef} role="group" aria-label={label} className="relative flex w-max gap-1">
         {pill && (
           <span

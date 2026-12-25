@@ -158,6 +158,20 @@ body {
   }
 }
 
+/* Space taken by the tabs at the bottom of the screen (Layout/HeaderParts/TabBar): the page ends above them, and so does
+   everything else that is fixed to the bottom */
+:root {
+  --tab-bar: 0px;
+}
+@media (width < 80rem) {
+  :root:has([data-tab-bar]) {
+    --tab-bar: calc(4.25rem + max(0.75rem, env(safe-area-inset-bottom)));
+  }
+}
+body {
+  padding-bottom: var(--tab-bar);
+}
+
 ::selection {
   background-color: var(--color-brand-500);
   color: #fff;
@@ -362,13 +376,17 @@ body {
 [data-page-change] [data-site-header] {
   view-transition-name: site-header;
 }
+[data-page-change] [data-tab-bar] {
+  view-transition-name: site-tabs;
+}
 ::view-transition-old(root) {
   animation: page-out 0.18s ease-out both;
 }
 ::view-transition-new(root) {
   animation: page-in 0.42s var(--ease-glide) both;
 }
-::view-transition-group(site-header) {
+::view-transition-group(site-header),
+::view-transition-group(site-tabs) {
   z-index: 2;
 }
 ::view-transition-group(product-image) {

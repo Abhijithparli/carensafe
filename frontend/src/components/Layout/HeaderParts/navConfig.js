@@ -33,7 +33,7 @@ export const isNetworkAccount = (user) => user?.accountType === "network";
 export const accountLinksFor = (user) =>
   ACCOUNT_LINKS.filter((link) => (isNetworkAccount(user) ? !link.customerOnly : !link.networkOnly));
 
-// Help links in the mobile drawer (the footer has the full list) and on the profile dashboard
+// Help links in the phone menu (the footer has the full list) and on the profile dashboard
 export const INFO_LINKS = [
   { label: "Track My Order", icon: MapPinned, to: FRONTEND_ROUTES.TRACK_ORDER },
   { label: "Partner programme", icon: Handshake, to: FRONTEND_ROUTES.AFFILIATE },

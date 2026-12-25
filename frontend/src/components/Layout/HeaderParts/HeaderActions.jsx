@@ -1,6 +1,6 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
-import { CircleUser, Heart, Menu, Search, ShoppingBag } from "lucide-react";
+import { CircleUser, Heart, Search, ShoppingBag } from "lucide-react";
+import CountBadge from "./CountBadge";
 import UserMenu from "./UserMenu";
 import { FRONTEND_ROUTES } from "../../../constants/frontendRoutes";
 import { useWishlistIds } from "../../../hooks/Wishlist/WishlistHooks";
@@ -12,31 +12,8 @@ const ICON = "h-[1.3rem] w-[1.3rem]";
 
 const itemCount = (count) => `${count} ${count === 1 ? "item" : "items"}`;
 
-// Pops when the count changes (not when a page opens with it)
-const CountBadge = ({ count }) => {
-  const [initialCount] = useState(count);
-  if (!(count > 0)) return null;
-  return (
-    <span
-      key={count}
-      className={`${count === initialCount ? "" : "animate-badge-pop"} absolute right-0.5 top-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-brand-500 text-white text-[10px] font-bold leading-[18px] text-center ring-2 ring-white`}
-    >
-      {count > 99 ? "99+" : count}
-    </span>
-  );
-};
-
-const HeaderActions = ({
-  isLoggedIn,
-  user,
-  isSearchOpen,
-  searchId,
-  onToggleSearch,
-  isDrawerOpen,
-  drawerId,
-  onOpenDrawer,
-  onLogout,
-}) => {
+// Below xl the cart, account and menu are in the tab bar at the bottom of the screen (TabBar)
+const HeaderActions = ({ isLoggedIn, user, isSearchOpen, searchId, onToggleSearch, onLogout }) => {
   const { data: cartCount = 0 } = useCartCount();
   const { data: wishlistIds } = useWishlistIds();
   const wishlistCount = wishlistIds?.size || 0;
@@ -54,6 +31,17 @@ const HeaderActions = ({
       >
         <Search aria-hidden="true" className="h-4 w-4 shrink-0" />
         Search
+      </button>
+      <button
+        type="button"
+        data-search-toggle
+        onClick={onToggleSearch}
+        aria-label="Search products"
+        aria-expanded={isSearchOpen}
+        aria-controls={searchId}
+        className={`lg:hidden ${ICON_BUTTON}`}
+      >
+        <Search aria-hidden="true" className={ICON} />
       </button>
 
       <Link
@@ -84,23 +72,11 @@ const HeaderActions = ({
         to={FRONTEND_ROUTES.CART}
         aria-label={cartCount ? `Cart, ${itemCount(cartCount)}` : "Cart"}
         title="Cart"
-        className={ICON_BUTTON}
+        className={`max-xl:hidden ${ICON_BUTTON}`}
       >
         <ShoppingBag aria-hidden="true" className={ICON} />
         <CountBadge count={cartCount} />
       </Link>
-
-      <button
-        type="button"
-        onClick={onOpenDrawer}
-        aria-label="Open menu"
-        title="Menu"
-        aria-expanded={isDrawerOpen}
-        aria-controls={drawerId}
-        className={`xl:hidden ${ICON_BUTTON}`}
-      >
-        <Menu aria-hidden="true" className={ICON} />
-      </button>
     </div>
   );
 };

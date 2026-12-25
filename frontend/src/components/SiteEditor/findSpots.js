@@ -52,8 +52,8 @@ const productAt = (element) => {
 /** What the visitor sees at this point: a text first, then a picture, a product, an entry of a list, the section. */
 export const spotAt = (x, y) => {
   const stack = document.elementsFromPoint(x, y);
-  // The header and open windows cover what lies behind them
-  const cover = stack[0]?.closest("header, dialog, [role=dialog]");
+  // The header, the tabs and open windows cover what lies behind them
+  const cover = stack[0]?.closest("header, dialog, [role=dialog], [data-tab-bar]");
   const elements = cover ? stack.filter((element) => cover.contains(element)) : stack;
 
   const textAt = (element, isHit) => {

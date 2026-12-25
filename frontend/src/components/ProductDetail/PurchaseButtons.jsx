@@ -22,7 +22,7 @@ const PurchaseButtons = ({ inStock, isPending = false, onAddToCart, onBuyNow, co
   return (
     <div className="grid grid-cols-2 gap-2 sm:gap-3">
       <button type="button" onClick={onAddToCart} disabled={isPending} className={`${BTN_GRADIENT} ${size}`}>
-        <Icon aria-hidden="true" className={`h-4 w-4 ${isPending ? "animate-spin" : ""}`} />
+        {(isPending || !compact) && <Icon aria-hidden="true" className={`h-4 w-4 shrink-0 ${isPending ? "animate-spin" : ""}`} />}
         Add to Cart
       </button>
       <button type="button" onClick={onBuyNow} disabled={isPending} className={`${BTN_OUTLINE} ${size}`}>

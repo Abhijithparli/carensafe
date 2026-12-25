@@ -31,7 +31,7 @@ const ImpersonationBanner = () => {
   return (
     <div
       role="status"
-      className="fixed inset-x-3 bottom-24 z-[150] mx-auto flex max-w-[560px] items-center gap-3 rounded-2xl border border-amber-300 bg-slate-900 px-4 py-2.5 text-white shadow-[0_12px_32px_-12px_rgba(15,23,42,0.6)] lg:inset-x-auto lg:bottom-6 lg:left-6 lg:mx-0"
+      className="fixed inset-x-3 bottom-[calc(6rem+var(--tab-bar))] z-[150] mx-auto flex max-w-[560px] items-center gap-3 rounded-2xl border border-amber-300 bg-slate-900 px-4 py-2.5 text-white shadow-[0_12px_32px_-12px_rgba(15,23,42,0.6)] lg:inset-x-auto lg:bottom-[calc(1.5rem+var(--tab-bar))] lg:left-6 lg:mx-0"
     >
       <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-amber-400 text-ink">
         <Eye size={16} aria-hidden="true" />

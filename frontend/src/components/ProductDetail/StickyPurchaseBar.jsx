@@ -13,10 +13,10 @@ const StickyPurchaseBar = ({ isVisible, variant, showSize, quantity, isPending, 
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 48 }}
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-[90] rounded-[22px] glass-solid px-4 py-3 md:hidden"
+        className="fixed inset-x-3 bottom-[calc(0.5rem+var(--tab-bar))] z-[90] rounded-[22px] glass-solid px-4 py-3 md:hidden"
       >
         <div className="flex items-center gap-3">
-          <div className="min-w-0 max-w-[45%] flex-shrink-0">
+          <div className="min-w-0 max-w-[32%] flex-shrink-0">
             <p className="text-[18px] font-bold leading-none text-ink">{formatPrice(variant.price)}</p>
             <p className="mt-1 truncate text-[11px] font-semibold text-ink-soft">
               {[showSize && (variant.optionValues?.join(", ") || `Size ${variant.size}`), (quantity > 1 || !showSize) && `Qty ${quantity}`].filter(Boolean).join(" · ")}
