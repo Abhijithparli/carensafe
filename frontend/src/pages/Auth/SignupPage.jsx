@@ -5,7 +5,7 @@ import { usePageTitle } from "../../hooks/common/usePageTitle";
 const SignupPage = () => {
   usePageTitle("Sign Up");
   return (
-    <AuthLayout title="Create your account">
+    <AuthLayout page="signup">
       <SignupForm />
     </AuthLayout>
   );

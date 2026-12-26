@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import SocialLinks from "../common/SocialLinks";
 import { POLICIES, POLICY_SLUGS } from "../../content/policies";
 import { SITE } from "../../content/site";
-import { FRONTEND_ROUTES, policyPath } from "../../constants/frontendRoutes";
+import { FRONTEND_ROUTES, SHOW_OUR_STORY, policyPath } from "../../constants/frontendRoutes";
 import { CONTAINER, FOCUS_RING } from "../../constants/customerTheme";
 import { usePageContent } from "../../hooks/common/useContent";
 import { phoneHref } from "../../utils/content";
@@ -31,7 +31,7 @@ const Footer = () => {
   const policies = usePageContent(POLICIES);
   const explore = [
     { label: menu.shop, to: FRONTEND_ROUTES.SHOP },
-    { label: menu.about, to: FRONTEND_ROUTES.ABOUT },
+    ...(SHOW_OUR_STORY ? [{ label: menu.about, to: FRONTEND_ROUTES.ABOUT }] : []),
     { label: menu.health, to: FRONTEND_ROUTES.MENSTRUAL_HEALTH },
     { label: menu.discover, to: FRONTEND_ROUTES.DISCOVER },
     { label: footer.partnersLink, to: FRONTEND_ROUTES.AFFILIATE },

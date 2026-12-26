@@ -1,4 +1,5 @@
 const { query, withTransaction } = require('../../db');
+const { NOT_ORDERABLE_STATUSES } = require('../../config/orders');
 const { compact, compactOrUndefined, containsPattern, paginated, offsetOf } = require('../../db/helpers');
 
 // ── Row → order object (the same shape the API has always returned) ─────────────────────────────────────────
@@ -72,6 +73,8 @@ const toOrder = (row, { items = [], history = [], withHistory = true, withCustom
         createdAt: row.created_at,
         updatedAt: row.updated_at
     };
+    // Admin only: when an admin ticked the order as ordered
+    if (withCustomer) order.orderedAt = row.ordered_at;
     if (withHistory) {
         order.statusHistory = history;
         order.razorpay = compactOrUndefined({ orderId: row.razorpay_order_id, paymentId: row.razorpay_payment_id });
@@ -134,7 +137,7 @@ const json = (value) => (value === undefined || value === null ? null : JSON.str
 const RETURN_ITEM_STATUSES = ['return_requested', 'return_approved'];
 
 /**
- * filters: { userId, orderStatuses: [], orderStatus, paymentStatus, hasReturnRequest, createdFrom, createdTo, search }
+ * filters: { userId, orderStatuses: [], orderStatus, paymentStatus, hasReturnRequest, isOrdered, createdFrom, createdTo, search }
  * search: order number, name / phone on the order, or the customer's name / email / phone (literal text)
  */
 const buildOrderWhere = (filters, params) => {
@@ -150,6 +153,9 @@ const buildOrderWhere = (filters, params) => {
     if (filters.hasReturnRequest) {
         where.push(`EXISTS (SELECT 1 FROM order_items ri WHERE ri.order_id = o.id AND ri.status = ANY(${add(RETURN_ITEM_STATUSES)}::text[]))`);
     }
+    // Still to order: not ticked, and an order that will be sent at all
+    if (filters.isOrdered === true) where.push('o.ordered_at IS NOT NULL');
+    if (filters.isOrdered === false) where.push(`o.ordered_at IS NULL AND NOT (o.order_status = ANY(${add(NOT_ORDERABLE_STATUSES)}::text[]))`);
     if (filters.createdFrom) where.push(`o.created_at >= ${add(filters.createdFrom)}`);
     if (filters.createdTo) where.push(`o.created_at <= ${add(filters.createdTo)}`);
 
@@ -337,6 +343,11 @@ class OrderRepository {
         );
         // The order changed: readers holding its old updated_at must notice
         if (rowCount > 0) await query('UPDATE orders SET updated_at = now() WHERE id = $1', [String(orderId)], session);
+    }
+
+    // Ticking twice keeps the first time
+    async setOrdered(orderId, ordered) {
+        await query('UPDATE orders SET ordered_at = CASE WHEN $2 THEN COALESCE(ordered_at, now()) END WHERE id = $1', [String(orderId), ordered]);
     }
 
     /**

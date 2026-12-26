@@ -4,8 +4,8 @@ const RETURN_IN_PROGRESS = ['return_requested', 'return_approved'];
 
 const sum = (values) => values.reduce((total, value) => total + value, 0);
 
-// "out_for_delivery" → "out for delivery"
-const readable = (status) => status.replace(/_/g, ' ');
+// "out_for_delivery" → "out for delivery"; "pending" is shown as "order placed" everywhere
+const readable = (status) => (status === 'pending' ? 'order placed' : status.replace(/_/g, ' '));
 
 const REASON_LABELS = {
     size_mismatch: 'size mismatch',

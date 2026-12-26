@@ -13,6 +13,7 @@ const { isUniqueViolation } = require('../../../db');
 const {
     RETURN_WINDOW_DAYS,
     USER_CANCELLABLE_STATUSES,
+    PLACED_STATUS,
     RETURNABLE_STATUSES,
     STATUS_GROUPS,
     PENDING_PAYMENT_STATUS
@@ -236,10 +237,10 @@ class OrderService {
                             pricing: { subtotal, discount: 0, shipping, total: subtotal + shipping, refundableAmount: 0, refundedAmount: 0 },
                             paymentMethod: method,
                             paymentStatus: method === 'wallet' ? 'paid' : 'pending',
-                            orderStatus: isOnline ? PENDING_PAYMENT_STATUS : 'confirmed',
+                            orderStatus: isOnline ? PENDING_PAYMENT_STATUS : PLACED_STATUS,
                             payment: { walletPaise, onlinePaise },
                             ...(isOnline && { expiresAt: new Date(now.getTime() + env.PAYMENT_EXPIRY_MINUTES * 60 * 1000) }),
-                            statusHistory: [{ status: isOnline ? PENDING_PAYMENT_STATUS : 'confirmed', note: placedNote, by: 'user', at: now }]
+                            statusHistory: [{ status: isOnline ? PENDING_PAYMENT_STATUS : PLACED_STATUS, note: placedNote, by: 'user', at: now }]
                         },
                         session
                     );
@@ -331,17 +332,17 @@ class OrderService {
         return saved;
     }
 
-    // Online payment captured for a pending_payment order: confirmed + paid, bought quantities leave the cart
+    // Online payment captured for a pending_payment order: placed + paid, bought quantities leave the cart
     async confirmPaidOrder(order, { razorpayPaymentId, method }, session) {
         const saved = await orderRepository.updateIfUnchanged(
             order._id,
             order.updatedAt,
             {
-                orderStatus: 'confirmed',
+                orderStatus: PLACED_STATUS,
                 paymentStatus: 'paid',
                 razorpay: { paymentId: razorpayPaymentId },
                 expiresAt: null,
-                history: [{ status: 'confirmed', note: `Payment received${method ? ` (${method})` : ''}`, by: 'system', at: new Date() }]
+                history: [{ status: PLACED_STATUS, note: `Payment received${method ? ` (${method})` : ''}`, by: 'system', at: new Date() }]
             },
             session
         );
@@ -354,7 +355,7 @@ class OrderService {
 
     /**
      * A payment captured after the order's stock was released (expired / failed / cancelled while paying). If every
-     * line can be reserved again and the wallet part debited again, the order is restored and confirmed; otherwise
+     * line can be reserved again and the wallet part debited again, the order is restored as placed; otherwise
      * returns null and nothing is changed (the caller refunds the payment). Inside the caller's transaction.
      */
     async reviveUnpaidOrder(order, { razorpayPaymentId, method }, session) {
@@ -389,7 +390,7 @@ class OrderService {
             order.updatedAt,
             {
                 items,
-                orderStatus: 'confirmed',
+                orderStatus: PLACED_STATUS,
                 paymentStatus: 'paid',
                 razorpay: { paymentId: razorpayPaymentId },
                 payment: { refundedWalletPaise: 0 },
@@ -401,7 +402,7 @@ class OrderService {
                 expiresAt: null,
                 history: [
                     {
-                        status: 'confirmed',
+                        status: PLACED_STATUS,
                         note: `Payment received after the payment window${method ? ` (${method})` : ''}; order restored`,
                         by: 'system',
                         at: now

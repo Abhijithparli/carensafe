@@ -48,6 +48,21 @@ const blacklistUntilExpiry = async (token, exp, value) => {
     if (secondsLeft > 0) await redisUtil.setEx(blacklistKey(token), secondsLeft, value);
 };
 
+// What a signed-in customer gets: the public profile and both tokens (the controller moves refreshToken into its cookie)
+const customerSession = (user) => ({
+    user: {
+        id: user._id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        avatarUrl: user.avatarUrl,
+        isAdmin: user.isAdmin,
+        accountType: user.accountType || 'customer'
+    },
+    accessToken: jwtUtil.generateAccessToken(user),
+    refreshToken: jwtUtil.generateRefreshToken(user)
+});
+
 class AuthService {
     async signup({ firstName, lastName, email, password, phone, referralCode }) {
         const normalizedEmail = email.trim().toLowerCase();
@@ -169,9 +184,8 @@ class AuthService {
         // No working referral: placed under the default sponsor (Admin › Settings), if one is set (best effort too)
         if (!referral?.placed) await networkService.placeUnderDefaultSponsor(newUser._id);
 
-        const { password, tokensValidAfter, googleId, referralCode, ...userResponse } = newUser;
-        if (referral?.referred) userResponse.referredBy = referral.referrerId;
-        return userResponse;
+        // The code proved the email is theirs: signed in right away, no separate login
+        return customerSession(newUser);
     }
 
     async login({ email, password }) {
@@ -212,22 +226,7 @@ class AuthService {
             throw error;
         }
 
-        const accessToken = jwtUtil.generateAccessToken(user);
-        const refreshToken = jwtUtil.generateRefreshToken(user);
-
-        return {
-            user: {
-                id: user._id,
-                firstName: user.firstName,
-                lastName: user.lastName,
-                email: user.email,
-                avatarUrl: user.avatarUrl,
-                isAdmin: user.isAdmin,
-                accountType: user.accountType || 'customer'
-            },
-            accessToken,
-            refreshToken
-        };
+        return customerSession(user);
     }
 
     // referralCode: only used when this creates a NEW account (an unusable code is ignored here)
@@ -291,22 +290,7 @@ class AuthService {
             if (!referral?.placed) await networkService.placeUnderDefaultSponsor(user._id);
         }
 
-        const accessToken = jwtUtil.generateAccessToken(user);
-        const refreshToken = jwtUtil.generateRefreshToken(user);
-
-        return {
-            user: {
-                id: user._id,
-                firstName: user.firstName,
-                lastName: user.lastName,
-                email: user.email,
-                avatarUrl: user.avatarUrl,
-                isAdmin: user.isAdmin,
-                accountType: user.accountType || 'customer'
-            },
-            accessToken,
-            refreshToken
-        };
+        return customerSession(user);
     }
 
     async adminLogin({ email, password }) {

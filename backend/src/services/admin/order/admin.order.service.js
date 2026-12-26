@@ -3,7 +3,7 @@ const productRepository = require('../../../repositories/user/product.repository
 const paymentRepository = require('../../../repositories/user/payment.repository');
 const orderService = require('../../user/order/order.service');
 const paymentService = require('../../user/payment/payment.service');
-const { ORDER_STATUSES, ADMIN_CANCELLABLE_STATUSES, STATUS_TRANSITIONS, PENDING_PAYMENT_STATUS } = require('../../../config/orders');
+const { ORDER_STATUSES, ADMIN_CANCELLABLE_STATUSES, STATUS_TRANSITIONS, PENDING_PAYMENT_STATUS, NOT_ORDERABLE_STATUSES } = require('../../../config/orders');
 const { readable, recalculatePricing, statusAfterReturns, isPrepaid, paymentStatusAfterRefund } = require('../../../utils/order');
 const { withTransaction } = require('../../../utils/transaction');
 
@@ -62,8 +62,10 @@ const toAdminOrder = (order, payments = []) => ({
 
 class AdminOrderService {
     // search: order number, name / phone on the order, or the customer's name / email / phone
-    async listOrders({ page, limit, search, orderStatus, paymentStatus, from, to, hasReturnRequest }) {
+    async listOrders({ page, limit, search, orderStatus, paymentStatus, from, to, hasReturnRequest, ordered }) {
         const filters = { orderStatus, paymentStatus, hasReturnRequest: Boolean(hasReturnRequest), search };
+        // 'true' = ticked as ordered, 'false' = still to order, '' = both
+        if (ordered) filters.isOrdered = ordered === 'true';
         if (from) filters.createdFrom = new Date(from);
         if (to) {
             // Whole "to" day included
@@ -99,7 +101,7 @@ class AdminOrderService {
         return toAdminOrder(order, payments);
     }
 
-    // Only the forward steps in STATUS_TRANSITIONS. Shipping needs courier + tracking number; delivery records
+    // Only the steps in STATUS_TRANSITIONS. Shipping can save courier + tracking (all optional); delivery records
     // deliveredAt and, for COD, marks the payment as paid.
     async updateStatus(orderId, { status, note, courier, trackingNumber, trackingUrl, expectedDelivery }) {
         const order = await orderRepository.findById(orderId);
@@ -112,16 +114,13 @@ class AdminOrderService {
         if (!allowed.includes(status)) {
             throw httpError(`Cannot change status from ${readable(order.orderStatus)} to ${readable(status)}.`, 400);
         }
-        if (status === 'shipped' && (!courier || !trackingNumber)) {
-            throw httpError('Courier and tracking number are required to mark an order as shipped.', 400);
-        }
 
         const now = new Date();
         const changes = { orderStatus: status };
         if (status === 'shipped') {
             changes.tracking = {
-                courier: courier.trim(),
-                trackingNumber: trackingNumber.trim(),
+                ...(courier?.trim() && { courier: courier.trim() }),
+                ...(trackingNumber?.trim() && { trackingNumber: trackingNumber.trim() }),
                 ...(trackingUrl && { trackingUrl: trackingUrl.trim() }),
                 ...(expectedDelivery && { expectedDelivery: new Date(expectedDelivery) })
             };
@@ -133,12 +132,25 @@ class AdminOrderService {
             if (order.paymentMethod === 'cod') changes.paymentStatus = 'paid';
         }
 
-        const defaultNote = status === 'shipped' ? `Shipped with ${courier.trim()} (${trackingNumber.trim()})` : undefined;
+        const { courier: by, trackingNumber: number } = changes.tracking || {};
+        const defaultNote =
+            status === 'shipped' && (by || number) ? `Shipped${by ? ` with ${by}` : ''}${number ? ` (${by ? '' : 'tracking number '}${number})` : ''}` : undefined;
         const saved = await orderRepository.updateIfUnchanged(order._id, order.updatedAt, {
             ...changes,
             history: [{ status, note: note?.trim() || defaultNote, by: 'admin', at: now }]
         });
         if (!saved) throw changedMeanwhile();
+        return this.getOrder(orderId);
+    }
+
+    // The admin's own tick "ordered": independent of the order status, never shown to the customer
+    async setOrdered(orderId, ordered) {
+        const order = await orderRepository.findById(orderId);
+        if (!order) throw notFound();
+        if (ordered && NOT_ORDERABLE_STATUSES.includes(order.orderStatus)) {
+            throw httpError(`A ${readable(order.orderStatus)} order can't be marked as ordered.`, 400);
+        }
+        await orderRepository.setOrdered(orderId, ordered);
         return this.getOrder(orderId);
     }
 

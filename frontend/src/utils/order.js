@@ -1,7 +1,7 @@
 // Order labels and pill colours (full Tailwind class strings, never built dynamically)
 
 export const ORDER_STATUS_LABELS = {
-  pending: "Pending",
+  pending: "Order placed",
   confirmed: "Confirmed",
   shipped: "Shipped",
   out_for_delivery: "Out for delivery",
@@ -110,7 +110,7 @@ export const ORDER_FILTERS = [
 ];
 
 // Tracking stepper: the happy path, in order
-export const TRACKING_STEPS = ["confirmed", "shipped", "out_for_delivery", "delivered"];
+export const TRACKING_STEPS = ["pending", "confirmed", "shipped", "out_for_delivery", "delivered"];
 
 // History entries also use item-level events (return_approved / return_rejected)
 const EVENT_LABELS = { refunded: "Refunded to wallet" };

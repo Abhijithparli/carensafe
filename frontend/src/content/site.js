@@ -1,4 +1,4 @@
-// Original texts used on every page: menu, footer, company details, login panel, small notes. Admin › Website editor saves
+// Original texts used on every page: menu, footer, company details, login and sign-up, small notes. Admin › Website editor saves
 // changes on top of these.
 export const SITE = {
   id: "site",
@@ -43,17 +43,21 @@ export const SITE = {
       },
     },
     login: {
-      label: "Login and sign-up panel",
+      label: "Log in",
+      hint: "The picture shows on computers only.",
       value: {
-        title: "Nice to see you.",
-        text: "Your orders, addresses and saved packs live here. New? It takes a minute, and we’ll send a code to your email to confirm it’s you.",
-        image: "/brand/people/kurta.webp",
-        items: [
-          { icon: "packageSearch", text: "Follow, cancel or return an order" },
-          { icon: "heart", text: "Keep a list of the packs you like" },
-          { icon: "gift", text: "Use a friend’s referral code" },
-          { icon: "lock", text: "We never sell your details" },
-        ],
+        title: "Welcome back",
+        image: "/brand/belief-woman.webp",
+        imageDescription: "A woman in a cream suit in front of soft pink fabric",
+      },
+    },
+    signup: {
+      label: "Sign up",
+      hint: "The picture shows on computers only.",
+      value: {
+        title: "Create your account",
+        image: "/brand/life-travel.webp",
+        imageDescription: "A woman on a train, looking out at green hills",
       },
     },
     emptyCart: {

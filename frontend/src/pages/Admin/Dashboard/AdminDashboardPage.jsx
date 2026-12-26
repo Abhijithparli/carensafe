@@ -40,7 +40,7 @@ const AttentionStrip = ({ stats }) => {
     { label: "Orders today", value: stats?.today, icon: CalendarCheck, tone: "bg-sky-50 text-sky-600", to: FRONTEND_ROUTES.ADMIN_ORDERS },
     {
       label: "Waiting to ship",
-      value: stats ? stats.byStatus.confirmed + stats.byStatus.partially_cancelled : undefined,
+      value: stats ? stats.byStatus.pending + stats.byStatus.confirmed + stats.byStatus.partially_cancelled : undefined,
       icon: PackageOpen,
       tone: "bg-amber-50 text-amber-600",
       to: FRONTEND_ROUTES.ADMIN_ORDERS,

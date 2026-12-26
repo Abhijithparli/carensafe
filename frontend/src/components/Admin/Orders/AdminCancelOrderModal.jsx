@@ -85,7 +85,7 @@ const CancelForm = ({ order, onDone }) => {
   );
 };
 
-/** Cancels every active item (stock goes back). Allowed while confirmed or shipped. */
+/** Cancels every active item (stock goes back). Allowed until it is out for delivery. */
 const AdminCancelOrderModal = ({ open, order, onClose }) => (
   <Modal open={open} title="Cancel this order?" description="All active items are cancelled and restocked. The customer sees the reason." onClose={onClose}>
     {order && <CancelForm order={order} onDone={onClose} />}

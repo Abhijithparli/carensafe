@@ -3,15 +3,16 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useUserLogin } from "../../hooks/Auth/AuthHooks";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Loader2 } from "lucide-react";
 import { useDispatch } from "react-redux";
 import { setAccessToken } from "../../store/slices/tokenSlice";
 import { setAuthUser } from "../../store/slices/authSlice";
-import { FRONTEND_ROUTES, postLoginPath } from "../../constants/frontendRoutes";
-import { getErrorMessage } from "../../utils/errorMessage";
+import { postLoginPath } from "../../constants/frontendRoutes";
 import AuthField from "./AuthField";
-import { BTN_GRADIENT, BTN_LG, CARD_SURFACE, FOCUS_RING, INPUT_BASE } from "../../constants/customerTheme";
+import AuthError from "./AuthError";
+import PasswordInput from "./PasswordInput";
+import { AUTH_LINK, AUTH_SUBMIT, authInput } from "./authStyles";
 import GoogleLoginButton from "./GoogleLoginButton";
 import ForgotPasswordModal from "./ForgotPasswordModal";
 
@@ -21,11 +22,8 @@ const loginSchema = z.object({
     password: z.string().min(1, "Password is required"),
 });
 
-const inputClass = (error) => `${INPUT_BASE} h-12 ${error ? "border-rose-400" : "border-line"}`;
-
 // ── Component ─────────────────────────────────────────────────
 const LoginForm = () => {
-    const [showPassword, setShowPassword] = useState(false);
     const [isForgotOpen, setIsForgotOpen] = useState(false);
 
     const {
@@ -36,7 +34,7 @@ const LoginForm = () => {
         formState: { errors },
     } = useForm({ resolver: zodResolver(loginSchema), mode: "onTouched" });
 
-    const { mutate, isPending, isError, error } = useUserLogin();
+    const { mutate, isPending, error } = useUserLogin();
     const navigate = useNavigate();
     const location = useLocation();
     const dispatch = useDispatch();
@@ -53,78 +51,30 @@ const LoginForm = () => {
     };
 
     return (
-        <div className={`${CARD_SURFACE} p-6`}>
-            <h2 className="font-display text-lg text-ink">Existing user</h2>
-            <p className="mb-5 text-sm text-ink-soft">Sign in to your Care N Safe account.</p>
-
-            {/* API banners */}
-            {isError && (
-                <div role="alert" className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-600">
-                    {getErrorMessage(error, "Login failed. Please try again.")}
-                </div>
-            )}
-
+        <>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+                <AuthError error={error} fallback="Login failed. Please try again." />
 
-                <AuthField id="login-email" label="Email Address" error={errors.email}>
-                    <input id="login-email" type="email" placeholder="you@email.com" autoComplete="email" className={inputClass(errors.email)} {...register("email")} />
+                <AuthField id="login-email" label="Email" error={errors.email}>
+                    <input id="login-email" type="email" placeholder="you@email.com" autoComplete="email" className={authInput(errors.email)} {...register("email")} />
                 </AuthField>
 
-                <AuthField id="login-password" label="Password" error={errors.password}>
-                    <div className="relative">
-                        <input
-                            id="login-password"
-                            type={showPassword ? "text" : "password"}
-                            placeholder="Enter your password"
-                            autoComplete="current-password"
-                            className={`${inputClass(errors.password)} pr-12`}
-                            {...register("password")}
-                        />
-                        <button
-                            type="button"
-                            onClick={() => setShowPassword(!showPassword)}
-                            aria-label={showPassword ? "Hide password" : "Show password"}
-                            className={`absolute right-1 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full text-ink-faint hover:text-ink-soft ${FOCUS_RING}`}
-                        >
-                            {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
-                        </button>
-                    </div>
-                </AuthField>
-
-                <div className="-my-2 flex justify-end">
-                    <button
-                        type="button"
-                        onClick={() => setIsForgotOpen(true)}
-                        className="inline-flex min-h-10 items-center -mr-2 rounded-btn px-2 text-sm font-semibold text-ink-soft hover:text-brand-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30"
-                    >
-                        Forgot Password?
+                <div>
+                    <AuthField id="login-password" label="Password" error={errors.password}>
+                        <PasswordInput id="login-password" autoComplete="current-password" error={errors.password} {...register("password")} />
+                    </AuthField>
+                    <button type="button" onClick={() => setIsForgotOpen(true)} className={`${AUTH_LINK} mt-1`}>
+                        Forgot your password?
                     </button>
                 </div>
 
-                {/* Submit */}
-                <button
-                    type="submit"
-                    disabled={isPending}
-                    className={`${BTN_GRADIENT} ${BTN_LG} w-full`}
-                >
-                    {isPending ? (
-                        <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" />
-                    ) : (
-                        "Sign In"
-                    )}
+                <button type="submit" disabled={isPending} className={AUTH_SUBMIT}>
+                    {isPending && <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" />}
+                    Log in
                 </button>
 
-                {/* OR divider + Google button (hidden when VITE_GOOGLE_CLIENT_ID is missing) */}
+                {/* Divider + Google button (hidden when VITE_GOOGLE_CLIENT_ID is missing) */}
                 <GoogleLoginButton />
-
-                {/* Signup link */}
-                <p className="text-center text-sm text-ink-soft">
-                    Don't have an account?{" "}
-                    {/* Pass the return path along, so signing up still brings the user back to where they were */}
-                    <Link to={FRONTEND_ROUTES.SIGNUP} state={location.state} className="font-semibold text-brand-600 hover:underline">
-                        Sign up
-                    </Link>
-                </p>
             </form>
 
             {/* Forgot password (Google sign-in users create a password here); afterwards their email is filled in */}
@@ -137,7 +87,7 @@ const LoginForm = () => {
                     setValue("password", "");
                 }}
             />
-        </div>
+        </>
     );
 };
 

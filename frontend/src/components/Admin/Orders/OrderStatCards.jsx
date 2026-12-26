@@ -10,7 +10,7 @@ const CARDS = [
     label: "To ship",
     icon: PackageOpen,
     tone: "bg-amber-50 text-amber-600",
-    value: (s) => s.byStatus.confirmed + s.byStatus.partially_cancelled,
+    value: (s) => s.byStatus.pending + s.byStatus.confirmed + s.byStatus.partially_cancelled,
   },
   { key: "inTransit", label: "In transit", icon: Truck, tone: "bg-violet-50 text-violet-600", value: (s) => s.byStatus.shipped + s.byStatus.out_for_delivery },
   { key: "delivered", label: "Delivered", icon: PackageCheck, tone: "bg-emerald-50 text-emerald-600", value: (s) => s.byStatus.delivered },

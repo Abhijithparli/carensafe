@@ -131,6 +131,7 @@ export const API_ROUTES = {
         RETURNS: "/admin/orders/returns",
         DETAIL: (id) => `/admin/orders/${id}`,
         UPDATE_STATUS: (id) => `/admin/orders/${id}/status`,
+        SET_ORDERED: (id) => `/admin/orders/${id}/ordered`,
         CANCEL: (id) => `/admin/orders/${id}/cancel`,
         DECIDE_RETURN: (id, itemId) => `/admin/orders/${id}/items/${itemId}/return`,
         RETURN_RECEIVED: (id, itemId) => `/admin/orders/${id}/items/${itemId}/return/received`,

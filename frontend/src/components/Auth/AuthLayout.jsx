@@ -1,70 +1,50 @@
 import { Link, useLocation } from "react-router-dom";
-import ContentIcon from "../common/ContentIcon";
 import StorePage from "../Layout/StorePage";
 import SantaSleigh, { SANTA_BAND_SPACE } from "../Seasonal/SantaSleigh";
 import { FRONTEND_ROUTES } from "../../constants/frontendRoutes";
-import { CONTAINER, FOCUS_RING } from "../../constants/customerTheme";
+import { FOCUS_RING } from "../../constants/customerTheme";
 import { SITE } from "../../content/site";
 import { useContent } from "../../hooks/common/useContent";
-import { isCutout } from "../../utils/picture";
 import { CHRISTMAS } from "../../utils/season";
 
-const TABS = [
-  { to: FRONTEND_ROUTES.LOGIN, label: "Log in" },
-  { to: FRONTEND_ROUTES.SIGNUP, label: "Create account" },
-];
+// The line under the heading leads to the other of the two pages
+const OTHER = {
+  login: { question: "New here?", label: "Create an account", to: FRONTEND_ROUTES.SIGNUP },
+  signup: { question: "Have an account already?", label: "Log in", to: FRONTEND_ROUTES.LOGIN },
+};
 
-// Login and signup: colour panel (from lg), and the form under Sign In / Sign Up tabs
-const AuthLayout = ({ title, children }) => {
-  const panel = useContent(SITE, "login");
-  const { pathname, state } = useLocation();
+// Login and signup: one white card with a photo beside the form (form only on phones and tablets). page: "login" | "signup".
+const AuthLayout = ({ page, children }) => {
+  const { title, image, imageDescription } = useContent(SITE, page);
+  const { state } = useLocation();
+  const { question, label, to } = OTHER[page];
 
   return (
     <StorePage>
       <div className={`relative ${CHRISTMAS ? SANTA_BAND_SPACE : ""}`}>
         {CHRISTMAS && <SantaSleigh />}
-        <div className={`${CONTAINER} grid min-h-[70vh] gap-12 py-8 sm:py-14 lg:grid-cols-2`}>
-          <aside className="relative hidden overflow-hidden rounded-panel bg-[linear-gradient(150deg,#d8408c_0%,#8a56d6_55%,#4a2b96_100%)] text-white lg:flex lg:flex-col">
-            <div className="p-10 xl:p-12">
-              <p className="display-md">{panel.title}</p>
-              <p className="mt-3 max-w-[44ch] font-medium leading-relaxed">{panel.text}</p>
-              <ul className="mt-6 grid gap-x-6 gap-y-3 xl:grid-cols-2">
-                {panel.items.map(({ icon, text }, index) => (
-                  <li key={index} className="flex items-center gap-3 font-semibold leading-snug">
-                    <ContentIcon name={icon} className="h-5 w-5 shrink-0" />
-                    {text}
-                  </li>
-                ))}
-              </ul>
+        <div className="mx-auto w-full max-w-[66rem] px-3 pb-12 pt-3 sm:px-6 sm:pt-6 lg:pb-16 lg:pt-10">
+          <div className="grid rounded-[28px] bg-white p-2.5 shadow-card sm:p-3 lg:min-h-[36rem] lg:grid-cols-[22rem_minmax(0,1fr)] lg:rounded-[32px]">
+            <div className="relative hidden overflow-hidden rounded-[22px] lg:block">
+              <img src={image} alt={imageDescription} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
             </div>
-            <div className="relative min-h-80 flex-1">
-              <img src={panel.image} alt="" className={`absolute inset-0 h-full w-full ${isCutout(panel.image) ? "object-contain object-bottom" : "object-cover"}`} />
-            </div>
-          </aside>
 
-          <div className="mx-auto flex w-full max-w-md flex-col justify-center">
-            <h1 className="sr-only">{title}</h1>
-            {/* The return path (router state from the login gate) is kept when switching */}
-            <nav aria-label="Account" className="mb-6 flex rounded-full bg-lavender p-1.5">
-              {TABS.map(({ to, label }) => {
-                const isActive = pathname === to;
-                return (
-                  <Link
-                    key={to}
-                    to={to}
-                    state={state}
-                    replace
-                    aria-current={isActive ? "page" : undefined}
-                    className={`flex-1 rounded-full py-2.5 text-center text-sm font-semibold transition-all ${FOCUS_RING} ${
-                      isActive ? "bg-plum-800 text-white" : "text-ink-soft hover:text-ink"
-                    }`}
-                  >
-                    {label}
-                  </Link>
-                );
-              })}
-            </nav>
-            {children}
+            <div className="mx-auto flex w-full max-w-[33rem] flex-col justify-center px-3 pb-6 pt-7 sm:px-8 sm:pb-10 sm:pt-9 lg:py-10">
+              <h1 className="text-balance font-display text-[clamp(2.25rem,3.4vw,2.875rem)] leading-[1.05] text-ink">{title}</h1>
+              {/* The return path (router state from the login gate) is kept when switching */}
+              <p className="mb-7 mt-2 text-base text-ink-soft">
+                {question}{" "}
+                <Link
+                  to={to}
+                  state={state}
+                  replace
+                  className={`inline-flex min-h-10 items-center rounded-sm font-semibold text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700 ${FOCUS_RING}`}
+                >
+                  {label}
+                </Link>
+              </p>
+              {children}
+            </div>
           </div>
         </div>
       </div>

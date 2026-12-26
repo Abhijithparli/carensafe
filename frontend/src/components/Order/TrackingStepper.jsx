@@ -4,16 +4,15 @@ import { ORDER_STATUS_LABELS, TRACKING_STEPS, formatShortDate } from "../../util
 
 // How far along the happy path each order status is (index into TRACKING_STEPS)
 const STEP_INDEX = {
-  pending: -1,
   pending_payment: -1,
-  confirmed: 0,
-  partially_cancelled: 0,
-  shipped: 1,
-  out_for_delivery: 2,
-  delivered: 3,
-  return_requested: 3,
-  returned: 3,
-  partially_returned: 3,
+  pending: 0,
+  confirmed: 1,
+  shipped: 2,
+  out_for_delivery: 3,
+  delivered: 4,
+  return_requested: 4,
+  returned: 4,
+  partially_returned: 4,
 };
 
 // End states after (or instead of) delivery; full class strings
@@ -49,28 +48,28 @@ const Connector = ({ filled }) => (
 );
 
 /**
- * Confirmed → Shipped → Out for delivery → Delivered, filled up to the order's status with the dates from its
+ * Order placed → Confirmed → Shipped → Out for delivery → Delivered, filled up to the order's status with the dates from its
  * history. Cancelled / returned orders end in a rose / amber / slate step. Vertical on phones, horizontal from md.
  */
 const TrackingStepper = ({ order }) => {
   const history = order.statusHistory || [];
   // Closed orders show how far they got (an unpaid one never got past the start)
   const isCancelled = ["cancelled", "payment_failed", "payment_expired"].includes(order.orderStatus);
-  // A cancelled order shows how far it got before the cancellation
-  const reached = isCancelled
+  // A cancelled (or partly cancelled) order shows how far it got before the cancellation
+  const reached = isCancelled || order.orderStatus === "partially_cancelled"
     ? TRACKING_STEPS.reduce((last, step, index) => (reachedAt(history, step) ? index : last), 0)
     : STEP_INDEX[order.orderStatus] ?? 0;
   const end = END_STATES[order.orderStatus];
   // "Partially returned" etc. read better after Delivered; cancelled replaces the steps not reached
-  const neverConfirmed = !reachedAt(history, "confirmed");
-  const steps = isCancelled ? (neverConfirmed ? [] : TRACKING_STEPS.slice(0, reached + 1)) : TRACKING_STEPS;
+  const neverPlaced = !reachedAt(history, "pending") && !reachedAt(history, "confirmed");
+  const steps = isCancelled ? (neverPlaced ? [] : TRACKING_STEPS.slice(0, reached + 1)) : TRACKING_STEPS;
 
   return (
     <ol aria-label="Order progress" className="flex flex-col md:flex-row md:items-start">
       {steps.map((step, index) => {
         const done = index <= reached;
         const isCurrent = index === reached && !end;
-        const at = reachedAt(history, step);
+        const at = step === "pending" ? order.createdAt : reachedAt(history, step);
         return (
           <Fragment key={step}>
             {index > 0 && <Connector filled={done} />}

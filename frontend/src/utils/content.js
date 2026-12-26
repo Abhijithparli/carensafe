@@ -12,21 +12,22 @@ export const blankLike = (sample, name) => {
 
 /**
  * The saved version of a section on top of its original. Only values of the original's type are used, so an old or partial
- * saved version can never break a page. A saved list replaces the original list as a whole.
+ * saved version can never break a page. A saved list replaces the original list as a whole; its entries are checked against
+ * the first original entry (at any depth), and what they lack is left empty. `fallback` stands in for missing values.
  */
-export const mergeContent = (original, saved) => {
-  if (saved === undefined || saved === null) return original;
+export const mergeContent = (original, saved, fallback = original) => {
+  if (saved === undefined || saved === null) return fallback;
   if (Array.isArray(original)) {
-    if (!Array.isArray(saved)) return original;
+    if (!Array.isArray(saved)) return fallback;
     if (original.length === 0) return saved.filter((item) => typeof item === "string");
     const blank = blankLike(original[0]);
-    return saved.filter((item) => typeof item === typeof original[0] && !Array.isArray(item)).map((item) => mergeContent(blank, item));
+    return saved.filter((item) => typeof item === typeof original[0] && !Array.isArray(item)).map((item) => mergeContent(original[0], item, blank));
   }
   if (isObject(original)) {
-    if (!isObject(saved)) return original;
-    return Object.fromEntries(Object.entries(original).map(([key, value]) => [key, mergeContent(value, saved[key])]));
+    if (!isObject(saved)) return fallback;
+    return Object.fromEntries(Object.entries(original).map(([key, value]) => [key, mergeContent(value, saved[key], fallback[key])]));
   }
-  return typeof saved === typeof original ? saved : original;
+  return typeof saved === typeof original ? saved : fallback;
 };
 
 const IMAGE_FIELDS = ["image", "logo"];

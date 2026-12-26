@@ -10,21 +10,14 @@ import { getErrorMessage } from "../../../utils/errorMessage";
 import { ADMIN_CARD, ADMIN_INPUT, ADMIN_LABEL, ADMIN_PRIMARY_BUTTON } from "./adminOrderStyles";
 
 // Same rules as middlewares/admin.order.validation.js updateStatusSchema (backend)
-const statusSchema = z
-  .object({
-    status: z.string().min(1, "Choose the next status"),
-    courier: z.string().trim().max(60, "Courier can be at most 60 characters"),
-    trackingNumber: z.string().trim().max(60, "Tracking number can be at most 60 characters"),
-    trackingUrl: z.union([z.literal(""), z.url({ protocol: /^https?$/, error: "Enter a valid http(s) link" })]),
-    expectedDelivery: z.string(),
-    note: z.string().trim().max(300, "Note can be at most 300 characters"),
-  })
-  .superRefine((data, ctx) => {
-    if (data.status !== "shipped") return;
-    if (!data.courier) ctx.addIssue({ code: "custom", path: ["courier"], message: "Courier is required to mark an order as shipped" });
-    if (!data.trackingNumber)
-      ctx.addIssue({ code: "custom", path: ["trackingNumber"], message: "Tracking number is required to mark an order as shipped" });
-  });
+const statusSchema = z.object({
+  status: z.string().min(1, "Choose the new status"),
+  courier: z.string().trim().max(60, "Courier can be at most 60 characters"),
+  trackingNumber: z.string().trim().max(60, "Tracking number can be at most 60 characters"),
+  trackingUrl: z.union([z.literal(""), z.url({ protocol: /^https?$/, error: "Enter a valid http(s) link" })]),
+  expectedDelivery: z.string(),
+  note: z.string().trim().max(300, "Note can be at most 300 characters"),
+});
 
 const DEFAULTS = { status: "", courier: "", trackingNumber: "", trackingUrl: "", expectedDelivery: "", note: "" };
 
@@ -36,7 +29,7 @@ const FieldError = ({ error }) =>
     </p>
   ) : null;
 
-/** Moves the order one step forward. Only the API's allowedNextStatuses are offered; shipping asks for tracking. */
+/** Changes the order's status. Only the API's allowedNextStatuses are offered; shipping can take the tracking details. */
 const AdminStatusPanel = ({ order }) => {
   const formId = useId();
   const id = (name) => `${formId}-${name}`;
@@ -76,7 +69,7 @@ const AdminStatusPanel = ({ order }) => {
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-4 flex flex-col gap-3">
           <div className="flex flex-col gap-1.5">
             <label htmlFor={id("status")} className={ADMIN_LABEL}>
-              Next status
+              New status
             </label>
             <select id={id("status")} className={ADMIN_INPUT} {...register("status")}>
               <option value="">Select…</option>
@@ -94,14 +87,14 @@ const AdminStatusPanel = ({ order }) => {
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor={id("courier")} className={ADMIN_LABEL}>
-                    Courier
+                    Courier <span className="font-medium normal-case tracking-normal text-slate-400">(optional)</span>
                   </label>
                   <input id={id("courier")} placeholder="Delhivery" className={ADMIN_INPUT} {...register("courier")} />
                   <FieldError error={errors.courier} />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor={id("trackingNumber")} className={ADMIN_LABEL}>
-                    Tracking number
+                    Tracking number <span className="font-medium normal-case tracking-normal text-slate-400">(optional)</span>
                   </label>
                   <input id={id("trackingNumber")} className={ADMIN_INPUT} {...register("trackingNumber")} />
                   <FieldError error={errors.trackingNumber} />

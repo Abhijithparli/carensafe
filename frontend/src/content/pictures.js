@@ -8,4 +8,6 @@ export const SITE_PICTURES = [
   ...list("products", ["normal", "medium", "heavy", "family", "razor", "family-razor"]),
   ...list("materials", ["cotton", "aloe", "green-tea", "gel", "nine-layers", "anion-strip", "nano-silver", "chitosan", "graphene", "far-infrared", "magnetic-chip"]),
   "/brand/art/pad-cotton.webp",
+  "/brand/belief-woman.webp",
+  "/brand/life-travel.webp",
 ];

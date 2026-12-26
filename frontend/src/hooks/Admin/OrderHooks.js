@@ -7,6 +7,7 @@ import {
     getAdminOrders,
     getAdminReturnItems,
     markReturnReceived,
+    setAdminOrderOrdered,
     updateAdminOrderStatus,
 } from "../../services/Admin/orderService";
 
@@ -25,7 +26,7 @@ const ORDER_PREFIXES = [
     ["wallet_transactions"],
 ];
 
-// filters: { page, limit, search, orderStatus, paymentStatus, from, to, hasReturnRequest }
+// filters: { page, limit, search, orderStatus, paymentStatus, from, to, hasReturnRequest, ordered }
 export const useGetAdminOrders = (filters) =>
     useQuery({
         queryKey: ["admin_orders", filters],
@@ -60,6 +61,9 @@ const useAdminOrderMutation = (mutationFn) => {
 
 // { id, status, note, courier?, trackingNumber?, trackingUrl?, expectedDelivery? }
 export const useUpdateAdminOrderStatus = () => useAdminOrderMutation(updateAdminOrderStatus);
+
+// { id, ordered }
+export const useSetAdminOrderOrdered = () => useAdminOrderMutation(setAdminOrderOrdered);
 
 // { id, reason, note }
 export const useCancelAdminOrder = () => useAdminOrderMutation(cancelAdminOrder);

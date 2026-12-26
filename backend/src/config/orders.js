@@ -1,7 +1,7 @@
 // Order rules shared by the order model, Joi validation and the order services
 
 const ORDER_STATUSES = [
-    'pending',
+    'pending', // "Order placed": how every order starts (PLACED_STATUS)
     'confirmed',
     'shipped',
     'out_for_delivery',
@@ -11,7 +11,7 @@ const ORDER_STATUSES = [
     'return_requested',
     'returned',
     'partially_returned',
-    // Online payments: stock reserved while waiting for Razorpay; then confirmed, or one of the two below
+    // Online payments: stock reserved while waiting for Razorpay; then placed, or one of the two below
     'pending_payment',
     'payment_failed', // the Razorpay order couldn't be created (stock released, wallet part returned)
     'payment_expired' // not paid within PAYMENT_EXPIRY_MINUTES (stock released, wallet part returned)
@@ -30,13 +30,20 @@ const CANCEL_REASONS = [...USER_CANCEL_REASONS, 'payment_not_completed', 'out_of
 // Returns are accepted only for unopened packs in the wrong size
 const RETURN_REASONS = ['size_mismatch'];
 
+// A new order (online ones: once paid), until the admin confirms or ships it
+const PLACED_STATUS = 'pending';
 // Unpaid online orders that can be finished (retry) or cancelled
 const PENDING_PAYMENT_STATUS = 'pending_payment';
 // Orders whose reserved stock was released before payment (a late capture may revive them, see payment.service)
 const UNPAID_CLOSED_STATUSES = ['payment_failed', 'payment_expired', 'cancelled'];
 
+// Nothing to order for these: never paid, or cancelled (admin tick "ordered", see orders.ordered_at)
+const NOT_ORDERABLE_STATUSES = [PENDING_PAYMENT_STATUS, ...UNPAID_CLOSED_STATUSES];
+
 module.exports = {
+    PLACED_STATUS,
     PENDING_PAYMENT_STATUS,
+    NOT_ORDERABLE_STATUSES,
     UNPAID_CLOSED_STATUSES,
     ORDER_STATUSES,
     ITEM_STATUSES,
@@ -50,18 +57,20 @@ module.exports = {
     RETURN_WINDOW_DAYS: 7,
 
     // Customers can cancel only before shipping
-    USER_CANCELLABLE_STATUSES: ['confirmed', 'partially_cancelled'],
+    USER_CANCELLABLE_STATUSES: [PLACED_STATUS, 'confirmed', 'partially_cancelled'],
     // Admins can also cancel shipped orders
-    ADMIN_CANCELLABLE_STATUSES: ['confirmed', 'partially_cancelled', 'shipped'],
+    ADMIN_CANCELLABLE_STATUSES: [PLACED_STATUS, 'confirmed', 'partially_cancelled', 'shipped'],
     // Returns can be requested once delivered (another item may already be in a return)
     RETURNABLE_STATUSES: ['delivered', 'return_requested', 'partially_returned'],
 
-    // Admin status changes: only these forward steps. Cancelling (confirmed / shipped → cancelled) goes through the
+    // Admin status changes: only these steps, forward except that a confirmed order can go back to placed. Confirming
+    // first is optional. Cancelling (placed / confirmed / shipped → cancelled) goes through the
     // cancel endpoint instead, because it needs a reason and restocks (ADMIN_CANCELLABLE_STATUSES).
     // A partially cancelled order ships like a confirmed one.
     STATUS_TRANSITIONS: {
-        confirmed: ['shipped'],
-        partially_cancelled: ['shipped'],
+        [PLACED_STATUS]: ['confirmed', 'shipped'],
+        confirmed: [PLACED_STATUS, 'shipped'],
+        partially_cancelled: ['confirmed', 'shipped'],
         shipped: ['out_for_delivery'],
         out_for_delivery: ['delivered']
     },

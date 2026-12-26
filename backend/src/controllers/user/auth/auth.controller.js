@@ -27,12 +27,22 @@ class AuthController {
         try {
             const { email, otp } = req.body;
 
-            const user = await authService.verifyOtp({ email, otp });
+            const data = await authService.verifyOtp({ email, otp });
+
+            res.cookie('refreshToken', data.refreshToken, {
+                httpOnly: true,
+                secure: env.NODE_ENV === 'production',
+                sameSite: 'strict',
+                maxAge: env.REFRESH_TOKEN_MAX_AGE
+            });
+
+            // Strip refreshToken from the response body for security
+            const { refreshToken, ...responseData } = data;
 
             return res.status(201).json({
                 success: true,
                 message: 'User registered successfully',
-                data: user
+                data: responseData
             });
         } catch (error) {
             const statusCode = error.statusCode || 500;

@@ -13,17 +13,11 @@ const listOrdersQuerySchema = Joi.object({
     paymentStatus: Joi.string().valid(...PAYMENT_STATUSES).allow('').messages({ 'any.only': 'Unknown payment status.' }),
     from: isoDate('From'),
     to: isoDate('To'),
+    ordered: Joi.string().valid('true', 'false').allow('').messages({ 'any.only': 'ordered must be true or false.' }),
     hasReturnRequest: Joi.string().valid('true', 'false').allow('').messages({ 'any.only': 'hasReturnRequest must be true or false.' })
 });
 
 const returnsQuerySchema = Joi.object({ page, limit: limit(100) });
-
-const shippedOnly = (schema, message) =>
-    Joi.when('status', {
-        is: 'shipped',
-        then: schema.required().messages({ 'any.required': message, 'string.empty': message }),
-        otherwise: schema.allow('')
-    });
 
 const updateStatusSchema = Joi.object({
     status: Joi.string().valid(...ORDER_STATUSES).required().messages({
@@ -31,18 +25,19 @@ const updateStatusSchema = Joi.object({
         'any.required': 'Status is required.'
     }),
     note,
-    courier: shippedOnly(
-        Joi.string().trim().max(60).messages({ 'string.max': 'Courier can be at most 60 characters.' }),
-        'Courier is required to mark an order as shipped.'
-    ),
-    trackingNumber: shippedOnly(
-        Joi.string().trim().max(60).messages({ 'string.max': 'Tracking number can be at most 60 characters.' }),
-        'Tracking number is required to mark an order as shipped.'
-    ),
+    courier: Joi.string().trim().max(60).allow('').messages({ 'string.max': 'Courier can be at most 60 characters.' }),
+    trackingNumber: Joi.string().trim().max(60).allow('').messages({ 'string.max': 'Tracking number can be at most 60 characters.' }),
     trackingUrl: Joi.string().trim().uri({ scheme: ['http', 'https'] }).max(500).allow('').messages({
         'string.uri': 'Tracking link must be a valid http(s) URL.'
     }),
     expectedDelivery: isoDate('Expected delivery')
+});
+
+const setOrderedSchema = Joi.object({
+    ordered: Joi.boolean().strict().required().messages({
+        'any.required': 'ordered is required.',
+        'boolean.base': 'ordered must be true or false.'
+    })
 });
 
 const decideReturnSchema = Joi.object({
@@ -65,6 +60,7 @@ module.exports = {
     validateListOrdersQuery: validateWith(listOrdersQuerySchema, 'query'),
     validateReturnsQuery: validateWith(returnsQuerySchema, 'query'),
     validateUpdateStatus: validateWith(updateStatusSchema),
+    validateSetOrdered: validateWith(setOrderedSchema),
     validateAdminCancel: validateWith(cancelSchema),
     validateDecideReturn: validateWith(decideReturnSchema)
 };

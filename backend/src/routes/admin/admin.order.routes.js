@@ -7,6 +7,7 @@ const {
     validateListOrdersQuery,
     validateReturnsQuery,
     validateUpdateStatus,
+    validateSetOrdered,
     validateAdminCancel,
     validateDecideReturn
 } = require('../../middlewares/admin.order.validation');
@@ -19,6 +20,7 @@ router.get('/stats', (req, res) => adminOrderController.getStats(req, res));
 router.get('/returns', validateReturnsQuery, (req, res) => adminOrderController.getReturnItems(req, res));
 router.get('/:id', validateOrderParams, (req, res) => adminOrderController.getOrder(req, res));
 router.patch('/:id/status', validateOrderParams, validateUpdateStatus, (req, res) => adminOrderController.updateStatus(req, res));
+router.patch('/:id/ordered', validateOrderParams, validateSetOrdered, (req, res) => adminOrderController.setOrdered(req, res));
 router.post('/:id/cancel', validateOrderParams, validateAdminCancel, (req, res) => adminOrderController.cancelOrder(req, res));
 router.patch('/:id/items/:itemId/return', validateOrderParams, validateDecideReturn, (req, res) =>
     adminOrderController.decideReturn(req, res)

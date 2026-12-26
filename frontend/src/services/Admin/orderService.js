@@ -1,7 +1,7 @@
 import { AxiosInstance } from "../../api/axios";
 import { API_ROUTES } from "../../constants/apiRoutes";
 
-// filters: { page, limit, search, orderStatus, paymentStatus, from, to, hasReturnRequest }
+// filters: { page, limit, search, orderStatus, paymentStatus, from, to, hasReturnRequest, ordered }
 export const getAdminOrders = async (filters) => {
     const response = await AxiosInstance.get(API_ROUTES.ADMIN_ORDERS.GET_ALL, { params: filters });
     return response.data;
@@ -25,6 +25,12 @@ export const getAdminOrder = async (id) => {
 // { id, status, note, courier?, trackingNumber?, trackingUrl?, expectedDelivery? }
 export const updateAdminOrderStatus = async ({ id, ...data }) => {
     const response = await AxiosInstance.patch(API_ROUTES.ADMIN_ORDERS.UPDATE_STATUS(id), data);
+    return response.data;
+};
+
+// { id, ordered: true | false }
+export const setAdminOrderOrdered = async ({ id, ordered }) => {
+    const response = await AxiosInstance.patch(API_ROUTES.ADMIN_ORDERS.SET_ORDERED(id), { ordered });
     return response.data;
 };
 

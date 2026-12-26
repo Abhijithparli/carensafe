@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { ArrowLeft, Loader2, Mail, MapPin, Phone, Truck, User, XCircle } from "lucide-react";
 import AdminOrderItems from "../../../components/Admin/Orders/AdminOrderItems";
+import OrderedCheck from "../../../components/Admin/Orders/OrderedCheck";
 import AdminStatusPanel from "../../../components/Admin/Orders/AdminStatusPanel";
 import AdminCancelOrderModal from "../../../components/Admin/Orders/AdminCancelOrderModal";
 import AdminPaymentPanel from "../../../components/Admin/Orders/AdminPaymentPanel";
@@ -84,6 +85,7 @@ const AdminOrderDetailPage = () => {
             <OrderStatusPill status={order.orderStatus} />
             <PaymentStatusPill order={order} />
           </div>
+          <OrderedCheck order={order} showLabel className="mt-3" />
         </div>
         {order.canCancel && (
           <button
@@ -148,14 +150,14 @@ const AdminOrderDetailPage = () => {
 
           <AdminPaymentPanel order={order} />
 
-          {tracking?.courier && (
+          {(tracking?.courier || tracking?.trackingNumber || tracking?.trackingUrl) && (
             <section className={`${ADMIN_CARD} p-5`}>
               <h2 className="flex items-center gap-2 text-[16px] font-bold text-slate-800">
                 <Truck size={17} aria-hidden="true" className="text-indigo-600" /> Tracking
               </h2>
               <dl className="mt-3 flex flex-col gap-1.5">
-                <Row label="Courier">{tracking.courier}</Row>
-                <Row label="Tracking no.">{tracking.trackingNumber}</Row>
+                {tracking.courier && <Row label="Courier">{tracking.courier}</Row>}
+                {tracking.trackingNumber && <Row label="Tracking no.">{tracking.trackingNumber}</Row>}
                 {tracking.expectedDelivery && <Row label="Expected">{formatDate(tracking.expectedDelivery)}</Row>}
               </dl>
               {tracking.trackingUrl && (

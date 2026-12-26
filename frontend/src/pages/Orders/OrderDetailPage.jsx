@@ -36,36 +36,41 @@ const Row = ({ label, valueClassName = "text-ink", children }) => (
 
 // Courier, tracking number (copyable), tracking link and expected date, once shipped
 const TrackingInfo = ({ tracking }) => {
-  if (!tracking?.courier && !tracking?.expectedDelivery) return null;
+  if (!tracking) return null;
+  const { courier, trackingNumber, trackingUrl, expectedDelivery } = tracking;
+  const hasShipment = Boolean(courier || trackingNumber || trackingUrl);
+  if (!hasShipment && !expectedDelivery) return null;
 
   const copyNumber = () =>
     navigator.clipboard
-      ?.writeText(tracking.trackingNumber)
+      ?.writeText(trackingNumber)
       .then(() => toast.success("Tracking number copied", { id: "tracking-copied" }))
       .catch(() => toast.error("Couldn't copy. Select the number instead.", { id: "tracking-copied" }));
 
   return (
     <div className="mt-5 grid gap-3 rounded-2xl bg-brand-50 p-4 sm:grid-cols-2">
-      {tracking.courier && (
+      {hasShipment && (
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wide text-ink-soft">
             <Truck size={14} aria-hidden="true" />
-            {tracking.courier}
+            {courier || "Shipment"}
           </p>
-          <div className="mt-1 flex flex-wrap items-center gap-1">
-            <span className="break-all text-[14px] font-bold text-ink">{tracking.trackingNumber}</span>
-            <button
-              type="button"
-              onClick={copyNumber}
-              aria-label="Copy tracking number"
-              className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-brand-600 hover:bg-white ${FOCUS_RING}`}
-            >
-              <Copy size={15} aria-hidden="true" />
-            </button>
-          </div>
-          {tracking.trackingUrl && (
+          {trackingNumber && (
+            <div className="mt-1 flex flex-wrap items-center gap-1">
+              <span className="break-all text-[14px] font-bold text-ink">{trackingNumber}</span>
+              <button
+                type="button"
+                onClick={copyNumber}
+                aria-label="Copy tracking number"
+                className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-brand-600 hover:bg-white ${FOCUS_RING}`}
+              >
+                <Copy size={15} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+          {trackingUrl && (
             <a
-              href={tracking.trackingUrl}
+              href={trackingUrl}
               target="_blank"
               rel="noopener noreferrer"
               className={`mt-1 inline-flex min-h-10 items-center gap-1.5 rounded-full text-[13px] font-bold text-brand-600 hover:text-brand-700 ${FOCUS_RING}`}
@@ -76,13 +81,13 @@ const TrackingInfo = ({ tracking }) => {
           )}
         </div>
       )}
-      {tracking.expectedDelivery && (
+      {expectedDelivery && (
         <div>
           <p className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wide text-ink-soft">
             <CalendarClock size={14} aria-hidden="true" />
             Expected delivery
           </p>
-          <p className="mt-1 text-[14px] font-bold text-ink">{formatDate(tracking.expectedDelivery)}</p>
+          <p className="mt-1 text-[14px] font-bold text-ink">{formatDate(expectedDelivery)}</p>
         </div>
       )}
     </div>

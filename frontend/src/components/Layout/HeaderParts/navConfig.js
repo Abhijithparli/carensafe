@@ -1,5 +1,5 @@
 import { Heart, User, Package, Gift, Wallet, Headset, Network, LayoutDashboard, FileText, MapPinned, Handshake } from "lucide-react";
-import { FRONTEND_ROUTES } from "../../../constants/frontendRoutes";
+import { FRONTEND_ROUTES, SHOW_OUR_STORY } from "../../../constants/frontendRoutes";
 
 export const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30";
@@ -10,7 +10,7 @@ export const BRAND_GRADIENT = "bg-brand-gradient";
 export const NAV_LINKS = [
   { name: "home", to: FRONTEND_ROUTES.LANDING, authTo: FRONTEND_ROUTES.HOME },
   { name: "shop", to: FRONTEND_ROUTES.SHOP },
-  { name: "about", to: FRONTEND_ROUTES.ABOUT },
+  ...(SHOW_OUR_STORY ? [{ name: "about", to: FRONTEND_ROUTES.ABOUT }] : []),
   { name: "health", to: FRONTEND_ROUTES.MENSTRUAL_HEALTH },
   { name: "discover", to: FRONTEND_ROUTES.DISCOVER },
   { name: "contact", to: FRONTEND_ROUTES.CONTACT },

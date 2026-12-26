@@ -33,7 +33,8 @@ class AdminOrderController {
                 paymentStatus: req.query.paymentStatus || '',
                 from: req.query.from || '',
                 to: req.query.to || '',
-                hasReturnRequest: req.query.hasReturnRequest === 'true'
+                hasReturnRequest: req.query.hasReturnRequest === 'true',
+                ordered: req.query.ordered || ''
             });
             return paginated(res, 'Orders retrieved successfully', result);
         } catch (error) {
@@ -83,6 +84,15 @@ class AdminOrderController {
                 expectedDelivery
             });
             return res.status(200).json({ success: true, message: 'Order status updated', data: order });
+        } catch (error) {
+            return fail(res, error);
+        }
+    }
+
+    async setOrdered(req, res) {
+        try {
+            const order = await adminOrderService.setOrdered(req.params.id, req.body.ordered);
+            return res.status(200).json({ success: true, message: order.orderedAt ? 'Marked as ordered' : 'Marked as not ordered', data: order });
         } catch (error) {
             return fail(res, error);
         }

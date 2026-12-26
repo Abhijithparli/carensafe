@@ -58,6 +58,10 @@ export const FRONTEND_ROUTES = {
   ADMIN_TEST_RESET: "/admin/test-reset",
 };
 
+// Our Story is hidden until its new page is ready: nothing links to it (the page itself still opens at /about).
+// true = the link is back in the menu, the footer and on Discover.
+export const SHOW_OUR_STORY = false;
+
 // "/shop" or "/shop?combo=true" etc. (the shop keeps its filters in the URL)
 export const shopPath = (params = {}) => {
   const search = new URLSearchParams(params).toString();

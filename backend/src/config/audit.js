@@ -26,6 +26,7 @@ const ROUTES = {
 
     // Orders
     'PATCH /api/admin/orders/:id/status': { action: 'order.status', label: 'Changed order status', target: 'order', param: 'id' },
+    'PATCH /api/admin/orders/:id/ordered': { action: 'order.ordered', label: 'Ticked an order as ordered or not', target: 'order', param: 'id' },
     'POST /api/admin/orders/:id/cancel': { action: 'order.cancel', label: 'Cancelled an order', target: 'order', param: 'id' },
     'PATCH /api/admin/orders/:id/items/:itemId/return': { action: 'order.return_decision', label: 'Decided a return request', target: 'order', param: 'id' },
     'PATCH /api/admin/orders/:id/items/:itemId/return/received': { action: 'order.return_received', label: 'Marked a return received', target: 'order', param: 'id' },

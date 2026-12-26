@@ -307,7 +307,7 @@ class InsightsRepository {
 
     // Orders waiting on the admin right now
     async waitingToShip() {
-        const { rows } = await query(`SELECT count(*) AS total FROM orders WHERE order_status IN ('confirmed', 'partially_cancelled')`);
+        const { rows } = await query(`SELECT count(*) AS total FROM orders WHERE order_status IN ('pending', 'confirmed', 'partially_cancelled')`);
         return rows[0].total;
     }
 }

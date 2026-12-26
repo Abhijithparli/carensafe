@@ -18,7 +18,8 @@ export const EDITOR_PAGES = [
   { id: "discover", label: "Discover", path: FRONTEND_ROUTES.DISCOVER, sections: keysOf("discover") },
   { id: "contact", label: "Contact", path: FRONTEND_ROUTES.CONTACT, sections: [...keysOf("contact"), "site.brand"] },
   { id: "affiliate", label: "Partner programme", path: FRONTEND_ROUTES.AFFILIATE, sections: keysOf("affiliate") },
-  { id: "login", label: "Log in and sign up", path: FRONTEND_ROUTES.LOGIN, sections: ["site.login"] },
+  { id: "login", label: "Log in", path: FRONTEND_ROUTES.LOGIN, sections: ["site.login"] },
+  { id: "signup", label: "Sign up", path: FRONTEND_ROUTES.SIGNUP, sections: ["site.signup"] },
   { id: "cart", label: "Empty cart and wishlist", path: FRONTEND_ROUTES.CART, sections: ["site.emptyCart", "site.emptyWishlist"] },
   { id: "missing", label: "Page not found", path: "/page-not-found", sections: ["site.notFound"] },
   ...GUIDE_SLUGS.map((slug) => ({
