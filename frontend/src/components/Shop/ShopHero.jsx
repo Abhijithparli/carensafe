@@ -4,12 +4,12 @@ import { SHOP } from "../../content/shop";
 import { FOCUS_RING, SHELL } from "../../constants/customerTheme";
 
 const PAD = "/brand/art/pad-cotton.webp";
-// The pads are drawn to scale (280 : 320 : 350); each length has the colour of its pack
+// `size` must match the variant sizes in the catalogue. The pads are drawn to scale (L 280 mm, XL 320 mm, XXL 350 mm); each has the colour of its pack
 const PICKS = [
-  { size: "280 MM", label: "280 mm", note: "Normal flow", tint: "bg-tint-280", image: PAD, imageClass: "h-[5.6rem] sm:h-[9.2rem]" },
-  { size: "320 MM", label: "320 mm", note: "Medium flow", tint: "bg-tint-320", image: PAD, imageClass: "h-[6.4rem] sm:h-[10.5rem]" },
-  { size: "350 MM", label: "350 mm", note: "Heavy flow", tint: "bg-tint-350", image: PAD, imageClass: "h-[7rem] sm:h-[11.5rem]" },
-  { combo: true, label: "40 pads", note: "Family pack", tint: "bg-iris-200", image: "/brand/shop/pack-family.webp", imageClass: "w-[92%] sm:w-[86%]" },
+  { size: "L", label: "L", note: "Normal flow", tint: "bg-tint-280", image: PAD, imageClass: "h-[5.6rem] sm:h-[9.2rem]" },
+  { size: "XL", label: "XL", note: "Medium flow", tint: "bg-tint-320", image: PAD, imageClass: "h-[6.4rem] sm:h-[10.5rem]" },
+  { size: "XXL", label: "XXL", note: "Heavy flow", tint: "bg-tint-350", image: PAD, imageClass: "h-[7rem] sm:h-[11.5rem]" },
+  { combo: true, label: "40 pads", note: "Family pack", tint: "bg-iris-200", image: "/brand/shop/pack-family.webp", imageClass: "max-h-[7rem] w-[92%] sm:max-h-[11.5rem] sm:w-[86%]" },
 ];
 
 const Pick = ({ label, note, tint, image, imageClass, isActive, onClick }) => (
@@ -57,7 +57,7 @@ const ShopHero = ({ filters, options, onChange }) => {
           </div>
         </div>
         {picks.length > 0 && (
-          <ul aria-label="Choose by length" className="grid auto-cols-fr grid-flow-col gap-2.5 sm:gap-4">
+          <ul aria-label="Choose by size" className="grid auto-cols-fr grid-flow-col gap-2.5 sm:gap-4">
             {picks.map((pick) => (
               <li key={pick.label}>
                 <Pick {...pick} isActive={isChosen(pick)} onClick={() => handlePick(pick)} />
