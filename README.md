@@ -277,6 +277,12 @@ and rank 3 amounts; nobody left above → the company keeps it). **Bonus Payouts
 member is owed; **Mark as paid** settles their full unpaid amount (pay them outside the app). Bonuses are not reversed if
 an order is later cancelled or returned.
 
+- **Amounts set too late?** Set them in **Level Bonus**, then open the order and use **Calculate bonus** (Level
+  bonus section). It pays only the items that have no bonus entries yet, with today's amounts and upline, and does nothing for the rest.
+- **Corrections** go through **Adjust** (order page, Bonus Payouts, or the member's details): add or deduct an amount with a
+  reason. Each one is a new ledger entry, settled with the member's next payout; existing entries are never edited. At most
+  what the member is owed now can be deducted.
+
 **Test reset.** With `ALLOW_TEST_RESET=true` in `backend/.env` (and `NODE_ENV=development`), **Admin › Test reset**
 shows what would be deleted and, after you type `RESET`, deletes every customer and network account with their orders,
 payments, wallets, bonuses, payouts and network places. Admin accounts, products, roles, tags and bonus amounts stay. The

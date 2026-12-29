@@ -94,6 +94,38 @@ class AdminBonusController {
         }
     }
 
+    // GET /api/admin/orders/:id/bonus: the buyer's upline and the order's level bonus
+    async getOrderBonus(req, res) {
+        try {
+            return res.status(200).json({ success: true, message: 'Order bonus retrieved', data: await bonusService.getOrderBonus(req.params.id) });
+        } catch (error) {
+            return fail(res, error);
+        }
+    }
+
+    // POST /api/admin/orders/:id/bonus/calculate: pays lines that never got a bonus; changes nothing otherwise
+    async calculateOrderBonus(req, res) {
+        try {
+            const { orderNumber, ...data } = await bonusService.calculateForOrder(req.params.id);
+            const { calculatedLines, paidPaise, unallocatedPaise } = data;
+            res.locals.audit = { targetLabel: orderNumber, details: { calculatedLines, paidPaise, unallocatedPaise } };
+            const message = calculatedLines > 0 ? 'Level bonus calculated' : 'Nothing to calculate for this order';
+            return res.status(200).json({ success: true, message, data });
+        } catch (error) {
+            return fail(res, error);
+        }
+    }
+
+    async adjust(req, res) {
+        try {
+            const data = await bonusService.adjust(req.body, req.user.userId);
+            res.locals.audit = { targetId: req.body.userId };
+            return res.status(200).json({ success: true, message: 'Adjustment recorded', data });
+        } catch (error) {
+            return fail(res, error);
+        }
+    }
+
     async payOut(req, res) {
         try {
             const data = await bonusService.payOut(req.params.userId, { note: req.body.note }, req.user.userId);

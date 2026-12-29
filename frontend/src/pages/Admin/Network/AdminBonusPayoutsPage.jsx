@@ -5,6 +5,7 @@ import { BadgeCheck, CalendarDays, ChevronDown, ChevronUp, FileSpreadsheet, List
 import Modal from "../../../components/common/Modal";
 import Pagination from "../../../components/common/Pagination";
 import ExportMenu from "../../../components/common/ExportMenu";
+import AdjustBonusModal from "../../../components/Admin/Network/AdjustBonusModal";
 import MemberPicker from "../../../components/Admin/Network/MemberPicker";
 import { FIELD, FIELD_LABEL, FilterChips, FilterSelect, LIGHT_BUTTON, Select } from "../../../components/Admin/filterControls";
 import { useExportBonus, useGetBonusEarners, useGetBonusEntries, useGetBonusSummary, usePayOutBonus } from "../../../hooks/Admin/BonusHooks";
@@ -51,7 +52,7 @@ const QUICK_PRESETS = DATE_PRESETS.filter((option) => QUICK_KEYS.includes(option
 const MORE_PRESETS = DATE_PRESETS.filter((option) => !QUICK_KEYS.includes(option.value));
 const EXPORT_OPTIONS = [
   { value: "earners", label: "Members summary (CSV)", description: "One row per member with the totals shown", icon: FileSpreadsheet, iconClass: "text-emerald-600" },
-  { value: "entries", label: "Every bonus line (CSV)", description: "Each order item that paid a member", icon: ListOrdered, iconClass: "text-indigo-600" },
+  { value: "entries", label: "Every bonus line (CSV)", description: "Each order item that paid a member, and adjustments", icon: ListOrdered, iconClass: "text-indigo-600" },
 ];
 
 const scopeText = (levels, name, withAnchor) => {
@@ -75,11 +76,20 @@ const EntryRow = ({ entry }) => {
       <tr className="align-top">
         <td className="whitespace-nowrap px-3 py-2.5 text-slate-600">{formatDate(entry.createdAt)}</td>
         <td className="px-3 py-2.5">
-          <span className="block whitespace-nowrap font-medium text-slate-900">{entry.orderNumber}</span>
-          <span className="block text-[12px] text-slate-500">
-            {entry.productName} × {entry.quantity}
-            {entry.buyer?.firstName && ` · bought by ${memberName(entry.buyer)}`}
+          <span className="block whitespace-nowrap font-medium text-slate-900">
+            {entry.kind === "adjustment" ? `Adjustment${entry.orderNumber ? ` · ${entry.orderNumber}` : ""}` : entry.orderNumber}
           </span>
+          {entry.kind === "adjustment" ? (
+            <span className="block break-words text-[12px] text-slate-500">
+              {entry.note}
+              {entry.createdBy && ` · by ${entry.createdBy}`}
+            </span>
+          ) : (
+            <span className="block text-[12px] text-slate-500">
+              {entry.productName} × {entry.quantity}
+              {entry.buyer?.firstName && ` · bought by ${memberName(entry.buyer)}`}
+            </span>
+          )}
         </td>
         <td className="px-3 py-2.5 text-right tabular-nums">
           <span className="block font-semibold text-slate-900">{formatPaise(entry.amountPaise)}</span>
@@ -260,6 +270,7 @@ const AdminBonusPayoutsPage = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [payFor, setPayFor] = useState(null);
   const [ledgerFor, setLedgerFor] = useState(null);
+  const [adjustFor, setAdjustFor] = useState(null);
   const { data: summaryData } = useGetBonusSummary();
   const summary = summaryData?.data;
   const { data: rolesData } = useGetNetworkRoles();
@@ -693,7 +704,15 @@ const AdminBonusPayoutsPage = () => {
                     </td>
                     <td className="px-5 py-3 text-right tabular-nums text-slate-600">{formatPaise(earner.paidPaise)}</td>
                     <td className="whitespace-nowrap px-5 py-3 text-slate-600">{formatDate(earner.lastBonusAt)}</td>
-                    <td className="px-5 py-3 text-right">
+                    <td className="whitespace-nowrap px-5 py-3 text-right">
+                      <button
+                        type="button"
+                        onClick={() => setAdjustFor(earner)}
+                        aria-label={`Adjust ${memberName(earner)}'s bonus`}
+                        className="mr-2 inline-flex h-9 items-center rounded-lg border border-slate-200 bg-white px-3 text-[12.5px] font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                      >
+                        Adjust
+                      </button>
                       <button
                         type="button"
                         onClick={() => setPayFor(earner)}
@@ -719,6 +738,7 @@ const AdminBonusPayoutsPage = () => {
       </div>
 
       <PayoutModal key={payFor?.userId || "none"} earner={payFor} onClose={() => setPayFor(null)} />
+      <AdjustBonusModal member={adjustFor} onClose={() => setAdjustFor(null)} />
       <EntriesModal
         key={`${ledgerFor?.userId || (ledgerFor?.unallocated ? "unallocated" : "none")}:${period?.label || ""}`}
         target={ledgerFor}

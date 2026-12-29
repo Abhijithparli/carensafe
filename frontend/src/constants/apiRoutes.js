@@ -135,6 +135,8 @@ export const API_ROUTES = {
         CANCEL: (id) => `/admin/orders/${id}/cancel`,
         DECIDE_RETURN: (id, itemId) => `/admin/orders/${id}/items/${itemId}/return`,
         RETURN_RECEIVED: (id, itemId) => `/admin/orders/${id}/items/${itemId}/return/received`,
+        BONUS: (id) => `/admin/orders/${id}/bonus`,
+        BONUS_CALCULATE: (id) => `/admin/orders/${id}/bonus/calculate`,
     },
     ADMIN_NETWORK: {
         OVERVIEW: "/admin/network/overview",
@@ -162,6 +164,7 @@ export const API_ROUTES = {
         ENTRIES: "/admin/bonus/entries",
         ENTRIES_EXPORT: "/admin/bonus/entries/export",
         PAYOUT: (userId) => `/admin/bonus/earners/${userId}/payout`,
+        ADJUSTMENTS: "/admin/bonus/adjustments",
     },
     // Test reset (only when the API has ALLOW_TEST_RESET=true)
     ADMIN_SYSTEM: {

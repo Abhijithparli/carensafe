@@ -18,6 +18,7 @@ const ORDER_PREFIXES = [
     ["admin_order"],
     ["admin_order_stats"],
     ["admin_return_items"],
+    ["admin_bonus", "order"],
     ["admin_dashboard"],
     ["admin_sales_report"],
     ["orders"],

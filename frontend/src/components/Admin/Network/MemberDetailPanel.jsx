@@ -20,6 +20,7 @@ import { formatDate } from "../../../utils/date";
 import { referralLink } from "../../../utils/referral";
 import { formatPaise } from "../../../utils/wallet";
 import { ADMIN_INPUT } from "../Orders/adminOrderStyles";
+import AdjustBonusModal from "./AdjustBonusModal";
 import MemberPicker from "./MemberPicker";
 import ViewAsCustomerButton from "../Users/ViewAsCustomerButton";
 import EditUserModal from "../Users/EditUserModal";
@@ -73,6 +74,7 @@ const Stat = ({ label, value }) => (
 // ── Overview ─────────────────────────────────────────────────────────────────────────────────────────────
 
 const OverviewTab = ({ member, onSelect }) => {
+  const [adjusting, setAdjusting] = useState(false);
   const sponsor = member.upline[member.upline.length - 1];
   const [copied, copy] = useCopyReferralLink(member);
   return (
@@ -156,6 +158,10 @@ const OverviewTab = ({ member, onSelect }) => {
           <Stat label="Unpaid" value={formatPaise(member.bonus?.unpaidPaise || 0)} />
           <Stat label="Paid out" value={formatPaise(member.bonus?.paidPaise || 0)} />
         </div>
+        <button type="button" onClick={() => setAdjusting(true)} className={`${LIGHT_BUTTON} mt-2`}>
+          Adjust bonus
+        </button>
+        <AdjustBonusModal member={adjusting ? member : null} onClose={() => setAdjusting(false)} />
       </section>
 
       <section>

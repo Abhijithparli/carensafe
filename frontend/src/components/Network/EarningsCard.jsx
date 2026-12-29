@@ -50,10 +50,11 @@ const EarningsCard = () => {
                 <li key={entry._id} className="flex items-start justify-between gap-3 py-2.5">
                   <div className="min-w-0">
                     <p className="truncate text-[13.5px] font-semibold text-ink">
-                      {entry.productName} × {entry.quantity}
+                      {entry.kind === "adjustment" ? "Adjustment" : `${entry.productName} × ${entry.quantity}`}
                     </p>
                     <p className="text-[12px] text-ink-soft">
                       {formatDate(entry.createdAt)}
+                      {entry.kind === "adjustment" && entry.note && ` · ${entry.note}`}
                       {entry.buyer?.firstName && ` · ${entry.buyer.firstName}`}
                       {entry.compressedPaise > 0 && ` · includes ${formatPaise(entry.compressedPaise)} from roles below`}
                     </p>

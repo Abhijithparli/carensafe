@@ -1,11 +1,15 @@
 const { query } = require('../../db');
 const { compact, containsPattern, paginated, offsetOf } = require('../../db/helpers');
 
-// Level bonus: per-product role amounts, the bonus ledger and payouts (see migrations/005_level_bonus.sql)
+// Level bonus: per-product role amounts, the bonus ledger and payouts (see migrations/005_level_bonus.sql) and manual
+// adjustments (kind 'adjustment', signed amount, no product or buyer; see migrations/016_bonus_adjustments.sql)
 
 const toEntry = (row) =>
     compact({
         _id: row.id,
+        kind: row.kind,
+        note: row.note,
+        createdBy: row.created_by_first_name,
         orderId: row.order_id,
         orderNumber: row.order_number,
         orderItemId: row.order_item_id,
@@ -14,6 +18,7 @@ const toEntry = (row) =>
         quantity: row.quantity,
         buyer: row.buyer_id ? compact({ userId: row.buyer_id, firstName: row.buyer_first_name, lastName: row.buyer_last_name }) : null,
         earnerId: row.earner_id,
+        earner: row.earner_first_name ? compact({ firstName: row.earner_first_name, lastName: row.earner_last_name }) : null,
         role: row.role_id || row.role_name ? compact({ _id: row.role_id, name: row.role_name, color: row.role_color }) : null,
         ownPaise: row.own_paise,
         compressedPaise: row.compressed_paise,
@@ -26,10 +31,13 @@ const toEntry = (row) =>
     });
 
 const ENTRY_SELECT = `
-    SELECT b.*, o.order_number, bu.first_name AS buyer_first_name, bu.last_name AS buyer_last_name, r.color AS role_color
+    SELECT b.*, o.order_number, bu.first_name AS buyer_first_name, bu.last_name AS buyer_last_name, r.color AS role_color,
+           eu.first_name AS earner_first_name, eu.last_name AS earner_last_name, ad.first_name AS created_by_first_name
     FROM level_bonuses b
-    JOIN orders o ON o.id = b.order_id
+    LEFT JOIN orders o ON o.id = b.order_id
     LEFT JOIN users bu ON bu.id = b.buyer_id
+    LEFT JOIN users eu ON eu.id = b.earner_id
+    LEFT JOIN users ad ON ad.id = b.created_by
     LEFT JOIN network_roles r ON r.id = b.role_id`;
 
 // Which timestamp a date range applies to: when the bonus was earned, or when it was paid out
@@ -266,6 +274,31 @@ class BonusRepository {
         return rows[0]?.id || null;
     }
 
+    // Inserts a manual adjustment (signed amountPaise) once per idempotency key; returns its id, or null when it already existed
+    async insertAdjustment({ userId, amountPaise, note, orderId, createdBy, idempotencyKey }, session) {
+        const { rows } = await query(
+            `INSERT INTO level_bonuses (kind, earner_id, order_id, own_paise, amount_paise, note, created_by, status, idempotency_key)
+             VALUES ('adjustment', $1, $2, $3, $3, $4, $5, 'credited', $6)
+             ON CONFLICT (idempotency_key) DO NOTHING
+             RETURNING id`,
+            [String(userId), orderId ? String(orderId) : null, amountPaise, note, createdBy ? String(createdBy) : null, idempotencyKey],
+            session
+        );
+        return rows[0]?.id || null;
+    }
+
+    // Locks an order for the caller's transaction; false when it doesn't exist
+    async lockOrder(orderId, session) {
+        const { rows } = await query('SELECT id FROM orders WHERE id = $1 FOR UPDATE', [String(orderId)], session);
+        return rows.length > 0;
+    }
+
+    // Every ledger row of one order (bonuses, unallocated amounts and adjustments), oldest first
+    async findEntriesForOrder(orderId, session) {
+        const { rows } = await query(`${ENTRY_SELECT} WHERE b.order_id = $1 ORDER BY b.created_at, b.id`, [String(orderId)], session);
+        return rows.map(toEntry);
+    }
+
     async setWalletTransaction(bonusId, walletTransactionId, session) {
         await query('UPDATE level_bonuses SET wallet_transaction_id = $2 WHERE id = $1', [bonusId, String(walletTransactionId)], session);
     }
@@ -315,13 +348,14 @@ class BonusRepository {
     }
 
     // { unpaidPaise, paidPaise, count } of one member
-    async totalsForUser(userId) {
+    async totalsForUser(userId, session) {
         const { rows } = await query(
             `SELECT COALESCE(sum(amount_paise) FILTER (WHERE status = 'credited'), 0) AS unpaid,
                     COALESCE(sum(amount_paise) FILTER (WHERE status = 'paid'), 0) AS paid,
                     count(*) AS count
              FROM level_bonuses WHERE earner_id = $1`,
-            [String(userId)]
+            [String(userId)],
+            session
         );
         return { unpaidPaise: rows[0].unpaid, paidPaise: rows[0].paid, count: rows[0].count };
     }
@@ -390,12 +424,12 @@ class BonusRepository {
         const { joins, where } = buildEarnerFilters(filters, params);
         const [list, count] = await Promise.all([
             query(
-                `SELECT b.id, b.created_at, b.paid_at, b.status, b.product_name, b.quantity, b.role_name, b.own_paise,
+                `SELECT b.id, b.kind, b.note, b.created_at, b.paid_at, b.status, b.product_name, b.quantity, b.role_name, b.own_paise,
                         b.compressed_paise, b.amount_paise, b.payout_id, o.order_number,
                         u.first_name, u.last_name, u.email, u.phone, cr.name AS current_role_name,
                         bu.first_name AS buyer_first_name, bu.last_name AS buyer_last_name
                  ${EARNER_FROM} ${joins}
-                 JOIN orders o ON o.id = b.order_id
+                 LEFT JOIN orders o ON o.id = b.order_id
                  LEFT JOIN network_roles cr ON cr.id = m.role_id
                  LEFT JOIN users bu ON bu.id = b.buyer_id
                  WHERE ${where}
@@ -408,6 +442,8 @@ class BonusRepository {
         const rows = list.rows.map((row) =>
             compact({
                 _id: row.id,
+                kind: row.kind,
+                note: row.note,
                 createdAt: row.created_at,
                 paidAt: row.paid_at,
                 status: row.status,

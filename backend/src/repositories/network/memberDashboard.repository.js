@@ -54,7 +54,7 @@ class MemberDashboardRepository {
         const { rows } = await query(
             `SELECT product_id, (array_agg(product_name ORDER BY created_at DESC))[1] AS name,
                     sum(amount_paise) AS earned, sum(quantity) AS units
-             FROM level_bonuses WHERE earner_id = $1 AND created_at >= $2 AND created_at < $3
+             FROM level_bonuses WHERE earner_id = $1 AND kind = 'order' AND created_at >= $2 AND created_at < $3
              GROUP BY product_id ORDER BY earned DESC, product_id LIMIT $4`,
             [String(userId), start, end, limit]
         );
@@ -79,7 +79,7 @@ class MemberDashboardRepository {
     // Latest bonuses (buyer: first name only)
     async recentBonuses(userId, limit = 6) {
         const { rows } = await query(
-            `SELECT b.id, b.created_at, b.product_name, b.quantity, b.amount_paise, b.compressed_paise, b.status, u.first_name AS buyer_first_name,
+            `SELECT b.id, b.kind, b.created_at, b.product_name, b.quantity, b.amount_paise, b.compressed_paise, b.status, u.first_name AS buyer_first_name,
                     b.buyer_id = b.earner_id AS own_order
              FROM level_bonuses b LEFT JOIN users u ON u.id = b.buyer_id
              WHERE b.earner_id = $1 ORDER BY b.created_at DESC, b.id DESC LIMIT $2`,
@@ -87,6 +87,8 @@ class MemberDashboardRepository {
         );
         return rows.map((row) => ({
             _id: row.id,
+            // 'adjustment': made by an admin, without product or buyer (the reason isn't included: uplines see this list too)
+            kind: row.kind,
             createdAt: row.created_at,
             productName: row.product_name,
             quantity: row.quantity,
@@ -94,7 +96,7 @@ class MemberDashboardRepository {
             compressedPaise: row.compressed_paise,
             status: row.status,
             buyerFirstName: row.buyer_first_name || null,
-            ownOrder: row.own_order
+            ownOrder: Boolean(row.own_order)
         }));
     }
 
