@@ -1,11 +1,14 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+    adjustBonus,
+    calculateOrderBonus,
     exportBonusEarners,
     exportBonusEntries,
     getBonusEarners,
     getBonusEntries,
     getBonusRules,
     getBonusSummary,
+    getOrderBonus,
     payOutBonus,
     saveProductBonusRules,
 } from "../../services/Admin/bonusService";
@@ -18,7 +21,12 @@ export const useSaveProductBonusRules = () => {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: saveProductBonusRules,
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: [BONUS_KEY, "rules"] }),
+        // What an order can still be paid depends on the amounts too
+        onSuccess: () =>
+            Promise.all([
+                queryClient.invalidateQueries({ queryKey: [BONUS_KEY, "rules"] }),
+                queryClient.invalidateQueries({ queryKey: [BONUS_KEY, "order"] }),
+            ]),
     });
 };
 
@@ -36,11 +44,15 @@ export const useExportBonus = () =>
 export const useGetBonusEntries = (filters, enabled = true) =>
     useQuery({ queryKey: [BONUS_KEY, "entries", filters], queryFn: () => getBonusEntries(filters), placeholderData: keepPreviousData, enabled });
 
-// A payout changes the earners, summary, ledger and the member's network details
-export const usePayOutBonus = () => {
+// The buyer's upline and level bonus of one order (Admin › Order)
+export const useGetOrderBonus = (orderId) =>
+    useQuery({ queryKey: [BONUS_KEY, "order", orderId], queryFn: () => getOrderBonus(orderId), enabled: Boolean(orderId) });
+
+// Payouts, adjustments and late calculations change the earners, summary, ledger, orders' bonus and members' details
+const useBonusLedgerMutation = (mutationFn) => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: payOutBonus,
+        mutationFn,
         onSuccess: () =>
             Promise.all([
                 queryClient.invalidateQueries({ queryKey: [BONUS_KEY] }),
@@ -48,3 +60,11 @@ export const usePayOutBonus = () => {
             ]),
     });
 };
+
+export const usePayOutBonus = () => useBonusLedgerMutation(payOutBonus);
+
+// Payload: see adjustBonus
+export const useAdjustBonus = () => useBonusLedgerMutation(adjustBonus);
+
+// Order id
+export const useCalculateOrderBonus = () => useBonusLedgerMutation(calculateOrderBonus);

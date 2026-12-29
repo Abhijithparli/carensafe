@@ -360,10 +360,10 @@ const MemberDashboardView = ({ data, period, onPeriodChange, isFetching, onRefre
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13.5px] font-semibold text-ink">
-                    {bonus.productName} × {bonus.quantity}
+                    {bonus.kind === "adjustment" ? "Adjustment" : `${bonus.productName} × ${bonus.quantity}`}
                   </span>
                   <span className="block truncate text-[12px] text-ink-soft">
-                    {bonus.ownOrder ? `${w.Your} own order` : bonus.buyerFirstName ? `Bought by ${bonus.buyerFirstName}` : "Team purchase"} · {formatDate(bonus.createdAt)}
+                    {bonus.kind === "adjustment" ? "Made by the team" : bonus.ownOrder ? `${w.Your} own order` : bonus.buyerFirstName ? `Bought by ${bonus.buyerFirstName}` : "Team purchase"} · {formatDate(bonus.createdAt)}
                     {bonus.compressedPaise > 0 && ` · incl. ${formatPaise(bonus.compressedPaise)} passed up`}
                   </span>
                 </span>

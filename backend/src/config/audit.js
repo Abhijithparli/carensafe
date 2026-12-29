@@ -30,6 +30,7 @@ const ROUTES = {
     'POST /api/admin/orders/:id/cancel': { action: 'order.cancel', label: 'Cancelled an order', target: 'order', param: 'id' },
     'PATCH /api/admin/orders/:id/items/:itemId/return': { action: 'order.return_decision', label: 'Decided a return request', target: 'order', param: 'id' },
     'PATCH /api/admin/orders/:id/items/:itemId/return/received': { action: 'order.return_received', label: 'Marked a return received', target: 'order', param: 'id' },
+    'POST /api/admin/orders/:id/bonus/calculate': { action: 'order.bonus_calculate', label: "Calculated an order's level bonus", target: 'order', param: 'id' },
 
     // Network
     'POST /api/admin/network/roles': { action: 'role.create', label: 'Created a role', target: 'role' },
@@ -52,6 +53,7 @@ const ROUTES = {
     // Bonus
     'PUT /api/admin/bonus/rules/:productId': { action: 'bonus.rules', label: 'Changed level bonus amounts', target: 'product', param: 'productId' },
     'POST /api/admin/bonus/earners/:userId/payout': { action: 'bonus.payout', label: 'Marked a bonus as paid', target: 'member', param: 'userId' },
+    'POST /api/admin/bonus/adjustments': { action: 'bonus.adjust', label: "Adjusted a member's bonus", target: 'member' },
     'GET /api/admin/bonus/earners/export': { action: 'bonus.export_earners', label: 'Exported bonus earners', target: 'report' },
     'GET /api/admin/bonus/entries/export': { action: 'bonus.export_entries', label: 'Exported bonus entries', target: 'report' },
 

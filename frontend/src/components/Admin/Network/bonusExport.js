@@ -40,10 +40,11 @@ export const downloadBonusEarnersCsv = (payload, { inPeriod = false } = {}) => {
   ], payload.earners);
 };
 
-// One row per bonus line (an order item paying one member)
+// One row per ledger line: an order item paying one member, or a manual adjustment (negative = deducted)
 export const downloadBonusEntriesCsv = (payload) => {
   downloadCsv(datedFileName("bonus-entries", "csv"), [
     ["Earned on", (b) => stamp(b.createdAt)],
+    ["Type", (b) => (b.kind === "adjustment" ? "Adjustment" : "Level bonus")],
     ["Order", (b) => b.orderNumber || ""],
     ["Product", (b) => b.productName || ""],
     ["Quantity", (b) => b.quantity ?? ""],
@@ -56,6 +57,7 @@ export const downloadBonusEntriesCsv = (payload) => {
     ["Own amount (₹)", (b) => rupees(b.ownPaise)],
     ["Compressed from below (₹)", (b) => rupees(b.compressedPaise)],
     ["Amount (₹)", (b) => rupees(b.amountPaise)],
+    ["Reason", (b) => b.note || ""],
     ["Status", (b) => STATUS[b.status] || b.status],
     ["Paid on", (b) => stamp(b.paidAt)],
     ["Payout ID", (b) => b.payoutId || ""],

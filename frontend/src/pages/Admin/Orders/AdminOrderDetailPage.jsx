@@ -7,6 +7,7 @@ import OrderedCheck from "../../../components/Admin/Orders/OrderedCheck";
 import AdminStatusPanel from "../../../components/Admin/Orders/AdminStatusPanel";
 import AdminCancelOrderModal from "../../../components/Admin/Orders/AdminCancelOrderModal";
 import AdminPaymentPanel from "../../../components/Admin/Orders/AdminPaymentPanel";
+import OrderBonusPanel from "../../../components/Admin/Orders/OrderBonusPanel";
 import ReturnDecisionModal from "../../../components/Admin/Orders/ReturnDecisionModal";
 import OrderTimeline from "../../../components/Order/OrderTimeline";
 import { OrderStatusPill, PaymentStatusPill } from "../../../components/Order/OrderPills";
@@ -107,6 +108,8 @@ const AdminOrderDetailPage = () => {
             onReceived={handleReceived}
             receivingItemId={markReceived.isPending ? markReceived.variables?.itemId : null}
           />
+
+          <OrderBonusPanel order={order} />
 
           <section className={`${ADMIN_CARD} p-5`}>
             <h2 className="text-[16px] font-bold text-slate-800">History</h2>

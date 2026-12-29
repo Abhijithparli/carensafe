@@ -5,6 +5,7 @@ const adminAuthMiddleware = require('../../middlewares/adminAuth.middleware');
 const {
     validateBonusRules,
     validatePayout,
+    validateAdjustment,
     validateBonusList,
     validateBonusParams,
     validateEarnersList,
@@ -24,5 +25,7 @@ router.get('/entries', validateBonusList, (req, res) => adminBonusController.lis
 router.get('/entries/export', validateEntriesExport, (req, res) => adminBonusController.exportEntries(req, res));
 // "Mark as paid": settles the member's whole unpaid bonus
 router.post('/earners/:userId/payout', validateBonusParams, validatePayout, (req, res) => adminBonusController.payOut(req, res));
+// Adds to / deducts from what a member is owed, always as a new ledger entry
+router.post('/adjustments', validateAdjustment, (req, res) => adminBonusController.adjust(req, res));
 
 module.exports = router;

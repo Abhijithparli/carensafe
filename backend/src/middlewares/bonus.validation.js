@@ -22,6 +22,35 @@ const rulesSchema = Joi.object({
         .required()
 });
 
+// Manual adjustment: always a positive amount plus a direction, and a reason (the member sees it)
+const adjustmentSchema = Joi.object({
+    userId: objectId('member').required(),
+    direction: Joi.string().valid('add', 'deduct').required().messages({ 'any.only': 'Choose whether to add or deduct.' }),
+    amount: Joi.number()
+        .min(0.01)
+        .max(100000)
+        .custom((value, helpers) => (hasAtMostTwoDecimals(value) ? value : helpers.error('number.precision')))
+        .required()
+        .messages({
+            'any.required': 'Enter an amount.',
+            'number.base': 'Enter an amount in rupees.',
+            'number.min': 'The amount must be more than ₹0.',
+            'number.max': 'An adjustment can be at most ₹1,00,000.',
+            'number.precision': 'The amount can have at most 2 decimals.'
+        }),
+    note: Joi.string().trim().min(3).max(200).required().messages({
+        'any.required': 'Give a reason for this adjustment.',
+        'string.empty': 'Give a reason for this adjustment.',
+        'string.min': 'The reason must be at least 3 characters.',
+        'string.max': 'The reason can be at most 200 characters.'
+    }),
+    orderId: objectId('order'),
+    requestId: Joi.string()
+        .pattern(/^[A-Za-z0-9-]{8,64}$/)
+        .required()
+        .messages({ 'string.pattern.base': 'Invalid request id.', 'any.required': 'A request id is required.' })
+});
+
 const payoutSchema = Joi.object({ note: Joi.string().trim().max(200).allow('') });
 
 // A real calendar day as YYYY-MM-DD (2026-02-30 is refused here, not by the database)
@@ -89,6 +118,7 @@ const validate = (schema, source) => (req, res, next) => {
 module.exports = {
     validateBonusRules: validate(rulesSchema, 'body'),
     validatePayout: validate(payoutSchema, 'body'),
+    validateAdjustment: validate(adjustmentSchema, 'body'),
     validateBonusList: validate(listSchema, 'query'),
     validateEarnersList: validate(earnersSchema, 'query'),
     validateEarnersExport: validate(earnersExportSchema, 'query'),

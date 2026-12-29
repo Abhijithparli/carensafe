@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const adminOrderController = require('../../controllers/admin/order/admin.order.controller');
+const adminBonusController = require('../../controllers/admin/bonus/admin.bonus.controller');
 const adminAuthMiddleware = require('../../middlewares/adminAuth.middleware');
 const { validateOrderParams } = require('../../middlewares/order.validation');
 const {
@@ -28,5 +29,8 @@ router.patch('/:id/items/:itemId/return', validateOrderParams, validateDecideRet
 router.patch('/:id/items/:itemId/return/received', validateOrderParams, (req, res) =>
     adminOrderController.markReturnReceived(req, res)
 );
+// The buyer's upline and level bonus; calculate pays only lines that have no bonus yet
+router.get('/:id/bonus', validateOrderParams, (req, res) => adminBonusController.getOrderBonus(req, res));
+router.post('/:id/bonus/calculate', validateOrderParams, (req, res) => adminBonusController.calculateOrderBonus(req, res));
 
 module.exports = router;

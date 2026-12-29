@@ -25,3 +25,12 @@ export const getBonusEntries = async (filters) => (await AxiosInstance.get(ROUTE
 
 // "Mark as paid": settles the member's whole unpaid bonus. { userId, note }
 export const payOutBonus = async ({ userId, note }) => (await AxiosInstance.post(ROUTES.PAYOUT(userId), { note })).data;
+
+// Always a new ledger entry. { userId, direction: "add" | "deduct", amount (rupees), note, requestId, orderId? }
+export const adjustBonus = async (payload) => (await AxiosInstance.post(ROUTES.ADJUSTMENTS, payload)).data;
+
+// The buyer's upline and one order's level bonus: { inNetwork, buyer, upline, lines, entries, canCalculate }
+export const getOrderBonus = async (orderId) => (await AxiosInstance.get(API_ROUTES.ADMIN_ORDERS.BONUS(orderId))).data;
+
+// Pays the lines that never got a bonus: { calculatedLines, paidPaise, unallocatedPaise, bonus }
+export const calculateOrderBonus = async (orderId) => (await AxiosInstance.post(API_ROUTES.ADMIN_ORDERS.BONUS_CALCULATE(orderId))).data;
